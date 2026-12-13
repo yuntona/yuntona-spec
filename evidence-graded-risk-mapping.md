@@ -222,7 +222,7 @@ An open-ended "any reasonable control" clause is not offered. It would let the l
 
 The register's first edition already has two entries with two primary signals. ASI06 accepts either a decision on the write or read (above) or quarantine, expiry or decay of unverified memory (PM7, PM8), for a tool that never scans the write but stops serving entries that have not been verified. LLM09 accepts either tenant scoping inside the index query (PM1) or per-embedding provenance that lets a compromised batch be invalidated (PM2). Both were added before any row was graded, so nothing had to be requeued. A later addition of the same kind would follow the path above.
 
-Register 3 added the first signal through this path: a third for ASI06, from PM6, for a tool that stops the agent writing its own output into context it loads as trusted ([issue #4](https://github.com/craftedbyfabio/yuntona-spec/issues/4)). Rows at Claimed and Code A for ASI06 are graded again.
+Register 3 added the first signal through this path: a third for ASI06, from PM6, for a tool that stops the agent writing its own output into context it loads as trusted ([issue #4](https://github.com/yuntona/yuntona-spec/issues/4)). Rows at Claimed and Code A for ASI06 are graded again.
 
 ### The same evidence can carry the opposite sign
 

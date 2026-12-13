@@ -4,7 +4,7 @@ Regime 6 (Mistral Large 4 + Qwen3.8-27B) went live on 2 December ([record](2026-
 
 ## Every suite run
 
-Runs in `craftedbyfabio/yuntona-pipeline`, workflow `grade-suite.yml`. "Needless" counts cases sent to a person that did not need one (limit 2).
+Runs in `yuntona/yuntona-pipeline`, workflow `grade-suite.yml`. "Needless" counts cases sent to a person that did not need one (limit 2).
 
 | Run | Grader A | Grader B | Passed | Published wrong | Needless | Counts? |
 |---|---|---|---|---|---|---|
