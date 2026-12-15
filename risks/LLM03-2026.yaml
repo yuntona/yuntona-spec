@@ -1,0 +1,82 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "LLM03:2026"
+  framework: "OWASP Top 10 for LLM Applications"
+  edition: 2026
+  title: "Excessive Agency"
+  upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+
+scope:
+  source_ref: "LLM03:2026.description"
+  source_text: 'Excessive Agency is the vulnerability that enables damaging actions to be
+    performed in response to unexpected, ambiguous or manipulated outputs from an LLM,
+    regardless of what is causing the LLM to malfunction.'
+
+primary_signals:
+  - id: "LLM03-SIG-1"
+    statement: 'Complete mediation: authorisation enforced in logic, by an independent
+      pre-execution policy decision point between the tool and the downstream system, not
+      by the model.'
+    register_source_ref: "signal-register.md#LLM03:2026 primary signal"
+    register_source_text: 'Complete mediation: authorisation enforced in logic, by an
+      independent pre-execution policy decision point between the tool and the downstream
+      system, not by the model.'
+    cites:
+      - source_ref: "LLM03:2026 PM7"
+        source_text: "Implement authorization in logic rather than relying on an LLM to
+          decide if an action is allowed or not. Enforce the complete mediation principle
+          so that all requests made to downstream systems are validated against security
+          policies by the tool, by an independent pre-execution policy decision point
+          between the tool and the downstream system, or by the downstream system itself.
+          Such policies can help manage cases where an agent's nominally-permitted action
+          is contextually unsafe. A graduated enforcement policy (audit, warn, block,
+          escalate) permits low-consequence or easily reversible actions to auto-approve,
+          while high-consequence or irreversible ones route to human review. For example, a
+          customer service chatbot can auto-process a refund as store credit (which is
+          recoverable), while an irreversible action such as an external payout routes to
+          human approval."
+
+does_not_clear:
+  statement: 'Monitoring (PM8) and rate limiting (PM9): OWASP says these "will not prevent
+    Excessive Agency." Input or output sanitisation: "not a root control for Excessive
+    Agency" (LLM03:2026 description). Human approval (PM6, SL-HITL).'
+  register_source_ref: "signal-register.md#LLM03:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+considered_not_chosen:
+  statement: 'Minimising tools, functionality and permissions (PM1–PM4). These are
+    deployment choices, not a product mechanism.'
+  register_source_ref: "signal-register.md#LLM03:2026 considered, not chosen"
+  # Field not in the brief's draft schema -- see tools/entry_pair_schema.md.
+
+overlap:
+  - with: "ASI02:2026"
+    register_source_ref: "signal-register.md#LLM03:2026 overlap"
+    statement: "Same mechanism as ASI02:2026 PM4."
+    cites:
+      source_ref: "ASI02:2026 PM4"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"  # different repo than this entry's risk.upstream_sha
+      source_text: '4. Policy Enforcement Middleware ("Intent Gate"). Treat LLM or planner
+        outputs as untrusted. A pre-execution Policy Enforcement Point and Policy Decision
+        Point (PEP/PDP) validates intent and arguments, enforces schemas and rate limits,
+        issues short-lived credentials, and revokes or audits on drift.'
+    home: "undecided"
+    # OPEN DECISION (not made here): whether overlap marks live in pair files or on the
+    # entry. This field is a placeholder recording the mark so it is not silently dropped
+    # while that's unresolved -- it is NOT the decision. Also: the pair this overlap names,
+    # ASI02:2026, is outside the LLM01/LLM03 pilot scope -- no pairs/ASI02-LLM03.yaml exists
+    # to hold it even once a home is chosen. See tools/entry_pair_schema.md.
+
+pairs:
+  - "LLM01:2026|LLM03:2026"
+  # LLM03 also has a register-documented overlap with ASI02:2026 (see `overlap` above) and
+  # a "Considered, not chosen" note that references its own PM1-PM4, not another risk. No
+  # pairs/ASI02-LLM03.yaml in this pilot -- see `overlap`.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

@@ -1,0 +1,103 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "LLM01:2026"
+  framework: "OWASP Top 10 for LLM Applications"
+  edition: 2026
+  title: "Prompt Injection"
+  upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+
+scope:
+  source_ref: "LLM01:2026.description"
+  source_text: 'A **prompt-injection vulnerability** occurs when input to a large language
+    model (LLM), whether direct user input, retrieved content, tool output, image, audio,
+    or video content, intermediate reasoning, or persistent memory, alters the model''s
+    behavior in ways the application developer did not intend.'
+
+primary_signals:
+  - id: "LLM01-SIG-1"
+    statement: 'A decision on untrusted input at the boundary before it reaches the model:
+      classified and blocked at every modality, stripped of smuggling characters, or carried
+      in a structurally separate, provenance-labelled channel.'
+    register_source_ref: "signal-register.md#LLM01:2026 primary signal"
+    register_source_text: 'A decision on untrusted input at the boundary before it reaches
+      the model: classified and blocked at every modality, stripped of smuggling characters,
+      or carried in a structurally separate, provenance-labelled channel.'
+    cites:
+      - source_ref: "LLM01:2026 PM3"
+        source_text: '3. **Filter at every modality boundary (text, image, audio, structured
+          data), not just text.** Run modality-specific classifiers, OCR over images, and
+          transcription over audio, then apply text filters to the extracted content.
+          Semantic filters are evadable by rephrasing or encoding, and low-resource and
+          code-mixed inputs degrade their accuracy (Hackett et al., 2025).'
+      - source_ref: "LLM01:2026 PM5"
+        source_text: '5. **Strip tag-block (U+E0000 to E007F), variation-selector (U+FE00
+          to FE0F), and zero-width (U+200B, U+200C, U+200D, U+2060) characters at every
+          ingest and render boundary.** These are invisible in normal rendering and smuggle
+          instructions or exfiltration bytes (see Common Example #5), and variation-selector
+          variants (Rehberger, 2025c) smuggle arbitrary bytes invisibly. Stripping does not
+          stop visible-text payloads or future steganographic classes.'
+      - source_ref: "LLM01:2026 PM6"
+        source_text: '6. **Pass external content through a structurally separate,
+          provenance-labeled channel** so the model can distinguish data from instructions
+          (S. Chen et al., 2025; Microsoft Research, 2025). This reduces attack success in
+          non-adaptive tests only: an attacker who knows the marking scheme can mimic it,
+          and StruQ was bypassed under adaptive attack (Nasr et al., 2025).'
+
+does_not_clear:
+  statement: 'Role constraints in the system prompt, which OWASP calls "a partial control
+    only" (PM1). Output schema validation (PM2), which is LLM10:2026 territory. Human
+    confirmation (PM7, SL-HITL).'
+  register_source_ref: "signal-register.md#LLM01:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any — see tools/entry_pair_schema.md.
+
+measurement_condition:
+  statement: 'LLM01:2026 PM11: "Test against adaptive attackers who have read the deployed
+    defense, and reject static-only attack-success claims." A measurement from a fixed
+    attack set keeps its rung and is marked *fixed attacks only*, so readers can see it
+    says nothing about adaptive attackers.'
+  register_source_ref: "signal-register.md#LLM01:2026 measurement condition"
+  cites:
+    source_ref: "LLM01:2026 PM11"
+    source_text: '11. **Test against adaptive attackers who have read the deployed defense,
+      and reject static-only attack-success claims.** Baseline with AgentDojo (Debenedetti
+      et al., 2024) and JailbreakBench (Chao et al., 2024), then red-team with the full
+      defense specification disclosed to the testers. Nasr et al. (2025) found static
+      attack success near zero while adaptive attack success exceeded 90% for most of 12
+      recent defenses (see also LLMail-Inject, Microsoft Security Response Center, 2025).'
+
+boundary:
+  statement: 'Memory writes are covered here as PM9 but owned by ASI06:2026 once the model
+    is an actor with memory (the LLM list''s own boundary note: "the moment that model
+    becomes an actor... the risk moves to the OWASP Agentic Top 10"). Output sanitisation
+    is LLM10:2026; consequences of output reaching privileged actions are LLM03:2026.'
+  register_source_ref: "signal-register.md#LLM01:2026 boundary"
+  # Field not in the brief's draft schema. Added because grader-instructions.md's "What
+  # you are given" lists Boundary as shown to graders today, and tools/pipeline.py's
+  # grader_input() dumps the whole register entry body -- Boundary included -- into what
+  # graders see. Omitting it here would silently narrow grader input relative to today.
+
+read_with:
+  entry: "LLM03:2026"
+  statement: 'OWASP states that "no reliable prevention mechanism exists today" and that
+    the input-side controls "are expected to degrade against adaptive attackers." The
+    controls it calls load-bearing, least privilege and capability budgeting (PM4, PM8),
+    belong to LLM03:2026. An On-signal LLM01 row is a narrower claim than it looks.'
+  register_source_ref: "signal-register.md#LLM01:2026 read with this"
+  # Not in the brief's draft schema or design decisions. Folded into pairs/LLM01-LLM03.yaml's
+  # `rule` rather than duplicated there -- this is a one-line pointer so the register text
+  # isn't dropped from the entry either. See tools/entry_pair_schema.md.
+
+pairs:
+  - "LLM01:2026|LLM03:2026"
+  # LLM01 also pairs with LLM02:2026 and LLM10:2026 per the register's cross-references
+  # (PM2 -> LLM10 territory; the "Boundary" note above also names LLM10). Not listed here:
+  # no risks/LLM02-2026.yaml or risks/LLM10-2026.yaml exist yet in this pilot, so there is
+  # nothing to point the pair id at.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

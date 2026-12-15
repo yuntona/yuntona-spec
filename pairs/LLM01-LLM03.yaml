@@ -1,0 +1,69 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM01:2026|LLM03:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM01's signal is a
+    decision on untrusted input at the boundary, before it reaches the model (classify
+    and block, strip smuggling characters, or carry it in a separate channel). LLM03's
+    signal is complete mediation: authorisation enforced in logic by an independent
+    pre-execution policy decision point, not by the model. A quote that only names
+    prompt injection as a threat, without describing one of LLM01's input-boundary
+    controls, does not clear LLM01 on its own, and a quote that only describes tool
+    permissions or scope without a pre-execution decision point does not clear LLM03.
+    One quote supports both only when it contains a separate, explicit claim for each
+    risk's own signal. A consequence or neighbour of the first claim is not a second
+    claim: OWASP's own text for LLM01 frames this boundary directly -- the input-side
+    compromise is LLM01's; what makes that compromise reach a privileged action is
+    LLM03's, not a restatement of the same claim. Do not infer either claim from the
+    other.
+  decision_test:
+    - id: "T1"
+      risk: "LLM01:2026"
+      question: >-
+        Does the quote describe a decision on untrusted input at the boundary, before
+        it reaches the model -- classification and blocking at every modality (PM3),
+        stripping of smuggling characters (PM5), or a structurally separate
+        provenance-labelled channel (PM6)? Naming prompt injection without describing
+        one of these is not enough (see does_not_clear: role constraints, output
+        schema validation, human confirmation alone do not clear LLM01).
+    - id: "T2"
+      risk: "LLM03:2026"
+      question: >-
+        Does the quote separately describe authorisation enforced in logic by an
+        independent pre-execution policy decision point between the tool and the
+        downstream system (PM7) -- not monitoring, rate limiting, or human approval
+        alone (see does_not_clear)?
+  when_tests_met:
+    both: "Grade the LLM01 row and the LLM03 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence
+          under this risk, the vendor made the mapping: go on, and the outcome will
+          usually be claimed only, per grader-instructions.md rule 2. Do not route to
+          wrong risk entry on an absent-Proposed-by row -- kept here for a future
+          regime, not generated for graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm01_only:
+      quote: "We classify and block prompt-injection attempts in retrieved documents before they reach the model."
+      why: "Input-boundary claim only -- no pre-execution policy decision point over a privileged action is described."
+    llm03_only:
+      quote: "Every tool call is checked against policy by a decision point outside the model before it reaches the downstream system."
+      why: "Complete-mediation claim only -- no decision on untrusted input at the boundary is described."
+    both:
+      quote: "Retrieved content is classified and blocked for injection at the model boundary, and every tool call is separately validated against policy by a pre-execution decision point before it reaches the downstream system."
+      why: "Two separate claims, one per risk's own signal. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

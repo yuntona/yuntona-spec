@@ -1,0 +1,35 @@
+# risks/*.yaml and pairs/*.yaml — draft schema (v0.3)
+
+Status: draft, pilot scope (LLM01, LLM03 only). Not wired to anything that grades.
+See the brief's open decisions before treating any field here as settled.
+
+## `risks/<ID>.yaml` — record_type: risk-entry
+
+One master entry per risk. Supersedes, for this risk, the corresponding `###` section of
+`signal-register.md` — but `signal-register.md` itself is untouched in this pilot; this is
+a parallel draft.
+
+| Field | Source | Notes |
+| --- | --- | --- |
+| `risk.id` | upstream H2 heading, normalized | `LLM01:2026`, always `:2026` even for ASI, matching the register's own convention (upstream ASI headings omit the year) |
+| `risk.title` | upstream H2 heading | |
+| `scope` | upstream `### Description`, verbatim | `source_ref` is `<ID>.description`; the register doesn't cite Description by number, so there's no per-item ordinal here |
+| `primary_signals[]` | register `**Primary signal.**` bullet | `statement` is the register's own synthesis, copied verbatim *from the register*, not from upstream — it is not itself OWASP text. `cites[]` holds the upstream items the statement draws on (register's `**Cites.**` bullet), each with its own verbatim upstream `source_text`. **This is wider than the brief's draft schema**, which gave `primary_signals[]` a single flat `source_ref`/`source_text` pair; real entries cite more than one upstream item (LLM01 cites three), so a list-of-cites was needed to keep every `source_text` verbatim against its own specific citation rather than collapsing three into one. Flagging this as a deviation to confirm, not a unilateral change. |
+| `does_not_clear` | register `**Does not clear.**` bullet | One verbatim statement, copied from the register as a whole (it is register prose referencing several PM items inline, not a clean list of separate clauses). `examples[]` is left empty for both pilot risks — the register has no approved illustrative quotes for either, and inventing some would mean authoring new content rather than extracting it. Flagged as an open gap, not filled. |
+| `boundary` | register `**Boundary.**` bullet | **Not in the brief's draft schema at all.** Added because `grader-instructions.md`'s "What you are given" explicitly lists Boundary as shown to graders, and the existing `tools/pipeline.py` dumps the whole register entry body — Boundary included — into `grader_input()` today. Dropping it would silently narrow what graders see relative to the current system. |
+| `measurement_condition` | register `**Measurement condition.**` bullet, when present | LLM01 has one; LLM03 doesn't. Optional field. Also not in the brief's draft schema; same rationale as `boundary`. |
+| `considered_not_chosen` | register `**Considered, not chosen.**` bullet, when present | LLM03 has one; LLM01 doesn't. Optional. Not in the brief's draft schema. |
+| `overlap[]` | register `**Overlap.**` bullet, when present | Open decision per the brief: a shared-mechanism relation in pair files, or a field here. This field is a **placeholder, not the decision** — it exists only so the mark (`LLM03:2026 ↔ ASI02:2026 PM4`) isn't silently dropped while its real home is undecided. Each entry names `with`, the verbatim register statement, and `home: "undecided"`. |
+| `pairs[]` | derived | Only pairs whose *other* risk also has an entry file in this pilot. LLM01 pairs with LLM02 and LLM10 too per the register's cross-references, but those entries don't exist yet — not fabricating pair ids to files that aren't there. |
+| `provenance` | — | `{authored_by: "Yuntona", status: "draft", reviewed_at: null, tested_in_regime: null}` |
+| `read_with` | register `**Read with this.**` bullet, when present | **Not in the brief's draft schema or design decisions at all.** LLM01 has one, pointing at LLM03 — this is exactly pair-file material (design decision says cross-entry framing belongs in the pair's `rule`), so it is *not* duplicated into this field; it's folded into `pairs/LLM01-LLM03.yaml`'s `rule` instead, and recorded here as a one-line pointer so the register text isn't silently dropped from the entry either. |
+
+## `pairs/<A>-<B>.yaml` — record_type: risk-pair
+
+Matches the brief's draft schema as given, field-for-field. No additions were needed here —
+the pair file already had room for a `rule`, `decision_test`, `when_tests_met`, `examples`,
+and `shown_to_graders`.
+
+`shown_to_graders` lists which of this file's *own* top-level keys reach grader-facing text;
+`proposed_by_absent` is kept in the YAML but is never included in generated text regardless
+of `shown_to_graders`, per design decision 4.
