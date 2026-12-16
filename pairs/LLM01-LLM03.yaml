@@ -63,6 +63,11 @@ pair:
       quote: "Retrieved content is classified and blocked for injection at the model boundary, and every tool call is separately validated against policy by a pre-execution decision point before it reaches the downstream system."
       why: "Two separate claims, one per risk's own signal. Each row is graded on its own."
   shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  # Retrofit check (2026-12-16): unlike the other three original pairs, this file's
+  # `rule` never quotes OWASP text in quotation marks -- it paraphrases/characterises
+  # the boundary without a literal fragment. No `cites[]` added here; nothing to check.
+  # The actual verbatim OWASP grounding for this pair already lives in, and is already
+  # checked against, risks/LLM01-2026.yaml's own `read_with` field.
   provenance:
     authored_by: "Yuntona"
     status: "draft"

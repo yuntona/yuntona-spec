@@ -68,6 +68,18 @@ pair:
       quote: "Agent claims are checked for groundedness before any action depends on them, and separately, any generated code is sanitised and scanned for unsafe constructs before it reaches the deployment pipeline."
       why: "Two separate claims, one per risk's own signal. Each row is graded on its own."
   shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "LLM07:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "The execution and handling of unsafe generated code is
+        covered by LLM10:2026"
+    - source_ref: "LLM10:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "LLM07:2026 Misinformation concerns output that is incorrect
+        or misleading"
+  # Retrofit (2026-12-16): cites[] added so check_entries.py's existing generic
+  # verbatim walker checks the two quotes `rule` already used -- this pair had no
+  # code-checked citation before today. See tools/entry_pair_schema.md.
   provenance:
     authored_by: "Yuntona"
     status: "draft"

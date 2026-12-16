@@ -68,6 +68,18 @@ pair:
       quote: "Incoming content is classified and blocked for injection before reaching the model, and separately, the model's output is HTML-encoded and SQL-escaped before any downstream system processes it."
       why: "Two separate claims, one per side of the model. Each row is graded on its own."
   shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "LLM01:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "Sanitization and validation of model outputs before they
+        reach downstream components is covered by LLM10:2026"
+    - source_ref: "LLM10:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "Validation and sanitization of model inputs is covered by
+        LLM01:2026"
+  # Retrofit (2026-12-16): cites[] added so check_entries.py's existing generic
+  # verbatim walker checks the two quotes `rule` already used -- this pair had no
+  # code-checked citation before today. See tools/entry_pair_schema.md.
   provenance:
     authored_by: "Yuntona"
     status: "draft"
