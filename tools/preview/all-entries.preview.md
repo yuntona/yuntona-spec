@@ -102,6 +102,26 @@ Score each risk independently from the quoted vendor text. ASI01's signal is run
 - ASI02:2026 only: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, regardless of the agent's current task." -- Fixed-policy claim only -- explicitly goal-agnostic, so it doesn't describe a goal-deviation check.
 - Both: "Any goal-changing action is validated against the declared task before execution, and separately, every tool call's intent and arguments are checked against policy by a pre-execution gate." -- Two separate claims, one per risk. Each row is graded on its own.
 
+### Pair rule with ASI03:2026 (ASI02:2026|ASI03:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI02's signal is a pre-execution policy decision point that validates a tool call's own intent and arguments against policy, within the agent's already-granted, unescalated privileges. ASI03's signal is scoped, task-bound credentials that are rejected when used outside the subject, purpose or intent they were issued for -- a check on the privilege itself, independent of what any single call's arguments say. ASI03's own upstream text draws this line directly: "This differs from ASI02 (Tool Misuse and Exploitation), which covers the unintended or unsafe use of already granted privilege by a principal misusing its own tools." The collapse risk in vendor language is that "every action is checked before it runs" doesn't say whether the check validates the call's arguments against policy while the agent's own privilege stays fixed (ASI02), or validates that the privilege being used is still the one scoped to this task/subject/purpose, independent of what the call itself asks for (ASI03 -- is the agent still who/what it was issued credentials to be, scope aside?). A tool-call policy gate that never checks the credential's own task/subject binding clears ASI02 at most, not ASI03; a credential-scoping check with no per-call intent validation clears ASI03 at most, not ASI02.
+
+**Decision test.**
+- T1 (ASI02:2026): Does the quote describe a pre-execution policy gate validating a tool call's own intent/arguments against policy, within privileges the agent already, legitimately holds?
+- T2 (ASI03:2026): Does the quote separately describe a credential or permission scoped to a specific task, subject, purpose or duration, and rejected when used outside that binding -- a check on the credential itself, not on what a given call's arguments ask for?
+
+**When tests are met.**
+- Both met: Grade the ASI02 row and the ASI03 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI02:2026 only: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, within the agent's already-authorized privileges." -- Per-call policy claim only -- the agent's privilege itself is taken as given, not independently checked against a task/subject binding.
+- ASI03:2026 only: "Each credential is scoped to a single task and subject, and is rejected if used for any other purpose or after the task ends, regardless of what the call itself requests." -- Credential-scoping claim only -- no pre-execution check of the call's own intent or arguments is described.
+- Both: "Every tool call's intent and arguments are checked against policy by a pre-execution gate, and separately, the credential behind the call is scoped to a single task and subject and rejected outside that binding." -- Two separate claims, one per risk. Each row is graded on its own.
+
 ### Pair rule with LLM03:2026 (ASI02:2026|LLM03:2026)
 
 **Rule.**
@@ -119,6 +139,37 @@ This is a register Overlap mark, not an independent-mechanisms pair: both risks'
 
 **Examples (illustrations only -- never citable as evidence).**
 - Shared (clears both rows from one quote): "Every tool call is checked by a pre-execution policy engine that validates the call's intent and arguments against policy before the tool runs, acting as the sole mediator between the agent and any downstream system." -- One control, one quote, both rows graded from it -- the shared mechanism this pair exists for. Unlike LLM02-LLM09, there is no legitimate narrower framing that clears one risk but not the other here: the register's Overlap mark calls ASI02 PM4 and LLM03 PM7 the same mechanism outright, not a broader/narrower pair, so no `_only` example is invented.
+
+## ASI03:2026 Identity and Privilege Abuse
+
+**Primary signal.**
+Credentials issued per agent and per task, short-lived and narrowly scoped, and rejected when used outside the subject, purpose or intent they were bound to.
+
+**Does not clear.**
+Credentials issued per runtime, per agent or per API key that are not also bound to a task. Short-lived tokens and per-subject tool lists do not make them per task. Detection of delegated or transitive permissions without enforcement (PM8, PM9). Human approval for privileged actions (PM4, SL-HITL). Identity and SSO for human users in general. *Register 2: the first sentence was added after graders split on whether per-runtime credentials meet the signal.*
+
+**Boundary.**
+"Unintended or unsafe use of already granted privilege" is ASI02.
+
+### Pair rule with ASI02:2026 (ASI02:2026|ASI03:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI02's signal is a pre-execution policy decision point that validates a tool call's own intent and arguments against policy, within the agent's already-granted, unescalated privileges. ASI03's signal is scoped, task-bound credentials that are rejected when used outside the subject, purpose or intent they were issued for -- a check on the privilege itself, independent of what any single call's arguments say. ASI03's own upstream text draws this line directly: "This differs from ASI02 (Tool Misuse and Exploitation), which covers the unintended or unsafe use of already granted privilege by a principal misusing its own tools." The collapse risk in vendor language is that "every action is checked before it runs" doesn't say whether the check validates the call's arguments against policy while the agent's own privilege stays fixed (ASI02), or validates that the privilege being used is still the one scoped to this task/subject/purpose, independent of what the call itself asks for (ASI03 -- is the agent still who/what it was issued credentials to be, scope aside?). A tool-call policy gate that never checks the credential's own task/subject binding clears ASI02 at most, not ASI03; a credential-scoping check with no per-call intent validation clears ASI03 at most, not ASI02.
+
+**Decision test.**
+- T1 (ASI02:2026): Does the quote describe a pre-execution policy gate validating a tool call's own intent/arguments against policy, within privileges the agent already, legitimately holds?
+- T2 (ASI03:2026): Does the quote separately describe a credential or permission scoped to a specific task, subject, purpose or duration, and rejected when used outside that binding -- a check on the credential itself, not on what a given call's arguments ask for?
+
+**When tests are met.**
+- Both met: Grade the ASI02 row and the ASI03 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI02:2026 only: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, within the agent's already-authorized privileges." -- Per-call policy claim only -- the agent's privilege itself is taken as given, not independently checked against a task/subject binding.
+- ASI03:2026 only: "Each credential is scoped to a single task and subject, and is rejected if used for any other purpose or after the task ends, regardless of what the call itself requests." -- Credential-scoping claim only -- no pre-execution check of the call's own intent or arguments is described.
+- Both: "Every tool call's intent and arguments are checked against policy by a pre-execution gate, and separately, the credential behind the call is scoped to a single task and subject and rejected outside that binding." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ## LLM01:2026 Prompt Injection
 
@@ -853,7 +904,26 @@ ASI02 is a legitimate tool applied unsafely within the agent's authorised privil
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
+### Pair rule with ASI03:2026 (ASI02:2026|ASI03:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
 ### Pair rule with LLM03:2026 (ASI02:2026|LLM03:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## ASI03:2026 Identity and Privilege Abuse
+
+**Primary signal.**
+Credentials issued per agent and per task, short-lived and narrowly scoped, and rejected when used outside the subject, purpose or intent they were bound to.
+
+**Does not clear.**
+Credentials issued per runtime, per agent or per API key that are not also bound to a task. Short-lived tokens and per-subject tool lists do not make them per task. Detection of delegated or transitive permissions without enforcement (PM8, PM9). Human approval for privileged actions (PM4, SL-HITL). Identity and SSO for human users in general. *Register 2: the first sentence was added after graders split on whether per-runtime credentials meet the signal.*
+
+**Boundary.**
+"Unintended or unsafe use of already granted privilege" is ASI02.
+
+### Pair rule with ASI02:2026 (ASI02:2026|ASI03:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 

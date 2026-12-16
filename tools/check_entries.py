@@ -41,6 +41,7 @@ STEMS = {
     "LLM09:2026": ("LLM", "LLM09_VectorAndEmbeddingWeaknesses"),
     "LLM10:2026": ("LLM", "LLM10_ImproperOutputHandling"),
     "ASI02:2026": ("ASI", "ASI02_ToolMisuseAndExploitation"),
+    "ASI03:2026": ("ASI", "ASI03_IdentityAndPrivilegeAbuse"),
 }
 
 

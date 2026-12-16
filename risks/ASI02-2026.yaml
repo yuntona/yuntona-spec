@@ -72,22 +72,27 @@ overlap:
 
 pairs:
   - "ASI01:2026|ASI02:2026"
+  - "ASI02:2026|ASI03:2026"
   - "ASI02:2026|LLM03:2026"
 # ASI01-ASI02 is grounded in ASI01's own does_not_clear line (see risks/ASI01-2026.yaml),
 # not in anything ASI02 itself says -- ASI02's own text never names ASI01. One-directional
 # grounding, same shape as LLM03-LLM10 before LLM10 got its own entry.
-# This closes the long-deferred overlap pointer in risks/LLM03-2026.yaml's own
+# ASI02-ASI03 is bidirectional and the strongest-grounded pair so far: this entry's own
+# boundary names ASI03 ("privilege escalation or credential inheritance is ASI03"), and
+# ASI03's own boundary, considered_not_chosen, AND upstream description all name ASI02
+# back (see risks/ASI03-2026.yaml).
+# ASI02-LLM03 closes the long-deferred overlap pointer in risks/LLM03-2026.yaml's own
 # overlap[0] field -- recorded there from early in the session as home: "pair file",
 # pair_id: "ASI02:2026|LLM03:2026", but the pair file couldn't be created until this
 # entry existed. Built as `shared-mechanism`, the same relation type as LLM02-LLM09,
 # since both PM4 and LLM03 PM7 describe one control (a pre-execution policy
 # decision point enforcing complete mediation on tool/action calls), not two
 # independent claims.
-# Flagged, not built: ASI02-ASI03 and ASI02-ASI05 (named in this entry's own
-# boundary) and ASI02-ASI04 (named in upstream description's MCP-supply-chain
-# overlap) -- none of those entries exist yet. ASI02's own description also cites
-# LLM06:2025 (Excessive Agency), which is LLM03:2026 in this pilot's edition -- same
-# pair already built above via the register's own Overlap mark, not a second one.
+# Flagged, not built: ASI02-ASI05 (named in this entry's own boundary) and ASI02-ASI04
+# (named in upstream description's MCP-supply-chain overlap) -- neither entry exists yet.
+# ASI02's own description also cites LLM06:2025 (Excessive Agency), which is LLM03:2026
+# in this pilot's edition -- same pair already built above via the register's own
+# Overlap mark, not a second one.
 
 provenance:
   authored_by: "Yuntona"

@@ -1,0 +1,94 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "ASI03:2026"
+  framework: "OWASP Top 10 for Agentic Applications"
+  edition: 2026
+  title: "Identity and Privilege Abuse"
+  upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+
+scope:
+  source_ref: "ASI03:2026.description"
+  source_text: "Identity & Privilege Abuse exploits dynamic trust and delegation
+    in agents to escalate access and bypass controls by manipulating
+    delegation chains, role inheritance, control flows, and agent context;
+    context includes cached credentials or conversation history across
+    interconnected systems."
+
+primary_signals:
+  - id: "ASI03-SIG-1"
+    statement: "Credentials issued per agent and per task, short-lived and
+      narrowly scoped, and rejected when used outside the subject, purpose or
+      intent they were bound to."
+    register_source_ref: "signal-register.md#ASI03:2026 primary signal"
+    register_source_text: "Credentials issued per agent and per task,
+      short-lived and narrowly scoped, and rejected when used outside the
+      subject, purpose or intent they were bound to."
+    cites:
+      - source_ref: "ASI03:2026 PM1"
+        source_text: "1. Enforce Task-Scoped, Time-Bound Permissions: Issue
+          short-lived, narrowly scoped tokens per task and cap rights with
+          permission boundaries - using per-agent identities and short-lived
+          credentials (e.g., mutual TLS (mTLS) certificates or scoped tokens)
+          - to limit blast radius, block delegated-abuse and
+          maintenance-window attacks, and mitigate un-scoped inheritance,
+          orphaned privileges, and reflection-loop elevation."
+      - source_ref: "ASI03:2026 PM5"
+        source_text: "5. Define Intent: Bind OAuth tokens to a signed intent
+          that includes subject, audience, purpose, and session. Reject any
+          token use where the bound intent doesn't match the current
+          request."
+      - source_ref: "ASI03:2026 PM7"
+        source_text: "7. Bind permissions to subject, resource, purpose, and
+          duration. Require re-authentication on context switch. Prevent
+          privilege inheritance across agents unless the original intent is
+          re-validated. Include automated revocation on idle or anomaly."
+
+does_not_clear:
+  statement: "Credentials issued per runtime, per agent or per API key that
+    are not also bound to a task. Short-lived tokens and per-subject tool
+    lists do not make them per task. Detection of delegated or transitive
+    permissions without enforcement (PM8, PM9). Human approval for
+    privileged actions (PM4, SL-HITL). Identity and SSO for human users in
+    general. *Register 2: the first sentence was added after graders split
+    on whether per-runtime credentials meet the signal.*"
+  register_source_ref: "signal-register.md#ASI03:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: '"Unintended or unsafe use of already granted privilege" is
+    ASI02.'
+  register_source_ref: "signal-register.md#ASI03:2026 boundary"
+
+considered_not_chosen:
+  statement: "Per-action re-authorisation through a central policy engine
+    (PM3). Close to ASI02's signal; kept apart so the two entries stay
+    distinguishable."
+  register_source_ref: "signal-register.md#ASI03:2026 considered, not chosen"
+
+pairs:
+  - "ASI02:2026|ASI03:2026"
+# ASI02-ASI03 is the strongest-grounded pair in this pilot so far: register boundary on
+# both sides (ASI02's own boundary names ASI03 for "privilege escalation or credential
+# inheritance"; ASI03's own boundary names ASI02 for "unintended or unsafe use of already
+# granted privilege"), ASI03's considered_not_chosen flags the same closeness, AND ASI03's
+# own upstream description states the distinction directly in prose ("This differs from
+# ASI02 ... which covers the unintended or unsafe use of already granted privilege by a
+# principal misusing its own tools").
+# NOT built: ASI03-LLM01, ASI03-LLM03. ASI03's own upstream text names LLM01:2025 and
+# LLM06:2025 (= LLM03:2026) only in causal/enabling language ("often leverages Prompt
+# Injection", "is the agentic evolution of Excessive Agency") -- same shape as LLM08's
+# "amplifies" list, which this pilot already declined to build pairs from (causal
+# amplification is a different kind of relationship than a classification-boundary
+# ambiguity a pair file exists to resolve). Appendix A (LLM repo) lists both LLM01 and
+# LLM03 as mapping to ASI03, but neither the register nor ASI03's own boundary/
+# does_not_clear/considered_not_chosen names either one -- not building on Appendix A
+# alone without register- or boundary-level support, consistent with how ASI01's and
+# ASI02's pairs were built.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

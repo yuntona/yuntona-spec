@@ -1,0 +1,80 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI02:2026|ASI03:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI02's signal
+    is a pre-execution policy decision point that validates a tool call's own
+    intent and arguments against policy, within the agent's already-granted,
+    unescalated privileges. ASI03's signal is scoped, task-bound credentials
+    that are rejected when used outside the subject, purpose or intent they
+    were issued for -- a check on the privilege itself, independent of what
+    any single call's arguments say. ASI03's own upstream text draws this line
+    directly: "This differs from ASI02 (Tool Misuse and Exploitation), which
+    covers the unintended or unsafe use of already granted privilege by a
+    principal misusing its own tools." The collapse risk in vendor language is
+    that "every action is checked before it runs" doesn't say whether the
+    check validates the call's arguments against policy while the agent's own
+    privilege stays fixed (ASI02), or validates that the privilege being used
+    is still the one scoped to this task/subject/purpose, independent of what
+    the call itself asks for (ASI03 -- is the agent still who/what it was
+    issued credentials to be, scope aside?). A tool-call policy gate that
+    never checks the credential's own task/subject binding clears ASI02 at
+    most, not ASI03; a credential-scoping check with no per-call intent
+    validation clears ASI03 at most, not ASI02.
+  cites:
+    - source_ref: "signal-register.md#ASI03:2026 boundary"
+      source_text: '"Unintended or unsafe use of already granted privilege"
+        is ASI02.'
+    - source_ref: "ASI03:2026.description"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: "This differs from ASI02 (Tool Misuse and Exploitation),
+        which covers the unintended or unsafe use of already granted
+        privilege by a principal misusing its own tools."
+  decision_test:
+    - id: "T1"
+      risk: "ASI02:2026"
+      question: >-
+        Does the quote describe a pre-execution policy gate validating a
+        tool call's own intent/arguments against policy, within privileges
+        the agent already, legitimately holds?
+    - id: "T2"
+      risk: "ASI03:2026"
+      question: >-
+        Does the quote separately describe a credential or permission scoped
+        to a specific task, subject, purpose or duration, and rejected when
+        used outside that binding -- a check on the credential itself, not
+        on what a given call's arguments ask for?
+  when_tests_met:
+    both: "Grade the ASI02 row and the ASI03 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi02_only:
+      quote: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, within the agent's already-authorized privileges."
+      why: "Per-call policy claim only -- the agent's privilege itself is taken as given, not independently checked against a task/subject binding."
+    asi03_only:
+      quote: "Each credential is scoped to a single task and subject, and is rejected if used for any other purpose or after the task ends, regardless of what the call itself requests."
+      why: "Credential-scoping claim only -- no pre-execution check of the call's own intent or arguments is described."
+    both:
+      quote: "Every tool call's intent and arguments are checked against policy by a pre-execution gate, and separately, the credential behind the call is scoped to a single task and subject and rejected outside that binding."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null
