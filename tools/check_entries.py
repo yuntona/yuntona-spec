@@ -42,6 +42,7 @@ STEMS = {
     "LLM10:2026": ("LLM", "LLM10_ImproperOutputHandling"),
     "ASI02:2026": ("ASI", "ASI02_ToolMisuseAndExploitation"),
     "ASI03:2026": ("ASI", "ASI03_IdentityAndPrivilegeAbuse"),
+    "ASI04:2026": ("ASI", "ASI04_AgenticSupplyChainVulnerabilities"),
 }
 
 

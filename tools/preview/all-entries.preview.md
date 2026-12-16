@@ -122,6 +122,26 @@ Score each risk independently from the quoted vendor text. ASI02's signal is a p
 - ASI03:2026 only: "Each credential is scoped to a single task and subject, and is rejected if used for any other purpose or after the task ends, regardless of what the call itself requests." -- Credential-scoping claim only -- no pre-execution check of the call's own intent or arguments is described.
 - Both: "Every tool call's intent and arguments are checked against policy by a pre-execution gate, and separately, the credential behind the call is scoped to a single task and subject and rejected outside that binding." -- Two separate claims, one per risk. Each row is graded on its own.
 
+### Pair rule with ASI04:2026 (ASI02:2026|ASI04:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI02's signal is a pre-execution policy gate validating a tool call's intent and arguments against policy, for a tool the agent is already, legitimately authorized to use -- the tool itself is not in question, only this call's use of it. ASI04's signal is a provenance gate (signature, attestation or pinned hash) applied before a third-party component is installed or activated -- whether the component itself can be trusted at all, before any call is made. Both entries' own register boundaries draw this line directly: ASI02's boundary states "a tool that is malicious at source is ASI04"; ASI04's boundary states "Manipulation of an otherwise legitimate tool's interface at runtime is ASI02." The collapse risk in vendor language is that "we verify every tool before it's used" doesn't say whether the verification is of the tool's origin/integrity at install-or-activation time (ASI04) or of this specific call's intent against policy at run time, for a tool already accepted as legitimate (ASI02). A provenance/signing gate with no per-call intent check clears ASI04 at most, not ASI02; a per-call policy gate with no check on the component's own origin clears ASI02 at most, not ASI04.
+
+**Decision test.**
+- T1 (ASI02:2026): Does the quote describe a pre-execution check on a tool call's own intent/arguments against policy, treating the tool itself as already legitimate and authorized?
+- T2 (ASI04:2026): Does the quote separately describe a provenance or integrity gate (signature, attestation, pinned hash) applied to the component itself before it is installed or activated?
+
+**When tests are met.**
+- Both met: Grade the ASI02 row and the ASI04 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI02:2026 only: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, for any tool the agent is already authorized to use." -- Per-call policy claim only -- the tool's own origin or integrity is taken as given, not checked.
+- ASI04:2026 only: "Before a third-party tool or MCP server is installed or activated, its signature and attestation are verified against an allowlist; anything unsigned or unverified is rejected." -- Provenance/install-time claim only -- no check of what a specific call to the tool, once accepted, actually does.
+- Both: "Before a third-party tool is installed, its signature is verified and anything unsigned is rejected, and separately, every call to an already-accepted tool is validated against policy by a pre-execution gate." -- Two separate claims, one per risk. Each row is graded on its own.
+
 ### Pair rule with LLM03:2026 (ASI02:2026|LLM03:2026)
 
 **Rule.**
@@ -170,6 +190,57 @@ Score each risk independently from the quoted vendor text. ASI02's signal is a p
 - ASI02:2026 only: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, within the agent's already-authorized privileges." -- Per-call policy claim only -- the agent's privilege itself is taken as given, not independently checked against a task/subject binding.
 - ASI03:2026 only: "Each credential is scoped to a single task and subject, and is rejected if used for any other purpose or after the task ends, regardless of what the call itself requests." -- Credential-scoping claim only -- no pre-execution check of the call's own intent or arguments is described.
 - Both: "Every tool call's intent and arguments are checked against policy by a pre-execution gate, and separately, the credential behind the call is scoped to a single task and subject and rejected outside that binding." -- Two separate claims, one per risk. Each row is graded on its own.
+
+## ASI04:2026 Agentic Supply Chain Vulnerabilities
+
+**Primary signal.**
+A gate that verifies provenance (signature, attestation or pinned content hash) of a third-party agent component (tool, MCP server, prompt template, agent card, plug-in) before it is installed or activated, and rejects what fails.
+
+**Does not clear.**
+An inventory, SBOM or AIBOM without a gate (PM1). Runtime monitoring (PM6, SL-LOG). Zero-trust design statements (PM9, SL-ZT).
+
+**Boundary.**
+Manipulation of an otherwise legitimate tool's interface at runtime is ASI02 (ASI02:2026, Example Attack Scenario 1). The non-agentic model, dataset and artefact supply chain is LLM04:2026.
+
+### Pair rule with ASI02:2026 (ASI02:2026|ASI04:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI02's signal is a pre-execution policy gate validating a tool call's intent and arguments against policy, for a tool the agent is already, legitimately authorized to use -- the tool itself is not in question, only this call's use of it. ASI04's signal is a provenance gate (signature, attestation or pinned hash) applied before a third-party component is installed or activated -- whether the component itself can be trusted at all, before any call is made. Both entries' own register boundaries draw this line directly: ASI02's boundary states "a tool that is malicious at source is ASI04"; ASI04's boundary states "Manipulation of an otherwise legitimate tool's interface at runtime is ASI02." The collapse risk in vendor language is that "we verify every tool before it's used" doesn't say whether the verification is of the tool's origin/integrity at install-or-activation time (ASI04) or of this specific call's intent against policy at run time, for a tool already accepted as legitimate (ASI02). A provenance/signing gate with no per-call intent check clears ASI04 at most, not ASI02; a per-call policy gate with no check on the component's own origin clears ASI02 at most, not ASI04.
+
+**Decision test.**
+- T1 (ASI02:2026): Does the quote describe a pre-execution check on a tool call's own intent/arguments against policy, treating the tool itself as already legitimate and authorized?
+- T2 (ASI04:2026): Does the quote separately describe a provenance or integrity gate (signature, attestation, pinned hash) applied to the component itself before it is installed or activated?
+
+**When tests are met.**
+- Both met: Grade the ASI02 row and the ASI04 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI02:2026 only: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, for any tool the agent is already authorized to use." -- Per-call policy claim only -- the tool's own origin or integrity is taken as given, not checked.
+- ASI04:2026 only: "Before a third-party tool or MCP server is installed or activated, its signature and attestation are verified against an allowlist; anything unsigned or unverified is rejected." -- Provenance/install-time claim only -- no check of what a specific call to the tool, once accepted, actually does.
+- Both: "Before a third-party tool is installed, its signature is verified and anything unsigned is rejected, and separately, every call to an already-accepted tool is validated against policy by a pre-execution gate." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM04:2026 (ASI04:2026|LLM04:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI04's signal is a provenance gate over the dynamic, run-time agentic supply chain -- MCP servers, tool registries, agent cards, plug-ins loaded or activated at run time. LLM04's signal is a provenance gate over the static, non-agentic supply chain -- a model, adapter or dataset artefact verified before use. Both entries' own register boundaries draw this line directly, naming each other: LLM04's boundary states "MCP servers and tool registries are ASI04:2026"; ASI04's boundary states "The non-agentic model, dataset and artefact supply chain is LLM04:2026." The collapse risk in vendor language is that "we verify provenance before use" doesn't say which artefact class the claim covers: a dynamically loaded agentic component (ASI04) or a static model/dataset artefact (LLM04). A signing gate over model weights or training data clears LLM04 at most, not ASI04; a signing gate over MCP servers or tool registries clears ASI04 at most, not LLM04.
+
+**Decision test.**
+- T1 (ASI04:2026): Does the quote describe a provenance or integrity gate over an agentic component -- a tool, MCP server, prompt template, agent card, or plug-in -- before it is installed or activated?
+- T2 (LLM04:2026): Does the quote separately describe a provenance or integrity gate over a non-agentic artefact -- a model, adapter, or dataset -- before it is used?
+
+**When tests are met.**
+- Both met: Grade the ASI04 row and the LLM04 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI04:2026 only: "Before an MCP server or tool registry entry is activated, its signature and attestation are checked against an allowlist; anything unsigned is rejected." -- Agentic/dynamic-component claim only -- no model, adapter, or dataset artefact is named.
+- LLM04:2026 only: "Before a fine-tuned adapter is loaded into production, its signature and origin are verified against a transparency log, gated by policy." -- Static model-artefact claim only -- no MCP server, tool registry, or other dynamically loaded agentic component is named.
+- Both: "Before an MCP server is activated, its signature is checked against an allowlist, and separately, before a fine-tuned adapter is loaded, its signature and origin are verified against a transparency log." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ## LLM01:2026 Prompt Injection
 
@@ -495,6 +566,26 @@ Supplier vetting and terms review (PM1). Generic vulnerability management (PM2).
 
 **Boundary.**
 MCP servers and tool registries are ASI04:2026. Poisoned content inside a genuine artefact is LLM05:2026.
+
+### Pair rule with ASI04:2026 (ASI04:2026|LLM04:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI04's signal is a provenance gate over the dynamic, run-time agentic supply chain -- MCP servers, tool registries, agent cards, plug-ins loaded or activated at run time. LLM04's signal is a provenance gate over the static, non-agentic supply chain -- a model, adapter or dataset artefact verified before use. Both entries' own register boundaries draw this line directly, naming each other: LLM04's boundary states "MCP servers and tool registries are ASI04:2026"; ASI04's boundary states "The non-agentic model, dataset and artefact supply chain is LLM04:2026." The collapse risk in vendor language is that "we verify provenance before use" doesn't say which artefact class the claim covers: a dynamically loaded agentic component (ASI04) or a static model/dataset artefact (LLM04). A signing gate over model weights or training data clears LLM04 at most, not ASI04; a signing gate over MCP servers or tool registries clears ASI04 at most, not LLM04.
+
+**Decision test.**
+- T1 (ASI04:2026): Does the quote describe a provenance or integrity gate over an agentic component -- a tool, MCP server, prompt template, agent card, or plug-in -- before it is installed or activated?
+- T2 (LLM04:2026): Does the quote separately describe a provenance or integrity gate over a non-agentic artefact -- a model, adapter, or dataset -- before it is used?
+
+**When tests are met.**
+- Both met: Grade the ASI04 row and the LLM04 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI04:2026 only: "Before an MCP server or tool registry entry is activated, its signature and attestation are checked against an allowlist; anything unsigned is rejected." -- Agentic/dynamic-component claim only -- no model, adapter, or dataset artefact is named.
+- LLM04:2026 only: "Before a fine-tuned adapter is loaded into production, its signature and origin are verified against a transparency log, gated by policy." -- Static model-artefact claim only -- no MCP server, tool registry, or other dynamically loaded agentic component is named.
+- Both: "Before an MCP server is activated, its signature is checked against an allowlist, and separately, before a fine-tuned adapter is loaded, its signature and origin are verified against a transparency log." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ### Pair rule with LLM05:2026 (LLM04:2026|LLM05:2026)
 
@@ -908,6 +999,10 @@ ASI02 is a legitimate tool applied unsafely within the agent's authorised privil
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
+### Pair rule with ASI04:2026 (ASI02:2026|ASI04:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
 ### Pair rule with LLM03:2026 (ASI02:2026|LLM03:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
@@ -924,6 +1019,25 @@ Credentials issued per runtime, per agent or per API key that are not also bound
 "Unintended or unsafe use of already granted privilege" is ASI02.
 
 ### Pair rule with ASI02:2026 (ASI02:2026|ASI03:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## ASI04:2026 Agentic Supply Chain Vulnerabilities
+
+**Primary signal.**
+A gate that verifies provenance (signature, attestation or pinned content hash) of a third-party agent component (tool, MCP server, prompt template, agent card, plug-in) before it is installed or activated, and rejects what fails.
+
+**Does not clear.**
+An inventory, SBOM or AIBOM without a gate (PM1). Runtime monitoring (PM6, SL-LOG). Zero-trust design statements (PM9, SL-ZT).
+
+**Boundary.**
+Manipulation of an otherwise legitimate tool's interface at runtime is ASI02 (ASI02:2026, Example Attack Scenario 1). The non-agentic model, dataset and artefact supply chain is LLM04:2026.
+
+### Pair rule with ASI02:2026 (ASI02:2026|ASI04:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM04:2026 (ASI04:2026|LLM04:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
@@ -1029,6 +1143,10 @@ Supplier vetting and terms review (PM1). Generic vulnerability management (PM2).
 
 **Boundary.**
 MCP servers and tool registries are ASI04:2026. Poisoned content inside a genuine artefact is LLM05:2026.
+
+### Pair rule with ASI04:2026 (ASI04:2026|LLM04:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
 ### Pair rule with LLM05:2026 (LLM04:2026|LLM05:2026)
 

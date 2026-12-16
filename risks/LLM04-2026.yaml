@@ -52,8 +52,13 @@ boundary:
   register_source_ref: "signal-register.md#LLM04:2026 boundary"
 
 pairs:
+  - "ASI04:2026|LLM04:2026"
   - "LLM04:2026|LLM05:2026"
   - "LLM04:2026|LLM07:2026"
+# ASI04-LLM04 is bidirectional and register-level: this entry's own boundary names ASI04
+# directly ("MCP servers and tool registries are ASI04:2026"), and ASI04's own boundary
+# names LLM04 back ("The non-agentic model, dataset and artefact supply chain is
+# LLM04:2026").
 
 provenance:
   authored_by: "Yuntona"

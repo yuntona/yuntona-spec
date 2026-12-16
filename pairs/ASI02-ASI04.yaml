@@ -1,0 +1,75 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI02:2026|ASI04:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI02's signal
+    is a pre-execution policy gate validating a tool call's intent and
+    arguments against policy, for a tool the agent is already, legitimately
+    authorized to use -- the tool itself is not in question, only this call's
+    use of it. ASI04's signal is a provenance gate (signature, attestation or
+    pinned hash) applied before a third-party component is installed or
+    activated -- whether the component itself can be trusted at all, before
+    any call is made. Both entries' own register boundaries draw this line
+    directly: ASI02's boundary states "a tool that is malicious at source is
+    ASI04"; ASI04's boundary states "Manipulation of an otherwise legitimate
+    tool's interface at runtime is ASI02." The collapse risk in vendor
+    language is that "we verify every tool before it's used" doesn't say
+    whether the verification is of the tool's origin/integrity at
+    install-or-activation time (ASI04) or of this specific call's intent
+    against policy at run time, for a tool already accepted as legitimate
+    (ASI02). A provenance/signing gate with no per-call intent check clears
+    ASI04 at most, not ASI02; a per-call policy gate with no check on the
+    component's own origin clears ASI02 at most, not ASI04.
+  decision_test:
+    - id: "T1"
+      risk: "ASI02:2026"
+      question: >-
+        Does the quote describe a pre-execution check on a tool call's own
+        intent/arguments against policy, treating the tool itself as already
+        legitimate and authorized?
+    - id: "T2"
+      risk: "ASI04:2026"
+      question: >-
+        Does the quote separately describe a provenance or integrity gate
+        (signature, attestation, pinned hash) applied to the component
+        itself before it is installed or activated?
+  when_tests_met:
+    both: "Grade the ASI02 row and the ASI04 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi02_only:
+      quote: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, for any tool the agent is already authorized to use."
+      why: "Per-call policy claim only -- the tool's own origin or integrity is taken as given, not checked."
+    asi04_only:
+      quote: "Before a third-party tool or MCP server is installed or activated, its signature and attestation are verified against an allowlist; anything unsigned or unverified is rejected."
+      why: "Provenance/install-time claim only -- no check of what a specific call to the tool, once accepted, actually does."
+    both:
+      quote: "Before a third-party tool is installed, its signature is verified and anything unsigned is rejected, and separately, every call to an already-accepted tool is validated against policy by a pre-execution gate."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "signal-register.md#ASI02:2026 boundary"
+      source_text: "a tool that is malicious at source is ASI04"
+    - source_ref: "signal-register.md#ASI04:2026 boundary"
+      source_text: "Manipulation of an otherwise legitimate tool's interface
+        at runtime is ASI02"
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

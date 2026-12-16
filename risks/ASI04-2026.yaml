@@ -1,0 +1,79 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "ASI04:2026"
+  framework: "OWASP Top 10 for Agentic Applications"
+  edition: 2026
+  title: "Agentic Supply Chain Vulnerabilities"
+  upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+
+scope:
+  source_ref: "ASI04:2026.description"
+  source_text: "Agentic Supply Chain Vulnerabilities arise when agents, tools,
+    and related artifacts they work with are provided by third parties and
+    may be malicious, compromised, or tampered with in transit."
+
+primary_signals:
+  - id: "ASI04-SIG-1"
+    statement: "A gate that verifies provenance (signature, attestation or
+      pinned content hash) of a third-party agent component (tool, MCP
+      server, prompt template, agent card, plug-in) before it is installed or
+      activated, and rejects what fails."
+    register_source_ref: "signal-register.md#ASI04:2026 primary signal"
+    register_source_text: "A gate that verifies provenance (signature,
+      attestation or pinned content hash) of a third-party agent component
+      (tool, MCP server, prompt template, agent card, plug-in) before it is
+      installed or activated, and rejects what fails."
+    cites:
+      - source_ref: "ASI04:2026 PM2"
+        source_text: "2. Dependency gatekeeping: Allowlist and pin; scan for
+          typosquats (PyPI, npm, LangChain, LlamaIndex); verify provenance
+          before install or activation; auto-reject unsigned or unverified."
+      - source_ref: "ASI04:2026 PM7"
+        source_text: "7. Pinning: Pin prompts, tools, and configs by content
+          hash and commit ID. Require staged rollout with differential tests
+          and auto-rollback on hash drift or behavioral change."
+
+does_not_clear:
+  statement: "An inventory, SBOM or AIBOM without a gate (PM1). Runtime
+    monitoring (PM6, SL-LOG). Zero-trust design statements (PM9, SL-ZT)."
+  register_source_ref: "signal-register.md#ASI04:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: "Manipulation of an otherwise legitimate tool's interface at
+    runtime is ASI02 (ASI02:2026, Example Attack Scenario 1). The
+    non-agentic model, dataset and artefact supply chain is LLM04:2026."
+  register_source_ref: "signal-register.md#ASI04:2026 boundary"
+
+considered_not_chosen:
+  statement: "An emergency kill switch that revokes a compromised component
+    everywhere (PM8). Response, not prevention; a candidate second primary."
+  register_source_ref: "signal-register.md#ASI04:2026 considered, not chosen"
+
+pairs:
+  - "ASI02:2026|ASI04:2026"
+  - "ASI04:2026|LLM04:2026"
+# Both bidirectional at the register level -- the strongest grounding standard in this
+# pilot. ASI02's own boundary names ASI04 ("a tool that is malicious at source is
+# ASI04"); this entry's own boundary names ASI02 back ("Manipulation of an otherwise
+# legitimate tool's interface at runtime is ASI02"). LLM04's own boundary names ASI04
+# directly ("MCP servers and tool registries are ASI04:2026"); this entry's boundary
+# names LLM04 back ("The non-agentic model, dataset and artefact supply chain is
+# LLM04:2026"). ASI04's upstream description also mentions "LLM03:2025 Supply Chain
+# Vulnerabilities" (= LLM04:2026 under the renumbering) but that citation isn't needed --
+# the register-level bidirectional grounding above is cleaner and doesn't require the
+# 2025->2026 translation.
+# Not built: ASI04-ASI05 (ASI05's own register boundary names ASI04-style supply-chain
+# arrival: "Hostile code that runs during package install or import is ASI05
+# (ASI05:2026 CE6), even though the package arrived through the supply chain" -- but
+# risks/ASI05-2026.yaml doesn't exist yet). ASI08's register boundary also names ASI04
+# among several initial-defect risks, and ASI10's boundary names ASI04 among several
+# initial-intrusion risks -- neither ASI08 nor ASI10 exists yet.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null
