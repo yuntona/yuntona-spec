@@ -71,7 +71,11 @@ overlap:
         the downstream system, or by the downstream system itself."
 
 pairs:
+  - "ASI01:2026|ASI02:2026"
   - "ASI02:2026|LLM03:2026"
+# ASI01-ASI02 is grounded in ASI01's own does_not_clear line (see risks/ASI01-2026.yaml),
+# not in anything ASI02 itself says -- ASI02's own text never names ASI01. One-directional
+# grounding, same shape as LLM03-LLM10 before LLM10 got its own entry.
 # This closes the long-deferred overlap pointer in risks/LLM03-2026.yaml's own
 # overlap[0] field -- recorded there from early in the session as home: "pair file",
 # pair_id: "ASI02:2026|LLM03:2026", but the pair file couldn't be created until this
