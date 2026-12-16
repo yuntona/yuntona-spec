@@ -24,14 +24,19 @@ def load(spec_dir):
     entries = {}
     for rid, d in sorted(risks.items()):
         body = "\n".join(G.render_entry(d)[2:]).strip()  # drop the "## id title" heading and blank line
-        pair_text = []
+        pair_text, pair_text_absent = [], []
         for pid in d.get("pairs", []):
             if pid in pairs:
-                pair_text += G.render_pair_for(rid, pid, pairs[pid], True)
+                block = G.render_pair_for(rid, pid, pairs[pid], True)
+                pair_text += block
+                # Rows without Proposed by: every field except the "only the other risk's test met"
+                # line, whose Proposed-by-absent text the pair files mark inactive (not for graders).
+                pair_text_absent += [l for l in block if not l.startswith("- Only the other risk's test met:")]
         entries[rid] = {
             "name": d["risk"]["title"],
             "body": body,
             "pairs_text": "\n".join(pair_text).strip(),
+            "pairs_text_absent": "\n".join(pair_text_absent).strip(),
             "signals": [s["statement"] for s in d["primary_signals"]],
             "source": "entries",
         }

@@ -77,7 +77,18 @@ def register_entries(path="signal-register.md"):
         import entries as E
         shared = s[s.index("## Shared lines"):s.index("\n---\n", s.index("## Shared lines"))].strip()
         found, _SHARED_PAIRS = E.load(os.path.dirname(os.path.abspath(path)))
-        return found, shared
+        _ENTRIES_RENDER = os.environ.get("YUNTONA_ENTRIES_RENDER", "register-body")
+        if _ENTRIES_RENDER == "preview":
+            return found, shared
+        # register-body: each entry's body is the signal-register.md entry, unchanged (the YAML
+        # statements are that text verbatim), and the pair rules are added on every row.
+        entries = {}
+        for m in re.finditer(r"^### ((?:ASI|LLM)\d\d:2026) (.+?)\n(.*?)(?=^### |^---|\Z)", s, re.M | re.S):
+            code = m.group(1)
+            entries[code] = {"name": m.group(2).strip(), "body": m.group(3).strip(), "source": "register+pairs",
+                             "pairs_text": found[code]["pairs_text"],
+                             "pairs_text_absent": found[code]["pairs_text_absent"]}
+        return entries, shared
     _SHARED_PAIRS = None
     shared = s[s.index("## Shared lines"):s.index("\n---\n", s.index("## Shared lines"))].strip()
     entries = {}
@@ -120,6 +131,15 @@ def overlap_groups(entries):
     if any(e.get("source") == "entries" for e in entries.values()):
         import entries as E
         return E.overlap_groups(_SHARED_PAIRS or [])
+    if any(e.get("source") == "register+pairs" for e in entries.values()):
+        # register Overlap notes plus shared-mechanism pairs
+        import entries as E
+        extra = [[a, b] for a, b in (_SHARED_PAIRS or [])]
+        for code, e in entries.items():
+            m = OVERLAP_BULLET.search(e["body"])
+            if m:
+                extra += [[code, p] for p in set(re.findall(r"(?:ASI|LLM)\d\d:2026", m.group(1))) - {code}]
+        return E.overlap_groups(extra)
     groups = {}
     for code, e in entries.items():
         m = OVERLAP_BULLET.search(e["body"])
@@ -148,7 +168,11 @@ def grader_input(risk, evidence, proposed_by, entries, shared):
     e = entries[risk]
     parts = [f"Risk entry: {risk} {e['name']}", "", "Register entry (signal, does not clear, boundary, "
              "measurement condition, polarity):", e["body"], "", shared, ""]
-    if proposed_by and e.get("pairs_text"):
+    if e.get("source") == "register+pairs":
+        pt = e["pairs_text"] if proposed_by else e["pairs_text_absent"]
+        if pt:
+            parts += ["Pair rules for this entry (boundaries with neighbouring risks):", pt, ""]
+    elif proposed_by and e.get("pairs_text"):
         # design decision 4: pair rules reach the grader only when the row has Proposed by
         parts += ["Pair rules for this entry:", e["pairs_text"], ""]
     if proposed_by:
