@@ -630,6 +630,17 @@ Score each risk independently from the quoted vendor text. ASI07's signal is aut
 - ASI08:2026 only: "Each agent-to-agent delegation is capped by a quota, and a circuit breaker pauses the chain if the same fault pattern repeats across more than a handful of downstream tasks." -- Blast-radius/fan-out claim only -- no authentication, signing, or replay check of any specific message is described.
 - Both: "Every message between agents is signed and checked against a nonce to reject replays, and separately, each agent-to-agent delegation is capped by a quota with a circuit breaker that pauses the chain on repeated fault patterns." -- Two separate claims, one per risk. Each row is graded on its own.
 
+## ASI09:2026 Human-Agent Trust Exploitation
+
+**Primary signal.**
+Preview is separated from effect, so state-changing calls are blocked while a human reviews; or actions that lack trusted provenance are blocked before they reach the human for approval.
+
+**Does not clear.**
+Confirmation prompts as such (PM1, SL-HITL): the approval step is what this entry's attacker exploits. Immutable logs (PM2, SL-LOG). UI cues and training (PM8).
+
+**Boundary.**
+"This entry is about human misperception or over-reliance whereas ASI10 is agent intent deviation."
+
 ## LLM01:2026 Prompt Injection
 
 **Primary signal.**
@@ -1564,6 +1575,17 @@ OWASP: "Use the initial defect under ASI04, ASI06, or ASI07 when it represents a
 ### Pair rule with ASI07:2026 (ASI07:2026|ASI08:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## ASI09:2026 Human-Agent Trust Exploitation
+
+**Primary signal.**
+Preview is separated from effect, so state-changing calls are blocked while a human reviews; or actions that lack trusted provenance are blocked before they reach the human for approval.
+
+**Does not clear.**
+Confirmation prompts as such (PM1, SL-HITL): the approval step is what this entry's attacker exploits. Immutable logs (PM2, SL-LOG). UI cues and training (PM8).
+
+**Boundary.**
+"This entry is about human misperception or over-reliance whereas ASI10 is agent intent deviation."
 
 ## LLM01:2026 Prompt Injection
 

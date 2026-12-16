@@ -1,0 +1,78 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "ASI09:2026"
+  framework: "OWASP Top 10 for Agentic Applications"
+  edition: 2026
+  title: "Human-Agent Trust Exploitation"
+  upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+
+scope:
+  source_ref: "ASI09:2026.description"
+  source_text: "Intelligent agents can establish strong trust with human
+    users through their natural language fluency, emotional intelligence,
+    and perceived expertise, known as anthropomorphism."
+
+primary_signals:
+  - id: "ASI09-SIG-1"
+    statement: "Preview is separated from effect, so state-changing calls
+      are blocked while a human reviews; or actions that lack trusted
+      provenance are blocked before they reach the human for approval."
+    register_source_ref: "signal-register.md#ASI09:2026 primary signal"
+    register_source_text: "Preview is separated from effect, so
+      state-changing calls are blocked while a human reviews; or actions
+      that lack trusted provenance are blocked before they reach the human
+      for approval."
+    cites:
+      - source_ref: "ASI09:2026 PM7"
+        source_text: "7. Separate preview from effect: Block any network or
+          state-changing calls during preview context and display a risk
+          badge with source provenance and expected side effects."
+      - source_ref: "ASI09:2026 PM6"
+        source_text: "6. Content provenance and policy enforcement: Attach
+          verifiable metadata (source identifiers, timestamps, and
+          integrity hashes) to all recommendations and external data.
+          Enforce digital signature validation and runtime policy checks
+          that block actions lacking trusted provenance or exceeding the
+          agent's declared scope."
+
+does_not_clear:
+  statement: "Confirmation prompts as such (PM1, SL-HITL): the approval step
+    is what this entry's attacker exploits. Immutable logs (PM2, SL-LOG). UI
+    cues and training (PM8)."
+  register_source_ref: "signal-register.md#ASI09:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: '"This entry is about human misperception or over-reliance
+    whereas ASI10 is agent intent deviation."'
+  register_source_ref: "signal-register.md#ASI09:2026 boundary"
+
+considered_not_chosen:
+  statement: "Plan-divergence detection against approved workflows (PM9).
+    Detection, not a decision, unless it blocks."
+  register_source_ref: "signal-register.md#ASI09:2026 considered, not chosen"
+
+pairs: []
+# ASI09-ASI10 is grounded directly in this entry's own register boundary and upstream
+# description, both near-identical: "This entry is about human misperception or
+# over-reliance whereas ASI10 is agent intent deviation." risks/ASI10-2026.yaml
+# doesn't exist yet -- this is the next and last entry in the ASI phase, so the pair
+# should follow immediately once it's built.
+#
+# NOT built: ASI09-LLM03 (= LLM06:2025), ASI09-LLM01, ASI09-LLM10 (= LLM05:2025,
+# unconfirmed), ASI09-LLM07 (= LLM09:2025, unconfirmed). This entry's upstream
+# description names all four only in causal language ("builds on LLM06:2025
+# Excessive Agency, and can be caused by LLM01:2025 Prompt Injection, LLM05:2025
+# Improper Output Handling, or results in LLM09:2025 Misinformation") -- the same
+# shape as every other declined evolution/causal-language pair in this pilot. Also,
+# LLM05:2025 and LLM09:2025 are NOT covered by the LLM01/LLM02-only unchanged rule, so
+# even if this were boundary language (it isn't), their 2026 identity would need
+# separate confirmation.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null
