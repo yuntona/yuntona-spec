@@ -29,6 +29,7 @@ from extract_owasp import extract
 
 REPO_ROOT = Path(__file__).parent.parent
 STEMS = {
+    "ASI01:2026": ("ASI", "ASI01_AgentGoalHijack"),
     "LLM01:2026": ("LLM", "LLM01_PromptInjection"),
     "LLM02:2026": ("LLM", "LLM02_SensitiveInformationDisclosure"),
     "LLM03:2026": ("LLM", "LLM03_ExcessiveAgency"),

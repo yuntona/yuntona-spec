@@ -1,0 +1,73 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI01:2026|LLM03:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI01's signal is
+    run-time validation of the agent's own intended action against its declared
+    goal, pausing or blocking execution on an unexpected goal shift. LLM03's signal
+    is complete mediation: authorisation enforced in logic by an independent
+    pre-execution policy decision point, not by the model, regardless of what goal
+    the agent believes it is pursuing. ASI01's own register entry draws this line
+    directly: a policy engine that checks each tool call against rules not tied to
+    the declared goal or task "blocks what the rules forbid, not a goal shift, and
+    is the ASI02:2026 and LLM03:2026 signal." The collapse risk in vendor language is
+    that "every action is checked before it executes" doesn't say whether the check
+    is against the agent's own declared goal (ASI01 -- did the agent change its
+    mind?) or against a fixed permission/capability policy regardless of intent
+    (LLM03 -- is the agent allowed to do this at all, goal aside?). A rule-based
+    policy gate that never looks at the declared goal clears LLM03 at most, not
+    ASI01; a goal-deviation check with no independent authorisation layer clears
+    ASI01 at most, not LLM03.
+  decision_test:
+    - id: "T1"
+      risk: "ASI01:2026"
+      question: >-
+        Does the quote describe run-time validation of the agent's intended
+        action against its declared goal (PM4), pausing or blocking on an
+        unexpected goal shift, or binding the goal/constraints to each execution
+        cycle (PM5)?
+    - id: "T2"
+      risk: "LLM03:2026"
+      question: >-
+        Does the quote separately describe authorisation enforced in logic by an
+        independent pre-execution policy decision point (PM7) -- a fixed rule or
+        permission check, independent of whether the agent's declared goal has
+        shifted?
+  when_tests_met:
+    both: "Grade the ASI01 row and the LLM03 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi01_only:
+      quote: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates."
+      why: "Goal-deviation claim only -- no independent, goal-agnostic authorization layer is described."
+    llm03_only:
+      quote: "Every tool call is checked against a fixed permission policy by a decision point outside the model before it executes, regardless of the agent's current task."
+      why: "Fixed-policy claim only -- explicitly goal-agnostic, so it doesn't describe a goal-deviation check."
+    both:
+      quote: "Any goal-changing action is validated against the declared task before execution, and separately, every tool call is checked against a fixed permission policy by a decision point outside the model."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "signal-register.md#ASI01:2026 does not clear"
+      source_text: "it blocks what the rules forbid, not a goal shift, and is the
+        ASI02:2026 and LLM03:2026 signal"
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

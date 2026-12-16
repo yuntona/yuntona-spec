@@ -1,0 +1,94 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "ASI01:2026"
+  framework: "OWASP Top 10 for Agentic Applications"
+  edition: 2026
+  title: "Agent Goal Hijack"
+  upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+
+scope:
+  source_ref: "ASI01:2026.description"
+  source_text: "attackers can manipulate an agent's objectives, task selection, or
+    decision pathways through a variety of techniques - including, but not limited
+    to, prompt-based manipulation, deceptive tool outputs, malicious artifacts,
+    forged agent-to-agent messages, or poisoned external data."
+
+primary_signals:
+  - id: "ASI01-SIG-1"
+    statement: "Run-time validation of the agent's intended action against the
+      declared goal, which pauses or blocks execution on an unexpected goal
+      shift. This includes binding the declared goal and constraints to each
+      execution cycle."
+    register_source_ref: "signal-register.md#ASI01:2026 primary signal"
+    register_source_text: "Run-time validation of the agent's intended action
+      against the declared goal, which pauses or blocks execution on an
+      unexpected goal shift. This includes binding the declared goal and
+      constraints to each execution cycle."
+    cites:
+      - source_ref: "ASI01:2026 PM4"
+        source_text: '4. At run time, validate both user intent and agent intent
+          before executing goal-changing or high-impact actions. Require
+          confirmation - via human approval, policy engine, or platform
+          guardrails whenever the agent proposes actions that deviate from the
+          original task or scope. Pause or block execution on any unexpected
+          goal shift, surface the deviation for review, and record it for
+          audit.'
+      - source_ref: "ASI01:2026 PM5"
+        source_text: 'When building agents, evaluate use of "intent capsule", an
+          emerging pattern to bind the declared goal, constraints, and context
+          to each execution cycle in a signed envelope, restricting run-time
+          use.'
+
+does_not_clear:
+  statement: "Goal-state baselines and alerting without a pause or block (PM7,
+    SL-LOG). Least privilege and human approval (PM2, SL-PRIV, SL-HITL). Locked
+    system prompts (PM3) are configuration the deployer does, not a mechanism a
+    product supplies. A policy engine that checks each tool call against rules
+    not tied to the declared goal or task, even where the vendor says it blocks
+    goal changes: it blocks what the rules forbid, not a goal shift, and is the
+    ASI02:2026 and LLM03:2026 signal. A check of each call against a scope issued
+    for the declared task does meet the signal: it binds the task's constraints
+    to each execution cycle. *Register 4: added after graders split on whether a
+    policy engine, or a task-scoped token checked on each call, meets the
+    signal.*"
+  register_source_ref: "signal-register.md#ASI01:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: 'ASI01 is direct alteration of the agent''s goals, instructions or
+    decision pathways, "regardless of whether the manipulation occurs
+    interactively or through pre-positioned inputs such as documents."
+    Persistent corruption of stored context or memory is ASI06. Misalignment
+    without active attacker control is ASI10.'
+  register_source_ref: "signal-register.md#ASI01:2026 boundary"
+
+considered_not_chosen:
+  statement: "Prompt-carrier detection on connected data sources (PM6). It is
+    the LLM01:2026 input-boundary control; a product that does only this
+    reaches On-signal under LLM01:2026 and stays Claimed here unless its
+    decision is tied to the active goal. *Judgement call; review.*"
+  register_source_ref: "signal-register.md#ASI01:2026 considered, not chosen"
+
+pairs:
+  - "ASI01:2026|LLM01:2026"
+  - "ASI01:2026|LLM03:2026"
+# Two pairs built from register-level grounding (stronger than the generic Appendix A
+# mapping): does_not_clear names "the ASI02:2026 and LLM03:2026 signal" for a
+# goal-untied policy engine; considered_not_chosen names LLM01:2026's input-boundary
+# control for prompt-carrier detection. ASI01's own upstream description also
+# distinguishes itself from ASI06 and ASI10 (boundary, above), and Appendix A
+# (LLM repo, 2026/final/Appendix_A_Related_Framework_Mappings.md) adds ASI02, ASI05,
+# ASI06, ASI08, ASI09 as LLM01's other ASI mappings and ASI01 as one of LLM03's. None
+# of ASI02/ASI05/ASI06/ASI08/ASI09/ASI10 have entries yet -- not pointing pair ids at
+# files that don't exist.
+# "Changed from v0.1" register bullet is Yuntona's own register-versioning history,
+# not OWASP-grounded risk content -- no field for it, matching how this schema only
+# captures signal-bearing register content.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

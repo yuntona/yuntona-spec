@@ -1,0 +1,72 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI01:2026|LLM01:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM01's signal is a
+    decision on untrusted input at the boundary, before it reaches the model --
+    classification and blocking, stripped smuggling characters, or a structurally
+    separate provenance-labelled channel. ASI01's signal is run-time validation of the
+    agent's own intended action against its declared goal, pausing or blocking
+    execution on an unexpected goal shift. ASI01's own register entry draws this line
+    directly: prompt-carrier detection on connected data sources "is the LLM01:2026
+    input-boundary control; a product that does only this reaches On-signal under
+    LLM01:2026 and stays Claimed here unless its decision is tied to the active goal."
+    The collapse risk in vendor language is that "we detect and block malicious
+    instructions" doesn't say whether that's filtering what enters the model (LLM01)
+    or checking, after the fact, whether the agent's own chosen action still matches
+    its original goal (ASI01) -- a system can correctly strip injected content at the
+    boundary while having no run-time goal check at all, and vice versa.
+  decision_test:
+    - id: "T1"
+      risk: "LLM01:2026"
+      question: >-
+        Does the quote describe a decision on untrusted input, before it reaches the
+        model -- classification and blocking at every modality (PM3), stripping of
+        smuggling characters (PM5), or a structurally separate provenance-labelled
+        channel (PM6)?
+    - id: "T2"
+      risk: "ASI01:2026"
+      question: >-
+        Does the quote separately describe run-time validation of the agent's
+        intended action against its declared goal (PM4), or binding the declared
+        goal and constraints to each execution cycle (PM5) -- a check on the
+        agent's own decision, not on incoming content?
+  when_tests_met:
+    both: "Grade the LLM01 row and the ASI01 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm01_only:
+      quote: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model."
+      why: "Input-boundary claim only -- no run-time check of the agent's own action against its goal is described."
+    asi01_only:
+      quote: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates."
+      why: "Run-time goal-check claim only -- no filtering of incoming content is described."
+    both:
+      quote: "Retrieved content is classified and blocked for injection before reaching the model, and separately, any goal-changing action is validated against the declared task before execution."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "signal-register.md#ASI01:2026 considered, not chosen"
+      source_text: "It is the LLM01:2026 input-boundary control; a product that
+        does only this reaches On-signal under LLM01:2026 and stays Claimed here
+        unless its decision is tied to the active goal."
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

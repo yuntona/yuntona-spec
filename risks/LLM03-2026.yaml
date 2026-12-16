@@ -74,6 +74,7 @@ overlap:
     # file exists, so the mark isn't dropped in the meantime.
 
 pairs:
+  - "ASI01:2026|LLM03:2026"
   - "LLM01:2026|LLM03:2026"
   - "LLM03:2026|LLM08:2026"
   - "LLM03:2026|LLM10:2026"

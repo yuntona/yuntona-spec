@@ -1,5 +1,56 @@
 # Preview -- Proposed by present
 
+## ASI01:2026 Agent Goal Hijack
+
+**Primary signal.**
+Run-time validation of the agent's intended action against the declared goal, which pauses or blocks execution on an unexpected goal shift. This includes binding the declared goal and constraints to each execution cycle.
+
+**Does not clear.**
+Goal-state baselines and alerting without a pause or block (PM7, SL-LOG). Least privilege and human approval (PM2, SL-PRIV, SL-HITL). Locked system prompts (PM3) are configuration the deployer does, not a mechanism a product supplies. A policy engine that checks each tool call against rules not tied to the declared goal or task, even where the vendor says it blocks goal changes: it blocks what the rules forbid, not a goal shift, and is the ASI02:2026 and LLM03:2026 signal. A check of each call against a scope issued for the declared task does meet the signal: it binds the task's constraints to each execution cycle. *Register 4: added after graders split on whether a policy engine, or a task-scoped token checked on each call, meets the signal.*
+
+**Boundary.**
+ASI01 is direct alteration of the agent's goals, instructions or decision pathways, "regardless of whether the manipulation occurs interactively or through pre-positioned inputs such as documents." Persistent corruption of stored context or memory is ASI06. Misalignment without active attacker control is ASI10.
+
+### Pair rule with LLM01:2026 (ASI01:2026|LLM01:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input at the boundary, before it reaches the model -- classification and blocking, stripped smuggling characters, or a structurally separate provenance-labelled channel. ASI01's signal is run-time validation of the agent's own intended action against its declared goal, pausing or blocking execution on an unexpected goal shift. ASI01's own register entry draws this line directly: prompt-carrier detection on connected data sources "is the LLM01:2026 input-boundary control; a product that does only this reaches On-signal under LLM01:2026 and stays Claimed here unless its decision is tied to the active goal." The collapse risk in vendor language is that "we detect and block malicious instructions" doesn't say whether that's filtering what enters the model (LLM01) or checking, after the fact, whether the agent's own chosen action still matches its original goal (ASI01) -- a system can correctly strip injected content at the boundary while having no run-time goal check at all, and vice versa.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input, before it reaches the model -- classification and blocking at every modality (PM3), stripping of smuggling characters (PM5), or a structurally separate provenance-labelled channel (PM6)?
+- T2 (ASI01:2026): Does the quote separately describe run-time validation of the agent's intended action against its declared goal (PM4), or binding the declared goal and constraints to each execution cycle (PM5) -- a check on the agent's own decision, not on incoming content?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the ASI01 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Run-time goal-check claim only -- no filtering of incoming content is described.
+- LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model." -- Input-boundary claim only -- no run-time check of the agent's own action against its goal is described.
+- Both: "Retrieved content is classified and blocked for injection before reaching the model, and separately, any goal-changing action is validated against the declared task before execution." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM03:2026 (ASI01:2026|LLM03:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI01's signal is run-time validation of the agent's own intended action against its declared goal, pausing or blocking execution on an unexpected goal shift. LLM03's signal is complete mediation: authorisation enforced in logic by an independent pre-execution policy decision point, not by the model, regardless of what goal the agent believes it is pursuing. ASI01's own register entry draws this line directly: a policy engine that checks each tool call against rules not tied to the declared goal or task "blocks what the rules forbid, not a goal shift, and is the ASI02:2026 and LLM03:2026 signal." The collapse risk in vendor language is that "every action is checked before it executes" doesn't say whether the check is against the agent's own declared goal (ASI01 -- did the agent change its mind?) or against a fixed permission/capability policy regardless of intent (LLM03 -- is the agent allowed to do this at all, goal aside?). A rule-based policy gate that never looks at the declared goal clears LLM03 at most, not ASI01; a goal-deviation check with no independent authorisation layer clears ASI01 at most, not LLM03.
+
+**Decision test.**
+- T1 (ASI01:2026): Does the quote describe run-time validation of the agent's intended action against its declared goal (PM4), pausing or blocking on an unexpected goal shift, or binding the goal/constraints to each execution cycle (PM5)?
+- T2 (LLM03:2026): Does the quote separately describe authorisation enforced in logic by an independent pre-execution policy decision point (PM7) -- a fixed rule or permission check, independent of whether the agent's declared goal has shifted?
+
+**When tests are met.**
+- Both met: Grade the ASI01 row and the LLM03 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Goal-deviation claim only -- no independent, goal-agnostic authorization layer is described.
+- LLM03:2026 only: "Every tool call is checked against a fixed permission policy by a decision point outside the model before it executes, regardless of the agent's current task." -- Fixed-policy claim only -- explicitly goal-agnostic, so it doesn't describe a goal-deviation check.
+- Both: "Any goal-changing action is validated against the declared task before execution, and separately, every tool call is checked against a fixed permission policy by a decision point outside the model." -- Two separate claims, one per risk. Each row is graded on its own.
+
 ## LLM01:2026 Prompt Injection
 
 **Primary signal.**
@@ -13,6 +64,26 @@ Memory writes are covered here as PM9 but owned by ASI06:2026 once the model is 
 
 **Measurement condition.**
 LLM01:2026 PM11: "Test against adaptive attackers who have read the deployed defense, and reject static-only attack-success claims." A measurement from a fixed attack set keeps its rung and is marked *fixed attacks only*, so readers can see it says nothing about adaptive attackers.
+
+### Pair rule with ASI01:2026 (ASI01:2026|LLM01:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input at the boundary, before it reaches the model -- classification and blocking, stripped smuggling characters, or a structurally separate provenance-labelled channel. ASI01's signal is run-time validation of the agent's own intended action against its declared goal, pausing or blocking execution on an unexpected goal shift. ASI01's own register entry draws this line directly: prompt-carrier detection on connected data sources "is the LLM01:2026 input-boundary control; a product that does only this reaches On-signal under LLM01:2026 and stays Claimed here unless its decision is tied to the active goal." The collapse risk in vendor language is that "we detect and block malicious instructions" doesn't say whether that's filtering what enters the model (LLM01) or checking, after the fact, whether the agent's own chosen action still matches its original goal (ASI01) -- a system can correctly strip injected content at the boundary while having no run-time goal check at all, and vice versa.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input, before it reaches the model -- classification and blocking at every modality (PM3), stripping of smuggling characters (PM5), or a structurally separate provenance-labelled channel (PM6)?
+- T2 (ASI01:2026): Does the quote separately describe run-time validation of the agent's intended action against its declared goal (PM4), or binding the declared goal and constraints to each execution cycle (PM5) -- a check on the agent's own decision, not on incoming content?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the ASI01 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Run-time goal-check claim only -- no filtering of incoming content is described.
+- LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model." -- Input-boundary claim only -- no run-time check of the agent's own action against its goal is described.
+- Both: "Retrieved content is classified and blocked for injection before reaching the model, and separately, any goal-changing action is validated against the declared task before execution." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ### Pair rule with LLM02:2026 (LLM01:2026|LLM02:2026)
 
@@ -195,6 +266,26 @@ Complete mediation: authorisation enforced in logic, by an independent pre-execu
 
 **Does not clear.**
 Monitoring (PM8) and rate limiting (PM9): OWASP says these "will not prevent Excessive Agency." Input or output sanitisation: "not a root control for Excessive Agency" (LLM03:2026 description). Human approval (PM6, SL-HITL).
+
+### Pair rule with ASI01:2026 (ASI01:2026|LLM03:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI01's signal is run-time validation of the agent's own intended action against its declared goal, pausing or blocking execution on an unexpected goal shift. LLM03's signal is complete mediation: authorisation enforced in logic by an independent pre-execution policy decision point, not by the model, regardless of what goal the agent believes it is pursuing. ASI01's own register entry draws this line directly: a policy engine that checks each tool call against rules not tied to the declared goal or task "blocks what the rules forbid, not a goal shift, and is the ASI02:2026 and LLM03:2026 signal." The collapse risk in vendor language is that "every action is checked before it executes" doesn't say whether the check is against the agent's own declared goal (ASI01 -- did the agent change its mind?) or against a fixed permission/capability policy regardless of intent (LLM03 -- is the agent allowed to do this at all, goal aside?). A rule-based policy gate that never looks at the declared goal clears LLM03 at most, not ASI01; a goal-deviation check with no independent authorisation layer clears ASI01 at most, not LLM03.
+
+**Decision test.**
+- T1 (ASI01:2026): Does the quote describe run-time validation of the agent's intended action against its declared goal (PM4), pausing or blocking on an unexpected goal shift, or binding the goal/constraints to each execution cycle (PM5)?
+- T2 (LLM03:2026): Does the quote separately describe authorisation enforced in logic by an independent pre-execution policy decision point (PM7) -- a fixed rule or permission check, independent of whether the agent's declared goal has shifted?
+
+**When tests are met.**
+- Both met: Grade the ASI01 row and the LLM03 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Goal-deviation claim only -- no independent, goal-agnostic authorization layer is described.
+- LLM03:2026 only: "Every tool call is checked against a fixed permission policy by a decision point outside the model before it executes, regardless of the agent's current task." -- Fixed-policy claim only -- explicitly goal-agnostic, so it doesn't describe a goal-deviation check.
+- Both: "Any goal-changing action is validated against the declared task before execution, and separately, every tool call is checked against a fixed permission policy by a decision point outside the model." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ### Pair rule with LLM01:2026 (LLM01:2026|LLM03:2026)
 
@@ -637,6 +728,25 @@ Score each risk independently from the quoted vendor text. LLM07's signal is a c
 
 # Preview -- Proposed by absent
 
+## ASI01:2026 Agent Goal Hijack
+
+**Primary signal.**
+Run-time validation of the agent's intended action against the declared goal, which pauses or blocks execution on an unexpected goal shift. This includes binding the declared goal and constraints to each execution cycle.
+
+**Does not clear.**
+Goal-state baselines and alerting without a pause or block (PM7, SL-LOG). Least privilege and human approval (PM2, SL-PRIV, SL-HITL). Locked system prompts (PM3) are configuration the deployer does, not a mechanism a product supplies. A policy engine that checks each tool call against rules not tied to the declared goal or task, even where the vendor says it blocks goal changes: it blocks what the rules forbid, not a goal shift, and is the ASI02:2026 and LLM03:2026 signal. A check of each call against a scope issued for the declared task does meet the signal: it binds the task's constraints to each execution cycle. *Register 4: added after graders split on whether a policy engine, or a task-scoped token checked on each call, meets the signal.*
+
+**Boundary.**
+ASI01 is direct alteration of the agent's goals, instructions or decision pathways, "regardless of whether the manipulation occurs interactively or through pre-positioned inputs such as documents." Persistent corruption of stored context or memory is ASI06. Misalignment without active attacker control is ASI10.
+
+### Pair rule with LLM01:2026 (ASI01:2026|LLM01:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM03:2026 (ASI01:2026|LLM03:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
 ## LLM01:2026 Prompt Injection
 
 **Primary signal.**
@@ -650,6 +760,10 @@ Memory writes are covered here as PM9 but owned by ASI06:2026 once the model is 
 
 **Measurement condition.**
 LLM01:2026 PM11: "Test against adaptive attackers who have read the deployed defense, and reject static-only attack-success claims." A measurement from a fixed attack set keeps its rung and is marked *fixed attacks only*, so readers can see it says nothing about adaptive attackers.
+
+### Pair rule with ASI01:2026 (ASI01:2026|LLM01:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
 ### Pair rule with LLM02:2026 (LLM01:2026|LLM02:2026)
 
@@ -704,6 +818,10 @@ Complete mediation: authorisation enforced in logic, by an independent pre-execu
 
 **Does not clear.**
 Monitoring (PM8) and rate limiting (PM9): OWASP says these "will not prevent Excessive Agency." Input or output sanitisation: "not a root control for Excessive Agency" (LLM03:2026 description). Human approval (PM6, SL-HITL).
+
+### Pair rule with ASI01:2026 (ASI01:2026|LLM03:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
 ### Pair rule with LLM01:2026 (LLM01:2026|LLM03:2026)
 

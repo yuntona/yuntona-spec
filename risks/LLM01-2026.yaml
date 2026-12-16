@@ -90,6 +90,7 @@ read_with:
   # isn't dropped from the entry either. See tools/entry_pair_schema.md.
 
 pairs:
+  - "ASI01:2026|LLM01:2026"
   - "LLM01:2026|LLM02:2026"
   - "LLM01:2026|LLM03:2026"
   - "LLM01:2026|LLM05:2026"
