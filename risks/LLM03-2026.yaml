@@ -62,12 +62,16 @@ overlap:
         outputs as untrusted. A pre-execution Policy Enforcement Point and Policy Decision
         Point (PEP/PDP) validates intent and arguments, enforces schemas and rate limits,
         issues short-lived credentials, and revokes or audits on drift.'
-    home: "undecided"
-    # OPEN DECISION (not made here): whether overlap marks live in pair files or on the
-    # entry. This field is a placeholder recording the mark so it is not silently dropped
-    # while that's unresolved -- it is NOT the decision. Also: the pair this overlap names,
-    # ASI02:2026, is outside the LLM01/LLM03 pilot scope -- no pairs/ASI02-LLM03.yaml exists
-    # to hold it even once a home is chosen. See tools/entry_pair_schema.md.
+    home: "pair file"
+    pair_id: "ASI02:2026|LLM03:2026"
+    relation: "shared-mechanism"
+    # DECIDED: overlap marks live in a pair file, as a new relation type ("shared-mechanism",
+    # alongside "distinct-mechanisms-can-co-occur") -- same place as any other cross-risk
+    # claim, symmetric and single-sourced rather than duplicated per entry. See
+    # tools/entry_pair_schema.md. Not yet created: ASI02:2026 is outside the LLM01/LLM03
+    # pilot scope, so there is no risks/ASI02-2026.yaml for pairs/ASI02-LLM03.yaml to be
+    # referenced from on both sides (design decision 2). This field stays until that pair
+    # file exists, so the mark isn't dropped in the meantime.
 
 pairs:
   - "LLM01:2026|LLM03:2026"

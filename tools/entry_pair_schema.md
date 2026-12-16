@@ -1,7 +1,27 @@
 # risks/*.yaml and pairs/*.yaml — draft schema (v0.3)
 
 Status: draft, pilot scope (LLM01, LLM03 only). Not wired to anything that grades.
-See the brief's open decisions before treating any field here as settled.
+
+## Decisions made on the three items the brief left open
+
+- **Overlap's home: pair files**, as a new relation type (`shared-mechanism`, alongside
+  `distinct-mechanisms-can-co-occur`). An overlap mark names another risk by number, same
+  as `read_with` — cross-risk content belongs in a pair file, written once and referenced
+  from both sides, not duplicated per entry. See the `overlap[]` row below for the pilot's
+  one instance (LLM03 ↔ ASI02), which records the decided home but can't create the pair
+  file itself: ASI02 is outside the LLM01/LLM03 pilot scope.
+- **Commit snippets, not full upstream text.** The cited items are already preserved inline
+  in `risks/*.yaml`; that *is* the provenance record. `tools/check_entries.py` verifies
+  every `source_text` against upstream fetched fresh at the pinned sha (via
+  `tools/extract_owasp.py`), not against a locally committed mirror — checking against the
+  canonical source is the stronger anchor, and a committed copy would let drift between it
+  and the real upstream text go unnoticed. `tools/extract_owasp.py`'s fetch cache
+  (`.cache/upstream/`) stays local and gitignored; it's a speed convenience, not a record.
+- **`proposed_by_absent` generator behavior: confirmed as built.** The pair rule's text
+  (`rule`, `decision_test`, `when_tests_met`) is never emitted for a Proposed-by-absent row;
+  `tools/generate_grader_preview.py` prints an inactive-marker line in its place instead.
+  This matches design decision 4 exactly — kept in the YAML, left out of generated text —
+  and needed no new field or format once confirmed.
 
 ## `risks/<ID>.yaml` — record_type: risk-entry
 
@@ -19,7 +39,7 @@ a parallel draft.
 | `boundary` | register `**Boundary.**` bullet | **Not in the brief's draft schema at all.** Added because `grader-instructions.md`'s "What you are given" explicitly lists Boundary as shown to graders, and the existing `tools/pipeline.py` dumps the whole register entry body — Boundary included — into `grader_input()` today. Dropping it would silently narrow what graders see relative to the current system. |
 | `measurement_condition` | register `**Measurement condition.**` bullet, when present | LLM01 has one; LLM03 doesn't. Optional field. Also not in the brief's draft schema; same rationale as `boundary`. |
 | `considered_not_chosen` | register `**Considered, not chosen.**` bullet, when present | LLM03 has one; LLM01 doesn't. Optional. Not in the brief's draft schema. |
-| `overlap[]` | register `**Overlap.**` bullet, when present | Open decision per the brief: a shared-mechanism relation in pair files, or a field here. This field is a **placeholder, not the decision** — it exists only so the mark (`LLM03:2026 ↔ ASI02:2026 PM4`) isn't silently dropped while its real home is undecided. Each entry names `with`, the verbatim register statement, and `home: "undecided"`. |
+| `overlap[]` | register `**Overlap.**` bullet, when present | Decided home is a pair file (see above). This field now records that decision for the one pilot instance (`LLM03:2026 ↔ ASI02:2026 PM4`) — `home: "pair file"`, `pair_id`, `relation: "shared-mechanism"` — but the pair file itself (`pairs/ASI02-LLM03.yaml`) isn't created, because ASI02 is outside the LLM01/LLM03 pilot scope and has no `risks/ASI02-2026.yaml` to reference it from on both sides. The field stays as a pointer until that entry exists. |
 | `pairs[]` | derived | Only pairs whose *other* risk also has an entry file in this pilot. LLM01 pairs with LLM02 and LLM10 too per the register's cross-references, but those entries don't exist yet — not fabricating pair ids to files that aren't there. |
 | `provenance` | — | `{authored_by: "Yuntona", status: "draft", reviewed_at: null, tested_in_regime: null}` |
 | `read_with` | register `**Read with this.**` bullet, when present | **Not in the brief's draft schema or design decisions at all.** LLM01 has one, pointing at LLM03 — this is exactly pair-file material (design decision says cross-entry framing belongs in the pair's `rule`), so it is *not* duplicated into this field; it's folded into `pairs/LLM01-LLM03.yaml`'s `rule` instead, and recorded here as a one-line pointer so the register text isn't silently dropped from the entry either. |
@@ -33,3 +53,12 @@ and `shown_to_graders`.
 `shown_to_graders` lists which of this file's *own* top-level keys reach grader-facing text;
 `proposed_by_absent` is kept in the YAML but is never included in generated text regardless
 of `shown_to_graders`, per design decision 4.
+
+### Pair relation types (so far)
+
+- `distinct-mechanisms-can-co-occur` — each risk's own signal must be independently
+  present; a quote naming one doesn't imply the other (`pairs/LLM01-LLM03.yaml`).
+- `shared-mechanism` — the register marks the same mechanism as satisfying both entries'
+  signals (an "Overlap" mark); a quote for one counts as a quote for either, per
+  grader-instructions.md rule 2 ("code proposes both"). Not yet instantiated in this
+  pilot — see the `overlap[]` row above.
