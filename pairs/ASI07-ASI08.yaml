@@ -1,0 +1,80 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI07:2026|ASI08:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI07's
+    signal is authentication, integrity and anti-replay on each inter-agent
+    message in transit -- a check on a specific exchange, at the moment it
+    happens. ASI08's signal is a blast-radius guardrail that throttles or
+    pauses propagation once a fault, from any source, starts fanning out
+    across agents, sessions, or workflows -- a check on spread after the
+    fact, not on any single message's authenticity. This entry's own
+    upstream description and register boundary both draw this line
+    directly, naming ASI07 by identifier: "Use the initial defect under
+    ASI04, ASI06, or ASI07 when it represents a direct compromise ... and
+    apply ASI08 only when that defect spreads across agents, sessions, or
+    workflows, causing measurable fan-out." The collapse risk in vendor
+    language is that "we contain the damage from a compromised exchange"
+    doesn't say whether the containment is of the exchange itself (a
+    spoofed or replayed message rejected before it is acted on, ASI07) or
+    of the fault's propagation after it got through (ASI08 -- how far did
+    it spread, independent of how the message was authenticated?). A
+    per-message authentication/integrity/replay check with no claim about
+    limiting downstream fan-out clears ASI07 at most, not ASI08; a
+    blast-radius guardrail with no claim about verifying any individual
+    message clears ASI08 at most, not ASI07.
+  cites:
+    - source_ref: "signal-register.md#ASI08:2026 boundary"
+      source_text: "Use the initial defect under ASI04, ASI06, or ASI07"
+    - source_ref: "ASI08:2026.description"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: "Use the initial defect under ASI04, ASI06, or ASI07 when
+        it represents a direct compromise"
+  decision_test:
+    - id: "T1"
+      risk: "ASI07:2026"
+      question: >-
+        Does the quote describe a specific inter-agent message being
+        authenticated to an agent identity, integrity-checked, and checked
+        for replay, while in transit?
+    - id: "T2"
+      risk: "ASI08:2026"
+      question: >-
+        Does the quote separately describe a blast-radius guardrail
+        (quotas, progress caps, circuit breakers) that throttles or pauses
+        propagation when a fault fans out across agents, sessions, or
+        workflows?
+  when_tests_met:
+    both: "Grade the ASI07 row and the ASI08 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi07_only:
+      quote: "Every message between agents is authenticated to a per-agent identity, signed with payload and context hashed, and checked against a nonce to reject replays."
+      why: "Per-message authentication/integrity/replay claim only -- no guardrail limiting how far a fault, once past that check, can spread is described."
+    asi08_only:
+      quote: "Each agent-to-agent delegation is capped by a quota, and a circuit breaker pauses the chain if the same fault pattern repeats across more than a handful of downstream tasks."
+      why: "Blast-radius/fan-out claim only -- no authentication, signing, or replay check of any specific message is described."
+    both:
+      quote: "Every message between agents is signed and checked against a nonce to reject replays, and separately, each agent-to-agent delegation is capped by a quota with a circuit breaker that pauses the chain on repeated fault patterns."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

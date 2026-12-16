@@ -121,6 +121,7 @@ considered_not_chosen:
 pairs:
   - "ASI01:2026|ASI06:2026"
   - "ASI06:2026|ASI07:2026"
+  - "ASI06:2026|ASI08:2026"
   - "ASI06:2026|LLM01:2026"
 # ASI06-ASI07 is one-directional (this entry's own boundary doesn't name ASI07 back)
 # but explicit on ASI07's side, both register and upstream (see risks/ASI07-2026.yaml):
@@ -142,11 +143,11 @@ pairs:
 # Injection"). One-directional -- LLM01's own text doesn't name ASI06 back -- but the
 # register itself already resolved the edition numbering, so no guessing needed.
 #
-# NOT built: ASI06-ASI08. Both this entry's own register boundary ("degradation
-# after poisoning spreads is ASI08") and its upstream description ("distinct from
-# ... ASI08 (Cascading Failures), which describes degradation after poisoning
-# occurs") name ASI08 explicitly -- strong grounding once risks/ASI08-2026.yaml
-# exists, which it doesn't yet.
+# ASI06-ASI08 is built above, fully bidirectional: this entry's own register boundary
+# ("degradation after poisoning spreads is ASI08") and upstream description
+# ("distinct from ... ASI08 (Cascading Failures), which describes degradation after
+# poisoning occurs") both name ASI08; ASI08's own register boundary and upstream
+# description name ASI06 back (see risks/ASI08-2026.yaml).
 #
 # NOT built: ASI06-LLM04, ASI06-LLM09 (= LLM04:2025/LLM08:2025 under the
 # renumbering, neither confirmed). This entry's upstream description names both

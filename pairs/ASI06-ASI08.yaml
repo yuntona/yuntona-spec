@@ -1,0 +1,79 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI06:2026|ASI08:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI06's
+    signal is a decision on the memory write or on the later read: content
+    is scanned before it is committed to persistent memory, or excluded at
+    retrieval via provenance -- a check that stops a poisoned entry from
+    ever being served again. ASI08's signal is a blast-radius guardrail that
+    throttles or pauses propagation once a fault, from any source, starts
+    fanning out across agents, sessions, or workflows -- a check on spread
+    after the fact, not on what gets written to or read from memory. Both
+    entries' own register boundaries name each other directly: ASI06's
+    boundary states "degradation after poisoning spreads is ASI08"; ASI08's
+    boundary states "Use the initial defect under ASI04, ASI06, or ASI07
+    when it represents a direct compromise ... and apply ASI08 only when
+    that defect spreads." The collapse risk in vendor language is that "we
+    contain the damage" doesn't say whether the containment is at the memory
+    write/read boundary itself (ASI06 -- does this poisoned entry ever get
+    served again?) or at the point the resulting fault starts spreading
+    across the wider system (ASI08 -- how far did it fan out, after the
+    fact?). A memory-write or retrieval gate with no claim about throttling
+    downstream propagation clears ASI06 at most, not ASI08; a blast-radius
+    guardrail with no claim about what is committed to or excluded from
+    memory clears ASI08 at most, not ASI06.
+  cites:
+    - source_ref: "signal-register.md#ASI06:2026 boundary"
+      source_text: "degradation after poisoning spreads is ASI08"
+    - source_ref: "signal-register.md#ASI08:2026 boundary"
+      source_text: "Use the initial defect under ASI04, ASI06, or ASI07"
+  decision_test:
+    - id: "T1"
+      risk: "ASI06:2026"
+      question: >-
+        Does the quote describe a decision on a memory write (scanning
+        content before commit) or a later read (excluding a poisoned entry
+        via provenance), on content that persists and is reused across
+        sessions?
+    - id: "T2"
+      risk: "ASI08:2026"
+      question: >-
+        Does the quote separately describe a blast-radius guardrail
+        (quotas, progress caps, circuit breakers) that throttles or pauses
+        propagation when a fault fans out across agents, sessions, or
+        workflows?
+  when_tests_met:
+    both: "Grade the ASI06 row and the ASI08 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi06_only:
+      quote: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score."
+      why: "Persistent-memory claim only -- no guardrail limiting how far a resulting fault can spread is described."
+    asi08_only:
+      quote: "Each agent-to-agent delegation is capped by a quota, and a circuit breaker pauses the chain if the same fault pattern repeats across more than a handful of downstream tasks."
+      why: "Blast-radius/fan-out claim only -- no decision about what is written to or read from persistent memory is described."
+    both:
+      quote: "Every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low, and separately, each agent-to-agent delegation is capped by a quota with a circuit breaker that pauses the chain on repeated fault patterns."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

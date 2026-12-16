@@ -1,0 +1,77 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI04:2026|ASI08:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI04's
+    signal is a provenance gate over a third-party component before it is
+    installed or activated -- the initial compromise itself, at its origin.
+    ASI08's signal is a blast-radius guardrail (quotas, progress caps,
+    circuit breakers) that throttles or pauses propagation once a fault
+    fans out across agents, sessions, or workflows -- a check on spread, not
+    on origin. This entry's own upstream description and register boundary
+    both draw this line directly, naming ASI04 by identifier: "Use the
+    initial defect under ASI04, ASI06, or ASI07 when it represents a direct
+    compromise ... and apply ASI08 only when that defect spreads across
+    agents, sessions, or workflows, causing measurable fan-out." The
+    collapse risk in vendor language is that "we contain the damage" doesn't
+    say whether the containment is at the point a malicious component is
+    first accepted (ASI04) or at the point a single fault, from any source,
+    starts fanning out across the system (ASI08 -- how far did it spread,
+    origin aside?). A provenance gate on install with no claim about
+    throttling downstream propagation clears ASI04 at most, not ASI08; a
+    blast-radius guardrail with no claim about verifying a component's
+    origin clears ASI08 at most, not ASI04.
+  cites:
+    - source_ref: "signal-register.md#ASI08:2026 boundary"
+      source_text: "Use the initial defect under ASI04, ASI06, or ASI07"
+    - source_ref: "ASI08:2026.description"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: "Use the initial defect under ASI04, ASI06, or ASI07 when
+        it represents a direct compromise"
+  decision_test:
+    - id: "T1"
+      risk: "ASI04:2026"
+      question: >-
+        Does the quote describe a provenance or integrity gate over a
+        third-party component before it is installed or activated?
+    - id: "T2"
+      risk: "ASI08:2026"
+      question: >-
+        Does the quote separately describe a blast-radius guardrail
+        (quotas, progress caps, circuit breakers) that throttles or pauses
+        propagation when a fault fans out across agents, sessions, or
+        workflows?
+  when_tests_met:
+    both: "Grade the ASI04 row and the ASI08 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi04_only:
+      quote: "Before a third-party tool or MCP server is installed or activated, its signature and attestation are verified against an allowlist; anything unsigned is rejected."
+      why: "Provenance/install-time claim only -- no guardrail limiting how far a fault, once present, can spread is described."
+    asi08_only:
+      quote: "Each agent-to-agent delegation is capped by a quota, and a circuit breaker pauses the chain if the same fault pattern repeats across more than a handful of downstream tasks."
+      why: "Blast-radius/fan-out claim only -- no check on the origin or provenance of any component is described."
+    both:
+      quote: "Before a third-party tool is installed, its signature is verified and anything unsigned is rejected, and separately, each agent-to-agent delegation is capped by a quota with a circuit breaker that pauses the chain on repeated fault patterns."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

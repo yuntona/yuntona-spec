@@ -1,0 +1,84 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "ASI08:2026"
+  framework: "OWASP Top 10 for Agentic Applications"
+  edition: 2026
+  title: "Cascading Failures"
+  upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+
+scope:
+  source_ref: "ASI08:2026.description"
+  source_text: "Agentic cascading failures occur when a single fault
+    (hallucination, malicious input, corrupted tool, or poisoned memory)
+    propagates across autonomous agents, compounding into system-wide harm."
+
+primary_signals:
+  - id: "ASI08-SIG-1"
+    statement: "Blast-radius guardrails between agents or between planner
+      and executor (quotas, progress caps, circuit breakers) that throttle
+      or pause propagation when a fault fans out."
+    register_source_ref: "signal-register.md#ASI08:2026 primary signal"
+    register_source_text: "Blast-radius guardrails between agents or between
+      planner and executor (quotas, progress caps, circuit breakers) that
+      throttle or pause propagation when a fault fans out."
+    cites:
+      - source_ref: "ASI08:2026 PM7"
+        source_text: "7. Implement blast-radius guardrails such as quotas,
+          progress caps, circuit breakers between planner and executor."
+      - source_ref: "ASI08:2026 PM6"
+        source_text: "6. Rate limiting and monitoring: Detect fast-spreading
+          commands and throttle or pause on anomalies."
+
+does_not_clear:
+  statement: "Lineage metadata and tamper-evident logs (PM10, SL-LOG). Drift
+    detection without a pause (PM8). Zero-trust design (PM1, SL-ZT).
+    Isolation in general (PM2, SL-ISO)."
+  register_source_ref: "signal-register.md#ASI08:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: 'OWASP: "Use the initial defect under ASI04, ASI06, or ASI07
+    when it represents a direct compromise... and apply ASI08 only when that
+    defect spreads across agents, sessions, or workflows, causing measurable
+    fan-out."'
+  register_source_ref: "signal-register.md#ASI08:2026 boundary"
+
+considered_not_chosen:
+  statement: "Digital-twin replay that gates policy expansion (PM9).
+    Pre-deployment testing rather than a runtime decision."
+  register_source_ref: "signal-register.md#ASI08:2026 considered, not chosen"
+
+pairs:
+  - "ASI04:2026|ASI08:2026"
+  - "ASI06:2026|ASI08:2026"
+  - "ASI07:2026|ASI08:2026"
+# All three grounded in this entry's own register boundary and upstream description,
+# which name ASI04, ASI06, AND ASI07 together in one sentence: "Use the initial defect
+# under ASI04, ASI06, or ASI07 when it represents a direct compromise ... and apply
+# ASI08 only when that defect spreads across agents, sessions, or workflows, causing
+# measurable fan-out." Confirmed in near-identical wording in this entry's own upstream
+# description.
+#
+# ASI06-ASI08 is additionally bidirectional: ASI06's own register boundary already
+# named ASI08 back ("degradation after poisoning spreads is ASI08" -- see
+# risks/ASI06-2026.yaml), flagged as a candidate since the ASI06 round.
+# ASI04-ASI08 and ASI07-ASI08 are one-directional (neither ASI04's nor ASI07's own
+# boundary names ASI08 back) but grounded the same way as ASI06-ASI08's other
+# direction, on this entry's own explicit, named text.
+#
+# NOT built: ASI08-LLM01, ASI08-LLM03 (= LLM06:2025), ASI08-LLM05 (= LLM04:2025,
+# unconfirmed under the renumbering since LLM04:2025 isn't covered by the LLM01/LLM02-
+# only unchanged rule). This entry's upstream description names all three only in
+# causal "chaining"/"can trigger" language ("LLM01:2025 Prompt Injection and
+# LLM06:2025 Excessive Agency can trigger autonomous tool runs that spread errors
+# without human checks, while LLM04:2025 Data and Model Poisoning in persistent memory
+# can skew decisions across sessions") -- the same shape as every other declined
+# evolution/causal-language pair in this pilot.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

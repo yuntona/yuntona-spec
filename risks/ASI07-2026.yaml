@@ -71,7 +71,12 @@ considered_not_chosen:
 pairs:
   - "ASI03:2026|ASI07:2026"
   - "ASI06:2026|ASI07:2026"
-# Both one-directional at the register level (neither ASI03's nor ASI06's own boundary
+  - "ASI07:2026|ASI08:2026"
+# ASI07-ASI08 is one-directional (this entry's own boundary doesn't name ASI08 back)
+# but grounded on ASI08's own side, register and upstream both (see
+# risks/ASI08-2026.yaml): "Use the initial defect under ASI04, ASI06, or ASI07 ...
+# and apply ASI08 only when that defect spreads."
+# ASI03-ASI07 and ASI06-ASI07 are both one-directional at the register level (neither ASI03's nor ASI06's own boundary
 # names ASI07 back) but explicit and corroborated by this entry's own upstream
 # description, which names both by identifier directly: "This differs from ASI03
 # (Identity & Privilege Abuse), which focuses on credential and permissions misuse, and

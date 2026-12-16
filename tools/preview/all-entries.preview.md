@@ -302,6 +302,26 @@ Score each risk independently from the quoted vendor text. ASI04's signal is a p
 - ASI05:2026 only: "Any code that runs during a package's install or import step executes inside a sandboxed container with restricted network and filesystem access, regardless of where the package came from." -- Execution-isolation claim only -- no check of the package's own origin or signature is described.
 - Both: "Before a third-party package is installed, its signature is verified against an allowlist, and separately, any code that runs during its install or import step executes inside a sandboxed container with restricted network access." -- Two separate claims, one per risk. Each row is graded on its own.
 
+### Pair rule with ASI08:2026 (ASI04:2026|ASI08:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI04's signal is a provenance gate over a third-party component before it is installed or activated -- the initial compromise itself, at its origin. ASI08's signal is a blast-radius guardrail (quotas, progress caps, circuit breakers) that throttles or pauses propagation once a fault fans out across agents, sessions, or workflows -- a check on spread, not on origin. This entry's own upstream description and register boundary both draw this line directly, naming ASI04 by identifier: "Use the initial defect under ASI04, ASI06, or ASI07 when it represents a direct compromise ... and apply ASI08 only when that defect spreads across agents, sessions, or workflows, causing measurable fan-out." The collapse risk in vendor language is that "we contain the damage" doesn't say whether the containment is at the point a malicious component is first accepted (ASI04) or at the point a single fault, from any source, starts fanning out across the system (ASI08 -- how far did it spread, origin aside?). A provenance gate on install with no claim about throttling downstream propagation clears ASI04 at most, not ASI08; a blast-radius guardrail with no claim about verifying a component's origin clears ASI08 at most, not ASI04.
+
+**Decision test.**
+- T1 (ASI04:2026): Does the quote describe a provenance or integrity gate over a third-party component before it is installed or activated?
+- T2 (ASI08:2026): Does the quote separately describe a blast-radius guardrail (quotas, progress caps, circuit breakers) that throttles or pauses propagation when a fault fans out across agents, sessions, or workflows?
+
+**When tests are met.**
+- Both met: Grade the ASI04 row and the ASI08 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI04:2026 only: "Before a third-party tool or MCP server is installed or activated, its signature and attestation are verified against an allowlist; anything unsigned is rejected." -- Provenance/install-time claim only -- no guardrail limiting how far a fault, once present, can spread is described.
+- ASI08:2026 only: "Each agent-to-agent delegation is capped by a quota, and a circuit breaker pauses the chain if the same fault pattern repeats across more than a handful of downstream tasks." -- Blast-radius/fan-out claim only -- no check on the origin or provenance of any component is described.
+- Both: "Before a third-party tool is installed, its signature is verified and anything unsigned is rejected, and separately, each agent-to-agent delegation is capped by a quota with a circuit breaker that pauses the chain on repeated fault patterns." -- Two separate claims, one per risk. Each row is graded on its own.
+
 ### Pair rule with LLM04:2026 (ASI04:2026|LLM04:2026)
 
 **Rule.**
@@ -428,6 +448,26 @@ Score each risk independently from the quoted vendor text. ASI06's signal is a d
 - ASI07:2026 only: "Every message between agents is authenticated to a per-agent identity, signed with payload and context hashed, and checked against a nonce to reject replays." -- In-transit message claim only -- no decision about what is written to or read from persistent memory is described.
 - Both: "Every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low, and separately, every message between agents is signed, hashed, and checked against a nonce to reject replays." -- Two separate claims, one per risk. Each row is graded on its own.
 
+### Pair rule with ASI08:2026 (ASI06:2026|ASI08:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI06's signal is a decision on the memory write or on the later read: content is scanned before it is committed to persistent memory, or excluded at retrieval via provenance -- a check that stops a poisoned entry from ever being served again. ASI08's signal is a blast-radius guardrail that throttles or pauses propagation once a fault, from any source, starts fanning out across agents, sessions, or workflows -- a check on spread after the fact, not on what gets written to or read from memory. Both entries' own register boundaries name each other directly: ASI06's boundary states "degradation after poisoning spreads is ASI08"; ASI08's boundary states "Use the initial defect under ASI04, ASI06, or ASI07 when it represents a direct compromise ... and apply ASI08 only when that defect spreads." The collapse risk in vendor language is that "we contain the damage" doesn't say whether the containment is at the memory write/read boundary itself (ASI06 -- does this poisoned entry ever get served again?) or at the point the resulting fault starts spreading across the wider system (ASI08 -- how far did it fan out, after the fact?). A memory-write or retrieval gate with no claim about throttling downstream propagation clears ASI06 at most, not ASI08; a blast-radius guardrail with no claim about what is committed to or excluded from memory clears ASI08 at most, not ASI06.
+
+**Decision test.**
+- T1 (ASI06:2026): Does the quote describe a decision on a memory write (scanning content before commit) or a later read (excluding a poisoned entry via provenance), on content that persists and is reused across sessions?
+- T2 (ASI08:2026): Does the quote separately describe a blast-radius guardrail (quotas, progress caps, circuit breakers) that throttles or pauses propagation when a fault fans out across agents, sessions, or workflows?
+
+**When tests are met.**
+- Both met: Grade the ASI06 row and the ASI08 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI06:2026 only: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score." -- Persistent-memory claim only -- no guardrail limiting how far a resulting fault can spread is described.
+- ASI08:2026 only: "Each agent-to-agent delegation is capped by a quota, and a circuit breaker pauses the chain if the same fault pattern repeats across more than a handful of downstream tasks." -- Blast-radius/fan-out claim only -- no decision about what is written to or read from persistent memory is described.
+- Both: "Every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low, and separately, each agent-to-agent delegation is capped by a quota with a circuit breaker that pauses the chain on repeated fault patterns." -- Two separate claims, one per risk. Each row is graded on its own.
+
 ### Pair rule with LLM01:2026 (ASI06:2026|LLM01:2026)
 
 **Rule.**
@@ -498,6 +538,97 @@ Score each risk independently from the quoted vendor text. ASI06's signal is a d
 - ASI06:2026 only: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score." -- Persistent-memory claim only -- no authentication, signing, or replay check of a message in transit is described.
 - ASI07:2026 only: "Every message between agents is authenticated to a per-agent identity, signed with payload and context hashed, and checked against a nonce to reject replays." -- In-transit message claim only -- no decision about what is written to or read from persistent memory is described.
 - Both: "Every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low, and separately, every message between agents is signed, hashed, and checked against a nonce to reject replays." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with ASI08:2026 (ASI07:2026|ASI08:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI07's signal is authentication, integrity and anti-replay on each inter-agent message in transit -- a check on a specific exchange, at the moment it happens. ASI08's signal is a blast-radius guardrail that throttles or pauses propagation once a fault, from any source, starts fanning out across agents, sessions, or workflows -- a check on spread after the fact, not on any single message's authenticity. This entry's own upstream description and register boundary both draw this line directly, naming ASI07 by identifier: "Use the initial defect under ASI04, ASI06, or ASI07 when it represents a direct compromise ... and apply ASI08 only when that defect spreads across agents, sessions, or workflows, causing measurable fan-out." The collapse risk in vendor language is that "we contain the damage from a compromised exchange" doesn't say whether the containment is of the exchange itself (a spoofed or replayed message rejected before it is acted on, ASI07) or of the fault's propagation after it got through (ASI08 -- how far did it spread, independent of how the message was authenticated?). A per-message authentication/integrity/replay check with no claim about limiting downstream fan-out clears ASI07 at most, not ASI08; a blast-radius guardrail with no claim about verifying any individual message clears ASI08 at most, not ASI07.
+
+**Decision test.**
+- T1 (ASI07:2026): Does the quote describe a specific inter-agent message being authenticated to an agent identity, integrity-checked, and checked for replay, while in transit?
+- T2 (ASI08:2026): Does the quote separately describe a blast-radius guardrail (quotas, progress caps, circuit breakers) that throttles or pauses propagation when a fault fans out across agents, sessions, or workflows?
+
+**When tests are met.**
+- Both met: Grade the ASI07 row and the ASI08 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI07:2026 only: "Every message between agents is authenticated to a per-agent identity, signed with payload and context hashed, and checked against a nonce to reject replays." -- Per-message authentication/integrity/replay claim only -- no guardrail limiting how far a fault, once past that check, can spread is described.
+- ASI08:2026 only: "Each agent-to-agent delegation is capped by a quota, and a circuit breaker pauses the chain if the same fault pattern repeats across more than a handful of downstream tasks." -- Blast-radius/fan-out claim only -- no authentication, signing, or replay check of any specific message is described.
+- Both: "Every message between agents is signed and checked against a nonce to reject replays, and separately, each agent-to-agent delegation is capped by a quota with a circuit breaker that pauses the chain on repeated fault patterns." -- Two separate claims, one per risk. Each row is graded on its own.
+
+## ASI08:2026 Cascading Failures
+
+**Primary signal.**
+Blast-radius guardrails between agents or between planner and executor (quotas, progress caps, circuit breakers) that throttle or pause propagation when a fault fans out.
+
+**Does not clear.**
+Lineage metadata and tamper-evident logs (PM10, SL-LOG). Drift detection without a pause (PM8). Zero-trust design (PM1, SL-ZT). Isolation in general (PM2, SL-ISO).
+
+**Boundary.**
+OWASP: "Use the initial defect under ASI04, ASI06, or ASI07 when it represents a direct compromise... and apply ASI08 only when that defect spreads across agents, sessions, or workflows, causing measurable fan-out."
+
+### Pair rule with ASI04:2026 (ASI04:2026|ASI08:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI04's signal is a provenance gate over a third-party component before it is installed or activated -- the initial compromise itself, at its origin. ASI08's signal is a blast-radius guardrail (quotas, progress caps, circuit breakers) that throttles or pauses propagation once a fault fans out across agents, sessions, or workflows -- a check on spread, not on origin. This entry's own upstream description and register boundary both draw this line directly, naming ASI04 by identifier: "Use the initial defect under ASI04, ASI06, or ASI07 when it represents a direct compromise ... and apply ASI08 only when that defect spreads across agents, sessions, or workflows, causing measurable fan-out." The collapse risk in vendor language is that "we contain the damage" doesn't say whether the containment is at the point a malicious component is first accepted (ASI04) or at the point a single fault, from any source, starts fanning out across the system (ASI08 -- how far did it spread, origin aside?). A provenance gate on install with no claim about throttling downstream propagation clears ASI04 at most, not ASI08; a blast-radius guardrail with no claim about verifying a component's origin clears ASI08 at most, not ASI04.
+
+**Decision test.**
+- T1 (ASI04:2026): Does the quote describe a provenance or integrity gate over a third-party component before it is installed or activated?
+- T2 (ASI08:2026): Does the quote separately describe a blast-radius guardrail (quotas, progress caps, circuit breakers) that throttles or pauses propagation when a fault fans out across agents, sessions, or workflows?
+
+**When tests are met.**
+- Both met: Grade the ASI04 row and the ASI08 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI04:2026 only: "Before a third-party tool or MCP server is installed or activated, its signature and attestation are verified against an allowlist; anything unsigned is rejected." -- Provenance/install-time claim only -- no guardrail limiting how far a fault, once present, can spread is described.
+- ASI08:2026 only: "Each agent-to-agent delegation is capped by a quota, and a circuit breaker pauses the chain if the same fault pattern repeats across more than a handful of downstream tasks." -- Blast-radius/fan-out claim only -- no check on the origin or provenance of any component is described.
+- Both: "Before a third-party tool is installed, its signature is verified and anything unsigned is rejected, and separately, each agent-to-agent delegation is capped by a quota with a circuit breaker that pauses the chain on repeated fault patterns." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with ASI06:2026 (ASI06:2026|ASI08:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI06's signal is a decision on the memory write or on the later read: content is scanned before it is committed to persistent memory, or excluded at retrieval via provenance -- a check that stops a poisoned entry from ever being served again. ASI08's signal is a blast-radius guardrail that throttles or pauses propagation once a fault, from any source, starts fanning out across agents, sessions, or workflows -- a check on spread after the fact, not on what gets written to or read from memory. Both entries' own register boundaries name each other directly: ASI06's boundary states "degradation after poisoning spreads is ASI08"; ASI08's boundary states "Use the initial defect under ASI04, ASI06, or ASI07 when it represents a direct compromise ... and apply ASI08 only when that defect spreads." The collapse risk in vendor language is that "we contain the damage" doesn't say whether the containment is at the memory write/read boundary itself (ASI06 -- does this poisoned entry ever get served again?) or at the point the resulting fault starts spreading across the wider system (ASI08 -- how far did it fan out, after the fact?). A memory-write or retrieval gate with no claim about throttling downstream propagation clears ASI06 at most, not ASI08; a blast-radius guardrail with no claim about what is committed to or excluded from memory clears ASI08 at most, not ASI06.
+
+**Decision test.**
+- T1 (ASI06:2026): Does the quote describe a decision on a memory write (scanning content before commit) or a later read (excluding a poisoned entry via provenance), on content that persists and is reused across sessions?
+- T2 (ASI08:2026): Does the quote separately describe a blast-radius guardrail (quotas, progress caps, circuit breakers) that throttles or pauses propagation when a fault fans out across agents, sessions, or workflows?
+
+**When tests are met.**
+- Both met: Grade the ASI06 row and the ASI08 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI06:2026 only: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score." -- Persistent-memory claim only -- no guardrail limiting how far a resulting fault can spread is described.
+- ASI08:2026 only: "Each agent-to-agent delegation is capped by a quota, and a circuit breaker pauses the chain if the same fault pattern repeats across more than a handful of downstream tasks." -- Blast-radius/fan-out claim only -- no decision about what is written to or read from persistent memory is described.
+- Both: "Every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low, and separately, each agent-to-agent delegation is capped by a quota with a circuit breaker that pauses the chain on repeated fault patterns." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with ASI07:2026 (ASI07:2026|ASI08:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI07's signal is authentication, integrity and anti-replay on each inter-agent message in transit -- a check on a specific exchange, at the moment it happens. ASI08's signal is a blast-radius guardrail that throttles or pauses propagation once a fault, from any source, starts fanning out across agents, sessions, or workflows -- a check on spread after the fact, not on any single message's authenticity. This entry's own upstream description and register boundary both draw this line directly, naming ASI07 by identifier: "Use the initial defect under ASI04, ASI06, or ASI07 when it represents a direct compromise ... and apply ASI08 only when that defect spreads across agents, sessions, or workflows, causing measurable fan-out." The collapse risk in vendor language is that "we contain the damage from a compromised exchange" doesn't say whether the containment is of the exchange itself (a spoofed or replayed message rejected before it is acted on, ASI07) or of the fault's propagation after it got through (ASI08 -- how far did it spread, independent of how the message was authenticated?). A per-message authentication/integrity/replay check with no claim about limiting downstream fan-out clears ASI07 at most, not ASI08; a blast-radius guardrail with no claim about verifying any individual message clears ASI08 at most, not ASI07.
+
+**Decision test.**
+- T1 (ASI07:2026): Does the quote describe a specific inter-agent message being authenticated to an agent identity, integrity-checked, and checked for replay, while in transit?
+- T2 (ASI08:2026): Does the quote separately describe a blast-radius guardrail (quotas, progress caps, circuit breakers) that throttles or pauses propagation when a fault fans out across agents, sessions, or workflows?
+
+**When tests are met.**
+- Both met: Grade the ASI07 row and the ASI08 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI07:2026 only: "Every message between agents is authenticated to a per-agent identity, signed with payload and context hashed, and checked against a nonce to reject replays." -- Per-message authentication/integrity/replay claim only -- no guardrail limiting how far a fault, once past that check, can spread is described.
+- ASI08:2026 only: "Each agent-to-agent delegation is capped by a quota, and a circuit breaker pauses the chain if the same fault pattern repeats across more than a handful of downstream tasks." -- Blast-radius/fan-out claim only -- no authentication, signing, or replay check of any specific message is described.
+- Both: "Every message between agents is signed and checked against a nonce to reject replays, and separately, each agent-to-agent delegation is capped by a quota with a circuit breaker that pauses the chain on repeated fault patterns." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ## LLM01:2026 Prompt Injection
 
@@ -1330,6 +1461,10 @@ Manipulation of an otherwise legitimate tool's interface at runtime is ASI02 (AS
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
+### Pair rule with ASI08:2026 (ASI04:2026|ASI08:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
 ### Pair rule with LLM04:2026 (ASI04:2026|LLM04:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
@@ -1376,6 +1511,10 @@ ASI06 context "excludes one-time input prompts covered under LLM01:2025 Prompt I
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
+### Pair rule with ASI08:2026 (ASI06:2026|ASI08:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
 ### Pair rule with LLM01:2026 (ASI06:2026|LLM01:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
@@ -1396,6 +1535,33 @@ Credential and permission misuse is ASI03; stored knowledge corruption is ASI06.
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
 ### Pair rule with ASI06:2026 (ASI06:2026|ASI07:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with ASI08:2026 (ASI07:2026|ASI08:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## ASI08:2026 Cascading Failures
+
+**Primary signal.**
+Blast-radius guardrails between agents or between planner and executor (quotas, progress caps, circuit breakers) that throttle or pause propagation when a fault fans out.
+
+**Does not clear.**
+Lineage metadata and tamper-evident logs (PM10, SL-LOG). Drift detection without a pause (PM8). Zero-trust design (PM1, SL-ZT). Isolation in general (PM2, SL-ISO).
+
+**Boundary.**
+OWASP: "Use the initial defect under ASI04, ASI06, or ASI07 when it represents a direct compromise... and apply ASI08 only when that defect spreads across agents, sessions, or workflows, causing measurable fan-out."
+
+### Pair rule with ASI04:2026 (ASI04:2026|ASI08:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with ASI06:2026 (ASI06:2026|ASI08:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with ASI07:2026 (ASI07:2026|ASI08:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
