@@ -1,0 +1,62 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "LLM04:2026"
+  framework: "OWASP Top 10 for LLM Applications"
+  edition: 2026
+  title: "Supply Chain"
+  upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+
+scope:
+  source_ref: "LLM04:2026.description"
+  source_text: 'LLM supply chains are susceptible to vulnerabilities that affect the
+    integrity of training data, models, adapters, conversion pipelines, and deployment
+    platforms, resulting in biased outputs, security breaches, or system failures.'
+
+primary_signals:
+  - id: "LLM04-SIG-1"
+    statement: "Verification of a model, adapter or dataset artefact's integrity and
+      origin (signature, hash, transparency log) before use, combined with a
+      policy-based release gate."
+    register_source_ref: "signal-register.md#LLM04:2026 primary signal"
+    register_source_text: "Verification of a model, adapter or dataset artefact's
+      integrity and origin (signature, hash, transparency log) before use, combined
+      with a policy-based release gate."
+    cites:
+      - source_ref: "LLM04:2026 PM5"
+        source_text: '5. Only use models from verifiable sources and compensate for
+          weak provenance with third-party integrity checks, signing, and file hashes.
+          Cryptographic model signing backed by a transparency log (for example, the
+          OpenSSF Model Signing project and Sigstore) binds a model artifact to a
+          signer identity (Open Source Security Foundation, 2025). Reproducible builds
+          are not guaranteed for model training, and the Coalition for Secure AI (CoSAI)
+          provides a maturity model for signing ML artifacts (OASIS Open, 2025). Signing
+          proves integrity and origin, not safety (a validly signed model from a
+          compromised or trusted-but-malicious supplier can still be backdoored), so
+          combine it with immutable artifact references, provenance policy,
+          policy-based release gates (for example, SLSA) (Open Source Security
+          Foundation, n.d.), behavioral evaluation, and continuous validation of
+          upstream model integrity. Similarly, use code signing for externally
+          supplied code.'
+
+does_not_clear:
+  statement: "Supplier vetting and terms review (PM1). Generic vulnerability
+    management (PM2). An inventory, SBOM or AIBOM without a gate (PM4)."
+  register_source_ref: "signal-register.md#LLM04:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: "MCP servers and tool registries are ASI04:2026. Poisoned content inside
+    a genuine artefact is LLM05:2026."
+  register_source_ref: "signal-register.md#LLM04:2026 boundary"
+
+pairs:
+  - "LLM04:2026|LLM05:2026"
+  - "LLM04:2026|LLM07:2026"
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

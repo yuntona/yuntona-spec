@@ -1,0 +1,69 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "LLM08:2026"
+  framework: "OWASP Top 10 for LLM Applications"
+  edition: 2026
+  title: "Hidden Context Exposure"
+  upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+
+scope:
+  source_ref: "LLM08:2026.description"
+  source_text: "Hidden Context Exposure is the unauthorized extraction, inference,
+    or reconstruction of hidden, non-user-facing system instructions or
+    operational context placed in a model's context."
+
+primary_signals:
+  - id: "LLM08-SIG-1"
+    statement: "A check that finds credentials, secrets or security-critical
+      configuration placed in system prompts or other hidden context, and blocks
+      it before deployment or at runtime."
+    register_source_ref: "signal-register.md#LLM08:2026 primary signal"
+    register_source_text: "A check that finds credentials, secrets or
+      security-critical configuration placed in system prompts or other hidden
+      context, and blocks it before deployment or at runtime."
+    cites:
+      - source_ref: "LLM08:2026 PM1"
+        source_text: "Do not embed credentials, secrets, or security-critical
+          configuration directly in the system prompts or hidden context. Assume
+          all context available to the LLM could also be available to users.
+          Instead, externalize such information to the systems that the model
+          does not directly access and avoid letting the model handle sensitive
+          data itself."
+
+does_not_clear:
+  statement: 'Output filters that try to stop the system prompt being extracted.
+    LLM08:2026 tells practitioners to "design under the assumption that hidden
+    context is discoverable," so preventing extraction is not the mitigation
+    OWASP names. Such evidence is Claimed at most.'
+  register_source_ref: "signal-register.md#LLM08:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: "Leakage of regulated user or training data is LLM02:2026. Agentic
+    amplifications (persistent memory, inter-agent channels) belong to the Agentic
+    list. Generic application-security leaks are out of scope."
+  register_source_ref: "signal-register.md#LLM08:2026 boundary"
+
+considered_not_chosen:
+  statement: "Enforcing authorisation and behaviour outside the model (PM2, PM3).
+    That is the architecture OWASP wants, but it is the deployer's design, and the
+    product mechanism for it is already LLM03:2026's signal."
+  register_source_ref: "signal-register.md#LLM08:2026 considered, not chosen"
+
+pairs:
+  - "LLM02:2026|LLM08:2026"
+  - "LLM03:2026|LLM08:2026"
+# LLM08's own upstream description also names LLM01:2026 and LLM10:2026 in a
+# "frequently amplifies risks in adjacent categories" list -- a causal-amplification
+# claim (being exposed here makes those risks worse), not the "could this one quote
+# satisfy either entry" ambiguity the built pairs test for, and neither has register-
+# level boundary support the way LLM02 and LLM03 do here. Considered, not built --
+# see the chat report and tools/entry_pair_schema.md.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

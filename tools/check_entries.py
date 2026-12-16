@@ -32,7 +32,12 @@ STEMS = {
     "LLM01:2026": ("LLM", "LLM01_PromptInjection"),
     "LLM02:2026": ("LLM", "LLM02_SensitiveInformationDisclosure"),
     "LLM03:2026": ("LLM", "LLM03_ExcessiveAgency"),
+    "LLM04:2026": ("LLM", "LLM04_SupplyChain"),
+    "LLM05:2026": ("LLM", "LLM05_DataModelPoisoning"),
+    "LLM06:2026": ("LLM", "LLM06_UnboundedConsumption"),
     "LLM07:2026": ("LLM", "LLM07_Misinformation"),
+    "LLM08:2026": ("LLM", "LLM08_HiddenContextExposure"),
+    "LLM09:2026": ("LLM", "LLM09_VectorAndEmbeddingWeaknesses"),
     "LLM10:2026": ("LLM", "LLM10_ImproperOutputHandling"),
     "ASI02:2026": ("ASI", "ASI02_ToolMisuseAndExploitation"),
 }

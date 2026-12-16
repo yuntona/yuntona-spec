@@ -1,0 +1,62 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "LLM06:2026"
+  framework: "OWASP Top 10 for LLM Applications"
+  edition: 2026
+  title: "Unbounded Consumption"
+  upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+
+scope:
+  source_ref: "LLM06:2026.description"
+  source_text: "Unbounded Consumption occurs when an LLM application allows
+    excessive and uncontrolled inferences, enabling attackers to disrupt service
+    availability, inflict unsustainable financial costs, or steal intellectual
+    property through model cloning, all by exploiting a common class of
+    vulnerability: the absence of adequate controls over how resources are
+    consumed."
+
+primary_signals:
+  - id: "LLM06-SIG-1"
+    statement: "Enforced ceilings that halt inference or agent execution when
+      exceeded: hard spending caps, and step, recursion, time and cost limits per
+      agent run."
+    register_source_ref: "signal-register.md#LLM06:2026 primary signal"
+    register_source_text: "Enforced ceilings that halt inference or agent
+      execution when exceeded: hard spending caps, and step, recursion, time and
+      cost limits per agent run."
+    cites:
+      - source_ref: "LLM06:2026 PM2"
+        source_text: "Set non-overridable budget ceilings per API key, user, team,
+          and cloud account. These must be enforcement mechanisms that halt
+          inference when exceeded, rather than alerting thresholds that
+          fast-accumulating workloads can outpace. Spending caps should also
+          account for cost differences between modalities and tool protocols."
+      - source_ref: "LLM06:2026 PM9"
+        source_text: "Enforce step limits, recursion depth limits, time limits,
+          and per-run cost ceilings on all agent executions. Use state hashing to
+          detect recursive loops."
+
+does_not_clear:
+  statement: 'Request-rate limiting alone: "Traditional request-rate limiting
+    alone is no longer sufficient" (LLM06:2026 description). Cost dashboards and
+    alerts. Resource monitoring (PM3, PM8) without a halt.'
+  register_source_ref: "signal-register.md#LLM06:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+pairs: []
+# No pair file. The register gives LLM06 no Boundary bullet, and the only LLM0X
+# cross-reference found anywhere in its own upstream text is a narrow one-sentence
+# carve-out -- "Side-channel extraction of model weights or architecture through
+# timing or shared-infrastructure observation is covered by LLM02:2026" (CE7) --
+# naming one specific attack scenario, not a signal-level axis a vendor quote would
+# plausibly blur (LLM06's signal is enforced consumption ceilings; LLM02's is data
+# disclosure -- different enough domains that this doesn't meet the bar the other
+# pairs in this pilot were built on). Considered, not built.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

@@ -1,0 +1,102 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "LLM09:2026"
+  framework: "OWASP Top 10 for LLM Applications"
+  edition: 2026
+  title: "Vector and Embedding Weaknesses"
+  upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+
+scope:
+  source_ref: "LLM09:2026.description"
+  source_text: "Vector and embedding weaknesses present security risks in any LLM
+    application that converts text, images, code, or audio into numerical
+    representations and uses similarity search to decide what the model sees."
+
+primary_signals:
+  - id: "LLM09-SIG-1"
+    statement: "Tenant and permission scoping enforced inside the index query,
+      server-side and at chunk level, not as a post-retrieval filter."
+    register_source_ref: "signal-register.md#LLM09:2026 primary signal"
+    register_source_text: "Tenant and permission scoping enforced inside the
+      index query, server-side and at chunk level, not as a post-retrieval
+      filter."
+    cites:
+      - source_ref: "LLM09:2026 PM1"
+        source_text: "Enforce tenant scoping inside the index query, not as a
+          post-retrieval filter, and validate it server-side. A client-supplied
+          scope is a suggestion, not a control. Authenticate embedding and
+          similarity-search endpoints as first-class APIs with per-tenant rate
+          limits. For high-sensitivity workloads, use physically separated
+          indexes per tenant or trust zone. Apply access control at the chunk
+          level: a mostly-public document can contain a confidential paragraph."
+  - id: "LLM09-SIG-2"
+    statement: 'Provenance recorded for every embedding (source, ingestion time,
+      trust tier, pipeline version) and used to invalidate a compromised batch,
+      so its vectors are no longer retrieved. Cites LLM09:2026 PM2 ("Track
+      provenance for every embedding... so compromised batches can be
+      invalidated and audited"). A quote describing either signal reaches
+      On-signal. This covers the poisoning failure, which the first signal does
+      not.'
+    register_source_ref: "signal-register.md#LLM09:2026 second primary signal"
+    register_source_text: 'Provenance recorded for every embedding (source,
+      ingestion time, trust tier, pipeline version) and used to invalidate a
+      compromised batch, so its vectors are no longer retrieved. Cites
+      LLM09:2026 PM2 ("Track provenance for every embedding... so compromised
+      batches can be invalidated and audited"). A quote describing either
+      signal reaches On-signal. This covers the poisoning failure, which the
+      first signal does not.'
+    cites:
+      - source_ref: "LLM09:2026 PM2"
+        source_text: "Normalize content before embedding: strip zero-width
+          characters, white-on-white text, and Unicode homoglyphs at extraction.
+          Track provenance for every embedding (source, ingestion time, trust
+          tier, pipeline version) so compromised batches can be invalidated and
+          audited. Apply human review to externally sourced content destined for
+          sensitive indexes. Vet the embedding model itself. A backdoored encoder
+          corrupts the geometry of everything ingested."
+  # Register has a "Second primary signal" bullet, not just "Primary signal" --
+  # new to this entry (LLM01/02/03/04/05/06/07/08/10 all have exactly one). The
+  # existing primary_signals[] schema already supports a list, so this needed no
+  # new field, just a second list entry and its own register_source_ref anchor.
+
+does_not_clear:
+  statement: "Encryption of embeddings at rest (PM5, SL-ENC). Retrieval logs (PM6,
+    SL-LOG). Provenance kept only for audit, with no way to invalidate a batch.
+    Content normalisation before embedding (the first half of PM2) on its own."
+  register_source_ref: "signal-register.md#LLM09:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: '"Indirect prompt injection through retrieved content is covered in
+    LLM01:2026... training-time poisoning of the embedding model in LLM05:2026...
+    and agent-memory attacks that do not rely on embedding geometry in
+    ASI06:2026."'
+  register_source_ref: "signal-register.md#LLM09:2026 boundary"
+
+considered_not_chosen:
+  statement: 'Anomaly detection at ingest and retrieval (PM4): detection, and
+    OWASP itself says re-ranking "does not replace provenance and ingest
+    controls." This entry covers four failure modes ("poisoning makes the system
+    wrong, inversion makes it leak, jamming makes it silent, and access-control
+    failure makes it indiscriminate"). The two signals cover access-control
+    failure and poisoning; inversion and jamming have no registered signal.'
+  register_source_ref: "signal-register.md#LLM09:2026 considered, not chosen"
+
+pairs:
+  - "LLM05:2026|LLM09:2026"
+  - "LLM01:2026|LLM09:2026"
+  - "LLM02:2026|LLM09:2026"
+# LLM09's own upstream description also names LLM04:2026 ("serialization flaws in
+# vector-store libraries in LLM04:2026 Supply Chain") -- a narrow one-sentence
+# technical carve-out, not a signal-level axis (LLM09's signal is tenant/chunk
+# scoping and embedding provenance; LLM04's is artifact-integrity verification --
+# different enough that vendor language is unlikely to blur them). Considered, not
+# built -- same reasoning as LLM06/LLM02, see tools/entry_pair_schema.md.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

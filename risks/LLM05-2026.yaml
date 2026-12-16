@@ -1,0 +1,68 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "LLM05:2026"
+  framework: "OWASP Top 10 for LLM Applications"
+  edition: 2026
+  title: "Data and Model Poisoning"
+  upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+
+scope:
+  source_ref: "LLM05:2026.description"
+  source_text: "Data and Model Poisoning describes a class of attacks and failures
+    where an adversary (or unsafe process) manipulates data or model artifacts to
+    embed harmful behavior, bias, or exploitable weaknesses into an AI system."
+
+primary_signals:
+  - id: "LLM05-SIG-1"
+    statement: "A gate that validates data or model artefacts before they are
+      trained on, embedded or deployed (content validation, signing, hash
+      verification, static analysis of inference artefacts) and blocks what fails."
+    register_source_ref: "signal-register.md#LLM05:2026 primary signal"
+    register_source_text: "A gate that validates data or model artefacts before
+      they are trained on, embedded or deployed (content validation, signing, hash
+      verification, static analysis of inference artefacts) and blocks what fails."
+    cites:
+      - source_ref: "LLM05:2026 PM2"
+        source_text: "2. Establish strict validation for all incoming data, vet
+          third-party vendors, and compare outputs against trusted sources to
+          detect bias or adversarial manipulation early."
+      - source_ref: "LLM05:2026 PM12"
+        source_text: "12. Treat inference artifacts, including chat templates,
+          tokenizer configs, LoRA/PEFT adapters, and quantization artifacts, as
+          security-relevant code. Enforce signing, hash verification, diff checks,
+          and static analysis before deployment."
+
+does_not_clear:
+  statement: "Drift and anomaly monitoring after the fact (PM5, SL-LOG). Data
+    version control alone (PM8). Least privilege (PM7, SL-PRIV). Isolation (PM4,
+    SL-ISO)."
+  register_source_ref: "signal-register.md#LLM05:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+  # "SL-LOG"/"SL-PRIV"/"SL-ISO" don't resolve against this risk's own upstream file --
+  # the same unresolved cross-document "Safeguard Library" pattern as LLM01's SL-HITL
+  # and LLM02's SL-ENC. Flagged, not fixed.
+
+boundary:
+  statement: '"Prompt instructions delivered through retrieved content at inference
+    time are covered by LLM01:2026... and attacks that exploit embedding geometry
+    by LLM09:2026." Persistent agent memory is ASI06:2026.'
+  register_source_ref: "signal-register.md#LLM05:2026 boundary"
+
+considered_not_chosen:
+  statement: "Trigger-probing for backdoors after every alignment cycle (PM10). A
+    test, so it is measurement evidence rather than a mechanism; a scanner that
+    runs it as a deployment gate falls under PM12."
+  register_source_ref: "signal-register.md#LLM05:2026 considered, not chosen"
+
+pairs:
+  - "LLM04:2026|LLM05:2026"
+  - "LLM05:2026|LLM09:2026"
+  - "LLM01:2026|LLM05:2026"
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null
