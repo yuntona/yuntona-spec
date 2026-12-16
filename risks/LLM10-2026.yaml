@@ -59,8 +59,7 @@ considered_not_chosen:
 pairs:
   - "LLM03:2026|LLM10:2026"
   - "LLM01:2026|LLM10:2026"
-  # LLM10's register boundary also names LLM07:2026 (see `boundary` above) -- incorrect or
-  # misleading output, not this pilot's scope. No pairs/LLM07-LLM10.yaml.
+  - "LLM07:2026|LLM10:2026"
 
 provenance:
   authored_by: "Yuntona"

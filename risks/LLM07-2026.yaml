@@ -1,0 +1,56 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "LLM07:2026"
+  framework: "OWASP Top 10 for LLM Applications"
+  edition: 2026
+  title: "Misinformation"
+  upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+
+scope:
+  source_ref: "LLM07:2026.description"
+  source_text: 'Misinformation occurs when an LLM or LLM-enabled application produces
+    incorrect, incomplete, unsupported, or misleading information that appears credible
+    enough to influence a human decision, an automated workflow, or an agent action.'
+
+primary_signals:
+  - id: "LLM07-SIG-1"
+    statement: 'A claim-check-act gate: generation is separated from execution, and
+      claims are verified for groundedness and consistency before an action or decision
+      depends on them.'
+    register_source_ref: "signal-register.md#LLM07:2026 primary signal"
+    register_source_text: 'A claim-check-act gate: generation is separated from execution,
+      and claims are verified for groundedness and consistency before an action or
+      decision depends on them.'
+    cites:
+      - source_ref: "LLM07:2026 PM2"
+        source_text: '2. Implement Claim-Check-Act Patterns: Separate generation from
+          execution and verify claims before acting.'
+      - source_ref: "LLM07:2026 PM4"
+        source_text: '4. Use Verification Signals (Not Just Confidence): Incorporate
+          groundedness and consistency checks.'
+
+does_not_clear:
+  statement: 'The model''s own confidence score (PM4 says "not just confidence"). Logging
+    claims and outcomes (PM8, SL-LOG). Blast-radius limits in general (PM7).'
+  register_source_ref: "signal-register.md#LLM07:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: 'Where the root cause is prompt injection, poisoning or supply chain, "those
+    risks should be referenced separately." Execution of unsafe generated code is
+    LLM10:2026; hallucinated package names are LLM04:2026.'
+  register_source_ref: "signal-register.md#LLM07:2026 boundary"
+
+pairs:
+  - "LLM07:2026|LLM10:2026"
+  # LLM07's register boundary also names LLM04:2026 (hallucinated package names as a
+  # supply-chain vector). No risks/LLM04-2026.yaml in this pilot, so there is nothing to
+  # point that pair id at.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

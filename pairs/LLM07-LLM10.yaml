@@ -1,0 +1,74 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM07:2026|LLM10:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM07's signal is a
+    claim-check-act gate: generation is separated from execution, and claims are verified
+    for groundedness and consistency before an action or decision depends on them --
+    whether the content is *true*. LLM10's signal is the model's output encoded, sanitised
+    or stripped for its specific sink before a downstream component consumes it --
+    whether the content is *safe to render or execute*, independent of whether it is true.
+    OWASP's own text draws this line explicitly and bidirectionally -- LLM07's description
+    states that "the execution and handling of unsafe generated code is covered by
+    LLM10:2026," and LLM10's description states that "LLM07:2026 Misinformation concerns
+    output that is incorrect or misleading" as distinct from LLM10's own concern with
+    unsafe use. The two axes are orthogonal: a correct, true statement can still be
+    unsafely rendered or executed (LLM10 only), and a false or hallucinated claim can be
+    perfectly well-formed and safely encoded while still being wrong (LLM07 only). OWASP's
+    own scenarios sit on this line -- LLM07's hallucinated-package-name scenario and
+    LLM10's unreviewed-code-deployment scenario describe the same shape of incident
+    (LLM-generated code reaching execution without a check) from each axis. Vendor language
+    collapses this the same way: "we validate all LLM output before it's used" doesn't say
+    whether "validate" means fact-checking the claim or sanitising the content for its
+    sink. A quote naming only groundedness or claim verification does not clear LLM10; a
+    quote naming only sink-specific encoding or sanitisation does not clear LLM07. One
+    quote supports both only when it contains a separate, explicit claim for each risk's
+    own signal. Do not infer either claim from the other.
+  decision_test:
+    - id: "T1"
+      risk: "LLM07:2026"
+      question: >-
+        Does the quote describe claims being verified for groundedness or consistency, or
+        generation being separated from execution, before an action or decision depends
+        on them (PM2, PM4)? The model's own confidence score alone, or logging of claims
+        and outcomes alone, is not enough (see does_not_clear).
+    - id: "T2"
+      risk: "LLM10:2026"
+      question: >-
+        Does the quote separately describe the model's own output being encoded,
+        sanitised, or stripped for its specific sink (PM4, PM8, PM9) -- a claim about the
+        content's safety for its destination, not about whether the content is true?
+  when_tests_met:
+    both: "Grade the LLM07 row and the LLM10 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm07_only:
+      quote: "Before an agent acts on a retrieved claim, we separately verify it for groundedness and consistency against an authoritative source."
+      why: "Truth-verification claim only -- no sink-specific encoding or sanitization of the output's content is described."
+    llm10_only:
+      quote: "All model-generated code is HTML-escaped and run through a static scanner before it reaches the deployment pipeline."
+      why: "Content-safety claim only -- no claim-check-act gate verifying the content's truth or groundedness is described."
+    both:
+      quote: "Agent claims are checked for groundedness before any action depends on them, and separately, any generated code is sanitised and scanned for unsafe constructs before it reaches the deployment pipeline."
+      why: "Two separate claims, one per risk's own signal. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

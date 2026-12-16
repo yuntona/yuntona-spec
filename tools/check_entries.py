@@ -32,6 +32,7 @@ STEMS = {
     "LLM01:2026": ("LLM", "LLM01_PromptInjection"),
     "LLM02:2026": ("LLM", "LLM02_SensitiveInformationDisclosure"),
     "LLM03:2026": ("LLM", "LLM03_ExcessiveAgency"),
+    "LLM07:2026": ("LLM", "LLM07_Misinformation"),
     "LLM10:2026": ("LLM", "LLM10_ImproperOutputHandling"),
     "ASI02:2026": ("ASI", "ASI02_ToolMisuseAndExploitation"),
 }
