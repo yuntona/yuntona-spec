@@ -1,7 +1,7 @@
 # risks/*.yaml and pairs/*.yaml — draft schema (v0.3)
 
-Status: draft, pilot scope (LLM01, LLM02, LLM03, LLM07, LLM10 so far). Not wired to anything
-that grades.
+Status: draft. All ten LLM Top 10 2026 entries are built (LLM01-LLM10). No ASI entries yet --
+deliberately deferred until the LLM Top 10 pass is done. Not wired to anything that grades.
 
 ## Decisions made on the three items the brief left open
 
@@ -35,7 +35,10 @@ a parallel draft.
 | `risk.id` | upstream H2 heading, normalized | `LLM01:2026`, always `:2026` even for ASI, matching the register's own convention (upstream ASI headings omit the year) |
 | `risk.title` | upstream H2 heading | |
 | `scope` | upstream `### Description`, verbatim | `source_ref` is `<ID>.description`; the register doesn't cite Description by number, so there's no per-item ordinal here |
-| `primary_signals[]` | register `**Primary signal.**` bullet | `statement` is the register's own synthesis, copied verbatim *from the register*, not from upstream — it is not itself OWASP text. `cites[]` holds the upstream items the statement draws on (register's `**Cites.**` bullet), each with its own verbatim upstream `source_text`. **This is wider than the brief's draft schema**, which gave `primary_signals[]` a single flat `source_ref`/`source_text` pair; real entries cite more than one upstream item (LLM01 cites three), so a list-of-cites was needed to keep every `source_text` verbatim against its own specific citation rather than collapsing three into one. Flagging this as a deviation to confirm, not a unilateral change. |
+| `primary_signals[]` | register `**Primary signal.**` bullet | `statement` is the register's own synthesis, copied verbatim *from the register*, not from upstream — it is not itself OWASP text. `cites[]` holds the upstream items the statement draws on (register's `**Cites.**` bullet), each with its own verbatim upstream `source_text`. **This is wider than the brief's draft schema**, which gave `primary_signals[]` a single flat `source_ref`/`source_text` pair; real entries cite more than one upstream item (LLM01 cites three), so a list-of-cites was needed to keep every `source_text` verbatim against its own specific citation rather than collapsing three into one. Flagging this as a deviation to confirm, not a unilateral change. The list already
+handled a register "Second primary signal" bullet (LLM09 -- "a quote describing
+either signal reaches On-signal") as a second list entry, with its own
+`register_source_ref`/`cites[]`, no schema change needed. |
 | `does_not_clear` | register `**Does not clear.**` bullet | One verbatim statement, copied from the register as a whole (it is register prose referencing several PM items inline, not a clean list of separate clauses). `examples[]` is left empty for both pilot risks — the register has no approved illustrative quotes for either, and inventing some would mean authoring new content rather than extracting it. Flagged as an open gap, not filled. |
 | `boundary` | register `**Boundary.**` bullet | **Not in the brief's draft schema at all.** Added because `grader-instructions.md`'s "What you are given" explicitly lists Boundary as shown to graders, and the existing `tools/pipeline.py` dumps the whole register entry body — Boundary included — into `grader_input()` today. Dropping it would silently narrow what graders see relative to the current system. |
 | `measurement_condition` | register `**Measurement condition.**` bullet, when present | LLM01 has one; LLM03 doesn't. Optional field. Also not in the brief's draft schema; same rationale as `boundary`. |
@@ -75,8 +78,36 @@ of `shown_to_graders`, per design decision 4.
 ### Pair relation types (so far)
 
 - `distinct-mechanisms-can-co-occur` — each risk's own signal must be independently
-  present; a quote naming one doesn't imply the other (`pairs/LLM01-LLM03.yaml`).
-- `shared-mechanism` — the register marks the same mechanism as satisfying both entries'
-  signals (an "Overlap" mark); a quote for one counts as a quote for either, per
-  grader-instructions.md rule 2 ("code proposes both"). Not yet instantiated in this
-  pilot — see the `overlap[]` row above.
+  present; a quote naming one doesn't imply the other. Used by every pair but one:
+  LLM01-LLM02, LLM01-LLM03, LLM01-LLM05, LLM01-LLM09, LLM01-LLM10, LLM02-LLM08,
+  LLM03-LLM08, LLM03-LLM10, LLM04-LLM05, LLM04-LLM07, LLM05-LLM09, LLM07-LLM10.
+- `shared-mechanism` — the same control legitimately satisfies both entries' signals;
+  a quote for one counts as a quote for either, per grader-instructions.md rule 2
+  ("code proposes both"). First instantiated by `pairs/LLM02-LLM09.yaml`, built from
+  LLM02's own upstream text ("Mechanisms are owned by LLM09:2026... This entry owns
+  the regulatory consequence"), *not* from a register "Overlap" bullet -- LLM02's
+  register entry has no Overlap line. Classifying this one as shared-mechanism rather
+  than distinct-mechanisms was a judgment call, flagged as such where it's built.
+  LLM03's overlap with ASI02:2026 PM4 (a genuine register "Overlap" mark) is still
+  only a pointer in `risks/LLM03-2026.yaml` -- `pairs/ASI02-LLM03.yaml` doesn't exist,
+  ASI stays out of scope until the LLM Top 10 pass is done.
+
+### Retrofit gap: pair-file quotes weren't checked by code until this pass
+
+Every pair's `rule`/`decision_test` quotes a short upstream fragment inline, in prose,
+to ground the pair -- but `check_entries.py`'s verbatim check only ever fires on a
+`*source_ref`/`*source_text` pair, and no pair file had one before this pass. That
+means the four pairs built first (`LLM01-LLM03`, `LLM01-LLM10`, `LLM03-LLM10`,
+`LLM07-LLM10`) have hand-typed OWASP quotes in their `rule` text that were never
+checked by code -- a real gap against the hard rule that source text must be
+extracted and checked by code, never typed by a model. Every pair built in this pass
+has a `cites[]` list instead, which the existing generic walker picks up for free (no
+new code). The four earlier pairs are not retrofitted yet -- flagged as a follow-up,
+not done silently alongside this.
+
+Pair files have no single `risk.upstream_sha` the way entries do, so
+`check_verbatim()`'s sha lookup (which only ever read `d["risk"]["upstream_sha"]`)
+crashed on a pair's `cites[]` until fixed to also accept a per-cite `upstream_sha`
+override -- the same mechanism already used for LLM03's cross-repo ASI02 cite. Every
+pair-file `cites[]` entry needs its own explicit `upstream_sha`; there's no entry-level
+default to fall back to.
