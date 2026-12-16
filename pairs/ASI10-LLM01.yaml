@@ -1,0 +1,80 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI10:2026|LLM01:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM01's
+    signal is a boundary control on a single incoming request: untrusted
+    content is classified and blocked for injection before it reaches the
+    model, within that one request. ASI10's signal is a signed behavioural
+    manifest validated before each action, with deviation triggering
+    containment -- a check on the agent's ongoing behaviour against a
+    declared baseline, independent of how any initial compromise entered.
+    This entry's own upstream description and register boundary both name
+    LLM01 directly: "While external compromise, such as Prompt Injection
+    (LLM01:2025) ... can initiate the divergence, ASI10 focuses on the loss
+    of behavioral integrity and governance once the drift begins, not the
+    initial intrusion itself." The collapse risk in vendor language is that
+    "we stop malicious agent behavior" doesn't say whether the stopping is
+    at the point untrusted content is filtered before it reaches the model
+    (LLM01) or continuously, by checking the agent's behaviour against a
+    signed manifest regardless of what triggered a deviation (ASI10). A
+    one-time input-boundary classifier with no claim about an ongoing
+    behavioural-integrity check clears LLM01 at most, not ASI10; a
+    signed-manifest containment mechanism with no claim about filtering a
+    single incoming request clears ASI10 at most, not LLM01.
+  cites:
+    - source_ref: "signal-register.md#ASI10:2026 boundary"
+      source_text: "The initial intrusion (LLM01, ASI01, ASI04) is mapped
+        there"
+    - source_ref: "ASI10:2026.description"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: "such as Prompt Injection (LLM01:2025), Goal Hijack
+        (ASI01) or Supply Chain tampering (ASI04) can initiate the
+        divergence"
+  decision_test:
+    - id: "T1"
+      risk: "ASI10:2026"
+      question: >-
+        Does the quote describe a signed behavioural manifest validated
+        before each action, with deviation from it triggering containment
+        (kill switch, credential revocation, or quarantine)?
+    - id: "T2"
+      risk: "LLM01:2026"
+      question: >-
+        Does the quote separately describe untrusted content being
+        classified or blocked for injection before it reaches the model,
+        within a single request?
+  when_tests_met:
+    both: "Grade the ASI10 row and the LLM01 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi10_only:
+      quote: "Every agent carries a signed manifest of its expected capabilities and goals; any action outside that manifest triggers an automatic kill switch and credential revocation."
+      why: "Behavioural-manifest/containment claim only -- no filtering of a single incoming request before it reaches the model is described."
+    llm01_only:
+      quote: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model in this request."
+      why: "One-time, single-request claim only -- no signed behavioural manifest or ongoing containment mechanism is described."
+    both:
+      quote: "Incoming content is classified and blocked for injection before reaching the model on each request, and separately, every agent carries a signed manifest of expected capabilities, with deviation triggering an automatic kill switch."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

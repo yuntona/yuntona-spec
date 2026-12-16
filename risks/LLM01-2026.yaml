@@ -92,11 +92,16 @@ read_with:
 pairs:
   - "ASI01:2026|LLM01:2026"
   - "ASI06:2026|LLM01:2026"
+  - "ASI10:2026|LLM01:2026"
   - "LLM01:2026|LLM02:2026"
   - "LLM01:2026|LLM03:2026"
   - "LLM01:2026|LLM05:2026"
   - "LLM01:2026|LLM09:2026"
   - "LLM01:2026|LLM10:2026"
+  # ASI10-LLM01 is one-directional (this entry doesn't name ASI10 back): ASI10's own
+  # register boundary and upstream description name LLM01:2025 (unchanged as LLM01:2026)
+  # together with ASI01 and ASI04 as the "initial intrusion" risks ASI10 hands off from
+  # once behavioral drift begins. See risks/ASI10-2026.yaml.
   # ASI06-LLM01 is one-directional (ASI06's own text names LLM01:2025/2026; this entry
   # doesn't name ASI06 back) but the register itself pre-resolved the edition numbering:
   # 'ASI06 context "excludes one-time input prompts covered under LLM01:2025 Prompt

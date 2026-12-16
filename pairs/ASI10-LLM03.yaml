@@ -1,0 +1,83 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI10:2026|LLM03:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM03's
+    signal is complete mediation: authorisation enforced in logic, by an
+    independent pre-execution policy decision point, checking whether a
+    specific privileged action is permitted at all. ASI10's signal is a
+    signed behavioural manifest declaring an agent's expected capabilities,
+    tools and goals, validated before each action, with deviation from
+    that declared baseline -- not from a permission rule -- triggering
+    containment. This entry's own upstream description draws the line
+    directly, without the usual "builds on"/"leverages" causal phrasing
+    used elsewhere in this pilot: "Rogue Agents represent a distinct risk
+    of behavioral divergence, unlike Excessive Agency (LLM06:2025), which
+    focuses on over-granted permissions." LLM06:2025 is LLM03:2026 under
+    the 2025->2026 renumbering (confirmed independently in earlier rounds,
+    e.g. ASI02's own upstream text). The collapse risk in vendor language
+    is that "we control what the agent is allowed to do" doesn't say
+    whether the control is a per-call permission check, independent of the
+    agent's broader behavior (LLM03 -- is this specific action within
+    granted permissions?) or a continuous check of the agent's overall
+    behavior against a signed capability/goal manifest, independent of
+    whether any single call was technically permitted (ASI10 -- has the
+    agent's behavior as a whole drifted from its declared profile?). A
+    per-call authorization gate with no claim about a signed behavioral
+    baseline or containment clears LLM03 at most, not ASI10; a
+    signed-manifest containment mechanism with no claim about authorizing a
+    specific privileged action clears ASI10 at most, not LLM03.
+  cites:
+    - source_ref: "ASI10:2026.description"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: "Rogue Agents represent a distinct risk of behavioral
+        divergence, unlike Excessive Agency (LLM06:2025), which focuses on
+        over-granted permissions"
+  decision_test:
+    - id: "T1"
+      risk: "ASI10:2026"
+      question: >-
+        Does the quote describe a signed behavioural manifest validated
+        before each action, with deviation from the declared profile
+        triggering containment (kill switch, credential revocation, or
+        quarantine)?
+    - id: "T2"
+      risk: "LLM03:2026"
+      question: >-
+        Does the quote separately describe authorisation enforced in logic
+        by an independent pre-execution policy decision point, checking
+        whether a specific action is permitted?
+  when_tests_met:
+    both: "Grade the ASI10 row and the LLM03 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi10_only:
+      quote: "Every agent carries a signed manifest of its expected capabilities and goals; any action outside that manifest triggers an automatic kill switch and credential revocation."
+      why: "Behavioural-manifest/containment claim only -- no per-call authorization decision point is described."
+    llm03_only:
+      quote: "Every tool call is checked against policy by a decision point outside the model before it reaches the downstream system."
+      why: "Complete-mediation claim only -- no signed behavioural manifest or containment mechanism tied to overall behavioral drift is described."
+    both:
+      quote: "Every tool call is checked against policy by a decision point outside the model before it reaches the downstream system, and separately, every agent carries a signed manifest of expected capabilities, with deviation triggering an automatic kill switch."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

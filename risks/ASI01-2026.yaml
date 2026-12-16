@@ -74,6 +74,7 @@ considered_not_chosen:
 pairs:
   - "ASI01:2026|ASI02:2026"
   - "ASI01:2026|ASI06:2026"
+  - "ASI01:2026|ASI10:2026"
   - "ASI01:2026|LLM01:2026"
   - "ASI01:2026|LLM03:2026"
 # All three built from the same does_not_clear line (stronger than the generic Appendix A
@@ -83,10 +84,13 @@ pairs:
 # detection, grounding ASI01-LLM01. ASI01-ASI06 is this entry's own boundary naming ASI06
 # ("Persistent corruption of stored context or memory is ASI06"), confirmed back by
 # ASI06's own register boundary and upstream description (see risks/ASI06-2026.yaml).
+# ASI01-ASI10 is bidirectional: this entry's own boundary already named ASI10
+# ("Misalignment without active attacker control is ASI10"), flagged as a candidate since
+# the ASI01 round; confirmed back by ASI10's own register boundary and upstream description
+# naming ASI01 among the initial-intrusion risks it hands off from (see risks/ASI10-2026.yaml).
 # Appendix A (LLM repo, 2026/final/Appendix_A_Related_Framework_Mappings.md) adds ASI05,
-# ASI08, ASI09 as LLM01's other ASI mappings and ASI10 for ASI01's own boundary. None of
-# ASI05/ASI08/ASI09/ASI10 have entries yet -- not pointing pair ids at files that don't
-# exist.
+# ASI08, ASI09 as LLM01's other ASI mappings. None of ASI05/ASI08/ASI09 have entries yet --
+# not pointing pair ids at files that don't exist.
 # "Changed from v0.1" register bullet is Yuntona's own register-versioning history,
 # not OWASP-grounded risk content -- no field for it, matching how this schema only
 # captures signal-bearing register content.

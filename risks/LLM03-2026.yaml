@@ -74,12 +74,18 @@ overlap:
 pairs:
   - "ASI01:2026|LLM03:2026"
   - "ASI02:2026|LLM03:2026"
+  - "ASI10:2026|LLM03:2026"
   - "LLM01:2026|LLM03:2026"
   - "LLM03:2026|LLM08:2026"
   - "LLM03:2026|LLM10:2026"
   # LLM03's overlap with ASI02:2026 is now pairs/ASI02-LLM03.yaml, built as
   # shared-mechanism (see `overlap` above). "Considered, not chosen" references its own
   # PM1-PM4, not another risk.
+  # ASI10-LLM03 is one-directional (this entry doesn't name ASI10 back): ASI10's own
+  # upstream description draws a genuine boundary, not causal language -- "Rogue Agents
+  # represent a distinct risk of behavioral divergence, unlike Excessive Agency
+  # (LLM06:2025), which focuses on over-granted permissions" (LLM06:2025 = LLM03:2026).
+  # See risks/ASI10-2026.yaml.
 
 provenance:
   authored_by: "Yuntona"

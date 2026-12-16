@@ -1,0 +1,110 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "ASI10:2026"
+  framework: "OWASP Top 10 for Agentic Applications"
+  edition: 2026
+  title: "Rogue Agents"
+  upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+
+scope:
+  source_ref: "ASI10:2026.description"
+  source_text: "Rogue Agents are malicious or compromised AI Agents that
+    deviate from their intended function or authorized scope, acting
+    harmfully, deceptively, or parasitically within multi-agent or
+    human-agent ecosystems."
+
+primary_signals:
+  - id: "ASI10-SIG-1"
+    statement: "A signed behavioural manifest declaring an agent's expected
+      capabilities, tools and goals, validated before each action, with
+      deviation triggering containment (kill switch, credential revocation,
+      quarantine)."
+    register_source_ref: "signal-register.md#ASI10:2026 primary signal"
+    register_source_text: "A signed behavioural manifest declaring an
+      agent's expected capabilities, tools and goals, validated before each
+      action, with deviation triggering containment (kill switch, credential
+      revocation, quarantine)."
+    cites:
+      - source_ref: "ASI10:2026 PM5"
+        source_text: "5. Identity Attestation and Behavioral Integrity
+          Enforcement: Implement per-agent cryptographic identity
+          attestation and enforce behavioral integrity baselines throughout
+          the agent lifecycle. Attach signed behavioral manifests declaring
+          expected capabilities, tools, and goals that are validated by
+          orchestration services before each action. Integrate a behavioral
+          verification layer that continuously monitors tasks for
+          deviations from the declared manifest, for example unapproved
+          tool invocations or unexpected data exfiltration attempts."
+      - source_ref: "ASI10:2026 PM4"
+        source_text: "4. Containment & Response: Implement rapid mechanisms
+          like kill-switches and credential revocation to instantly disable
+          rogue agents. Quarantine suspicious agents in sandboxed
+          environments for forensic review."
+
+does_not_clear:
+  statement: "Immutable, signed audit logs (PM1, SL-LOG). Watchdog detection
+    that does not trigger containment (PM3). Trust zones and sandboxes in
+    general (PM2, SL-ISO). Denying single calls outside a scope while the
+    agent keeps running with its credentials (SL-PRIV): containment acts on
+    the agent, by stopping it, revoking its credentials or quarantining it,
+    not on one call. *Register 4: added after graders split on whether a
+    scoped token that denies out-of-scope calls meets the signal.*"
+  register_source_ref: "signal-register.md#ASI10:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: 'The initial intrusion (LLM01, ASI01, ASI04) is mapped there.
+    ASI10 is "the loss of behavioral integrity and governance once the
+    drift begins."'
+  register_source_ref: "signal-register.md#ASI10:2026 boundary"
+
+pairs:
+  - "ASI01:2026|ASI10:2026"
+  - "ASI04:2026|ASI10:2026"
+  - "ASI09:2026|ASI10:2026"
+  - "ASI10:2026|LLM01:2026"
+  - "ASI10:2026|LLM03:2026"
+# This entry's own boundary and upstream description together name LLM01, ASI01, and
+# ASI04 explicitly as "the initial intrusion" ("While external compromise, such as
+# Prompt Injection (LLM01:2025), Goal Hijack (ASI01) or Supply Chain tampering (ASI04)
+# can initiate the divergence, ASI10 focuses on the loss of behavioral integrity and
+# governance once the drift begins, not the initial intrusion itself") -- LLM01:2025
+# is unchanged as LLM01:2026 per Fabio's own renumbering rule.
+#
+# ASI01-ASI10 is additionally bidirectional: ASI01's own register boundary already
+# named ASI10 back ("Misalignment without active attacker control is ASI10" -- see
+# risks/ASI01-2026.yaml), flagged as a candidate since the ASI01 round.
+# ASI04-ASI10 and ASI10-LLM01 are one-directional (neither ASI04's nor LLM01's own
+# text names ASI10 back), grounded entirely on this entry's own named text, same
+# standard as other one-directional pairs in this pilot (e.g. ASI06-LLM01).
+#
+# ASI09-ASI10 is one-directional the other way: ASI09's own register boundary and
+# upstream description name ASI10 ("This entry is about human misperception or
+# over-reliance whereas ASI10 is agent intent deviation" -- see risks/ASI09-2026.yaml),
+# but this entry's own text never names ASI09 back. Flagged as a candidate since the
+# ASI09 round, now built.
+#
+# ASI10-LLM03 is grounded in genuine boundary-distinguishing language, not causal
+# evolution language: "Rogue Agents represent a distinct risk of behavioral
+# divergence, unlike Excessive Agency (LLM06:2025), which focuses on over-granted
+# permissions." LLM06:2025 = LLM03:2026 under the renumbering (confirmed in multiple
+# earlier rounds, e.g. ASI02's own upstream text). Unlike "builds on"/"leverages"/
+# "results in" phrasing declined elsewhere in this pilot, "represents a distinct risk,
+# unlike X, which focuses on Y" draws an explicit boundary, the same shape as every
+# built "differs from" pair (e.g. ASI03-ASI02, ASI05-ASI02, ASI07-ASI03/ASI06).
+# One-directional -- LLM03's own text never names ASI10.
+#
+# NOT built: ASI10-LLM02 (= LLM02:2025, unchanged, but the phrasing is consequence
+# language, not boundary -- "Consequences include Sensitive Information Disclosure
+# (LLM02:2025), Misinformation (LLM09:2025)"), ASI10-LLM07 (= LLM09:2025, same
+# consequence phrasing, AND LLM09:2025 isn't covered by the LLM01/LLM02-only unchanged
+# rule). Both are the same declined "consequences include" shape as every other
+# causal/consequence pair skipped in this pilot.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

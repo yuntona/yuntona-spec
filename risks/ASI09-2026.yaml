@@ -54,12 +54,12 @@ considered_not_chosen:
     Detection, not a decision, unless it blocks."
   register_source_ref: "signal-register.md#ASI09:2026 considered, not chosen"
 
-pairs: []
+pairs:
+  - "ASI09:2026|ASI10:2026"
 # ASI09-ASI10 is grounded directly in this entry's own register boundary and upstream
 # description, both near-identical: "This entry is about human misperception or
-# over-reliance whereas ASI10 is agent intent deviation." risks/ASI10-2026.yaml
-# doesn't exist yet -- this is the next and last entry in the ASI phase, so the pair
-# should follow immediately once it's built.
+# over-reliance whereas ASI10 is agent intent deviation." One-directional -- ASI10's
+# own text doesn't name ASI09 back (see risks/ASI10-2026.yaml).
 #
 # NOT built: ASI09-LLM03 (= LLM06:2025), ASI09-LLM01, ASI09-LLM10 (= LLM05:2025,
 # unconfirmed), ASI09-LLM07 (= LLM09:2025, unconfirmed). This entry's upstream

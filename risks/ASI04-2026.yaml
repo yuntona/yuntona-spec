@@ -56,6 +56,7 @@ pairs:
   - "ASI02:2026|ASI04:2026"
   - "ASI04:2026|ASI05:2026"
   - "ASI04:2026|ASI08:2026"
+  - "ASI04:2026|ASI10:2026"
   - "ASI04:2026|LLM04:2026"
 # ASI04-ASI08 is one-directional (this entry's own boundary doesn't name ASI08 back)
 # but grounded on ASI08's own side, register and upstream both (see
@@ -77,8 +78,10 @@ pairs:
 # the package arrived through the supply chain") without naming "ASI04" the identifier.
 # Built on Fabio's explicit instruction after being flagged as too weak to build
 # without checking first.
-# ASI04-ASI08 is built above. Not built: ASI04-ASI10 -- ASI10's boundary names ASI04
-# among several initial-intrusion risks, but risks/ASI10-2026.yaml doesn't exist yet.
+# ASI04-ASI08 is built above. ASI04-ASI10 is one-directional, grounded on ASI10's own
+# register boundary and upstream description, which name ASI04 together with ASI01 and
+# LLM01 as the "initial intrusion" risks ASI10 hands off from once behavioral drift
+# begins (see risks/ASI10-2026.yaml).
 
 provenance:
   authored_by: "Yuntona"

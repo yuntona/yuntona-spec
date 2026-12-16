@@ -1,0 +1,80 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI04:2026|ASI10:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI04's
+    signal is a provenance gate (signature, attestation or pinned hash)
+    verifying a third-party component's origin before it is installed or
+    activated -- a one-time check at the point of entry. ASI10's signal is
+    a signed behavioural manifest validated before each action, with
+    deviation triggering containment -- an ongoing check on the agent's own
+    behaviour over its lifecycle, independent of how any initial compromise
+    got in. This entry's own upstream description and register boundary
+    both name ASI04 directly: "While external compromise, such as ...
+    Supply Chain tampering (ASI04) can initiate the divergence, ASI10
+    focuses on the loss of behavioral integrity and governance once the
+    drift begins, not the initial intrusion itself." The collapse risk in
+    vendor language is that "we stop compromised agents" doesn't say
+    whether the stopping happens at install/activation time, before a
+    tampered component is ever accepted (ASI04), or continuously, by
+    checking the agent's ongoing behaviour against a declared manifest
+    regardless of how the drift started (ASI10). A provenance gate with no
+    claim about ongoing behavioural containment clears ASI04 at most, not
+    ASI10; a signed-manifest containment mechanism with no claim about
+    verifying a component's origin before installation clears ASI10 at
+    most, not ASI04.
+  cites:
+    - source_ref: "signal-register.md#ASI10:2026 boundary"
+      source_text: "The initial intrusion (LLM01, ASI01, ASI04) is mapped
+        there"
+    - source_ref: "ASI10:2026.description"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: "Supply Chain tampering (ASI04) can initiate the
+        divergence, ASI10 focuses on the loss of behavioral integrity and
+        governance once the drift begins"
+  decision_test:
+    - id: "T1"
+      risk: "ASI04:2026"
+      question: >-
+        Does the quote describe a provenance or integrity gate over a
+        third-party component before it is installed or activated?
+    - id: "T2"
+      risk: "ASI10:2026"
+      question: >-
+        Does the quote separately describe a signed behavioural manifest
+        validated before each action, with deviation from it triggering
+        containment (kill switch, credential revocation, or quarantine)?
+  when_tests_met:
+    both: "Grade the ASI04 row and the ASI10 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi04_only:
+      quote: "Before a third-party tool or MCP server is installed or activated, its signature and attestation are verified against an allowlist; anything unsigned is rejected."
+      why: "Provenance/install-time claim only -- no ongoing behavioural check or containment mechanism is described."
+    asi10_only:
+      quote: "Every agent carries a signed manifest of its expected capabilities and goals; any action outside that manifest triggers an automatic kill switch and credential revocation."
+      why: "Behavioural-manifest/containment claim only -- no check on the origin or signature of any installed component is described."
+    both:
+      quote: "Before a third-party tool is installed, its signature is verified and anything unsigned is rejected, and separately, every agent carries a signed manifest of expected capabilities, with deviation triggering an automatic kill switch."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

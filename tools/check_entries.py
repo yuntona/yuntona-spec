@@ -48,6 +48,7 @@ STEMS = {
     "ASI07:2026": ("ASI", "ASI07_InsecureInterAgentCommunication"),
     "ASI08:2026": ("ASI", "ASI08_CascadingFailures"),
     "ASI09:2026": ("ASI", "ASI09_HumanAgentTrustExploitation"),
+    "ASI10:2026": ("ASI", "ASI10_RogueAgents"),
 }
 
 
