@@ -5,8 +5,9 @@ anything that grades. Exists so the diff from the entry/pair split can be read a
 input, not just as YAML.
 
 Entry-level fields shown mirror grader-instructions.md's "What you are given" list
-(primary signal, does not clear, boundary, measurement condition) -- NOT considered_not_chosen,
-overlap or read_with, none of which that list names, even though the live
+(primary signal, does not clear, boundary, measurement condition, polarity note) --
+NOT considered_not_chosen, overlap or read_with, none of which that list names, even
+though the live
 tools/pipeline.py:grader_input() currently leaks all of them by dumping the whole register
 entry body. That gap between documented and actual grader input already exists in the live
 system; this preview doesn't inherit it or try to fix it -- flagging it is as far as this
@@ -52,6 +53,9 @@ def render_entry(d):
     mc = d.get("measurement_condition")
     if mc:
         out += ["**Measurement condition.**", mc["statement"], ""]
+    polarity = d.get("polarity")
+    if polarity:
+        out += ["**Polarity note.**", polarity["statement"], ""]
     return out
 
 

@@ -149,7 +149,7 @@ def check_pair_cross_refs(risks, pairs, report):
 
 
 REGISTER_ENTRY_RE = re.compile(r"^### ((?:ASI|LLM)\d\d:2026) (.+?)\n(.*?)(?=^### |^---|\Z)", re.M | re.S)
-BULLET_RE = re.compile(r"^- \*\*(Does not clear|Overlap|Boundary|Measurement condition|Considered, not chosen)\.\*\* (.+)$", re.M)
+BULLET_RE = re.compile(r"^- \*\*(Does not clear|Overlap|Boundary|Measurement condition|Considered, not chosen|Polarity)\.\*\* (.+)$", re.M)
 
 
 def report_register_coverage(risk_ids, register_text, risks):
@@ -163,6 +163,7 @@ def report_register_coverage(risk_ids, register_text, risks):
         "Boundary": "boundary",
         "Measurement condition": "measurement_condition",
         "Considered, not chosen": "considered_not_chosen",
+        "Polarity": "polarity",
     }
     for risk_id in risk_ids:
         body = entries.get(risk_id, "")

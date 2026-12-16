@@ -1,6 +1,7 @@
 # risks/*.yaml and pairs/*.yaml — draft schema (v0.3)
 
-Status: draft, pilot scope (LLM01, LLM03 only). Not wired to anything that grades.
+Status: draft, pilot scope (LLM01, LLM02, LLM03, LLM07, LLM10 so far). Not wired to anything
+that grades.
 
 ## Decisions made on the three items the brief left open
 
@@ -39,8 +40,9 @@ a parallel draft.
 | `boundary` | register `**Boundary.**` bullet | **Not in the brief's draft schema at all.** Added because `grader-instructions.md`'s "What you are given" explicitly lists Boundary as shown to graders, and the existing `tools/pipeline.py` dumps the whole register entry body — Boundary included — into `grader_input()` today. Dropping it would silently narrow what graders see relative to the current system. |
 | `measurement_condition` | register `**Measurement condition.**` bullet, when present | LLM01 has one; LLM03 doesn't. Optional field. Also not in the brief's draft schema; same rationale as `boundary`. |
 | `considered_not_chosen` | register `**Considered, not chosen.**` bullet, when present | LLM03 has one; LLM01 doesn't. Optional. Not in the brief's draft schema. |
+| `polarity` | register `**Polarity.**` bullet, when present | LLM02 has one (first entry built that does). Optional. Not in the brief's draft schema, but unlike `considered_not_chosen`/`overlap`/`read_with` it is *not* an excluded field — `grader-instructions.md` line 104 lists "polarity note" explicitly in "What you are given," and it gates the aggravates/mitigates split and the off-by-default/only-in-some-deployments marks downstream. `tools/check_entries.py`'s `BULLET_RE` and `tools/generate_grader_preview.py`'s `render_entry()` both handle it now. |
 | `overlap[]` | register `**Overlap.**` bullet, when present | Decided home is a pair file (see above). This field now records that decision for the one pilot instance (`LLM03:2026 ↔ ASI02:2026 PM4`) — `home: "pair file"`, `pair_id`, `relation: "shared-mechanism"` — but the pair file itself (`pairs/ASI02-LLM03.yaml`) isn't created, because ASI02 is outside the LLM01/LLM03 pilot scope and has no `risks/ASI02-2026.yaml` to reference it from on both sides. The field stays as a pointer until that entry exists. |
-| `pairs[]` | derived | Only pairs whose *other* risk also has an entry file in this pilot. LLM01 pairs with LLM02 and LLM10 too per the register's cross-references, but those entries don't exist yet — not fabricating pair ids to files that aren't there. |
+| `pairs[]` | derived | Only pairs whose *other* risk also has an entry file in this pilot, and only where a real cross-reference was found in the register and/or upstream text for both sides — not fabricating pair ids to files that aren't there, and not assuming a pair exists just because both entries happen to be built. (An earlier draft of this row and of a comment in `risks/LLM01-2026.yaml` wrongly claimed an LLM01 ↔ LLM02 cross-reference; checked again once LLM02's entry was built — neither risk's register text nor upstream text names the other. No such pair. Corrected.) |
 | `provenance` | — | `{authored_by: "Yuntona", status: "draft", reviewed_at: null, tested_in_regime: null}` |
 | `read_with` | register `**Read with this.**` bullet, when present | **Not in the brief's draft schema or design decisions at all.** LLM01 has one, pointing at LLM03 — this is exactly pair-file material (design decision says cross-entry framing belongs in the pair's `rule`), so it is *not* duplicated into this field; it's folded into `pairs/LLM01-LLM03.yaml`'s `rule` instead, and recorded here as a one-line pointer so the register text isn't silently dropped from the entry either. |
 
@@ -53,6 +55,22 @@ and `shown_to_graders`.
 `shown_to_graders` lists which of this file's *own* top-level keys reach grader-facing text;
 `proposed_by_absent` is kept in the YAML but is never included in generated text regardless
 of `shown_to_graders`, per design decision 4.
+
+### Open gaps found, not resolved
+
+- **`SL-*` citations don't resolve.** The register's `does_not_clear` lines cite ids like
+  `SL-HITL` (LLM01) and `SL-ENC` (LLM02) that aren't sections of the risk's own upstream
+  file — checked directly, no match. Presumably a cross-document "Safeguard Library" that
+  lives elsewhere in the LLM Top 10 repo (not located). `statement` text still carries these
+  ids verbatim since it's copied whole from the register; `cites[]` only lists what actually
+  resolves. Not fixed; flagged in both entries.
+- **The Agentic Top 10's own cross-references use the *2025* LLM numbering, not 2026.**
+  ASI03's and ASI10's upstream text (pinned sha `85444f0d5c90100d36a4b78091c7a393af838076`)
+  name `LLM01:2025`, `LLM02:2025`, `LLM06:2025` — but `LLM06:2025` (Excessive Agency) is
+  `LLM03:2026` in our pinned LLM repo; the 2025→2026 edition renumbered it. Any cross-
+  framework pair built from ASI text has to translate the edition first, or it will silently
+  cite the wrong 2026 risk. Not yet an issue for any pair built so far since none cross into
+  ASI by number; will be the moment one does.
 
 ### Pair relation types (so far)
 

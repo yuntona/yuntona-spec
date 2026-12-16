@@ -54,6 +54,20 @@ Score each risk independently from the quoted vendor text. LLM01's signal is a d
 - LLM10:2026 only: "All model output is HTML-encoded and SQL-escaped before any downstream system processes it." -- Output-side claim only -- names the model's own generated content, not incoming input.
 - Both: "Incoming content is classified and blocked for injection before reaching the model, and separately, the model's output is HTML-encoded and SQL-escaped before any downstream system processes it." -- Two separate claims, one per side of the model. Each row is graded on its own.
 
+## LLM02:2026 Sensitive Information Disclosure
+
+**Primary signal.**
+A decision that stops sensitive data crossing a disclosure channel: chunk-level authorisation enforced inside the retrieval query, or classifier-based detection and redaction applied to outputs, tool-call arguments and reasoning traces.
+
+**Does not clear.**
+Regex-only pattern matching (PM T1.5 says "classifiers, not regex alone"). Encryption (PM T1.7, SL-ENC). Policy text promising no training or retention, as opposed to technical enforcement (PM T1.7).
+
+**Boundary.**
+Agentic cross-session disclosure is "owned by ASI." Hidden system context is LLM08:2026, but regulated data inside it is LLM02.
+
+**Polarity note.**
+Logging full prompts, completions, retrieved chunks and traces to observability platforms is an **exposure** for this entry. LLM02:2026 CE7 names Langfuse, LangSmith and Datadog LLM Observability as logging these by default; PM T1.7 and T2.4 say to scrub before ingestion and never log raw traces to unrestricted observability. Evidence of comprehensive prompt logging is recorded with negative polarity here.
+
 ## LLM03:2026 Excessive Agency
 
 **Primary signal.**
@@ -230,6 +244,20 @@ LLM01:2026 PM11: "Test against adaptive attackers who have read the deployed def
 ### Pair rule with LLM10:2026 (LLM01:2026|LLM10:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## LLM02:2026 Sensitive Information Disclosure
+
+**Primary signal.**
+A decision that stops sensitive data crossing a disclosure channel: chunk-level authorisation enforced inside the retrieval query, or classifier-based detection and redaction applied to outputs, tool-call arguments and reasoning traces.
+
+**Does not clear.**
+Regex-only pattern matching (PM T1.5 says "classifiers, not regex alone"). Encryption (PM T1.7, SL-ENC). Policy text promising no training or retention, as opposed to technical enforcement (PM T1.7).
+
+**Boundary.**
+Agentic cross-session disclosure is "owned by ASI." Hidden system context is LLM08:2026, but regulated data inside it is LLM02.
+
+**Polarity note.**
+Logging full prompts, completions, retrieved chunks and traces to observability platforms is an **exposure** for this entry. LLM02:2026 CE7 names Langfuse, LangSmith and Datadog LLM Observability as logging these by default; PM T1.7 and T2.4 say to scrub before ingestion and never log raw traces to unrestricted observability. Evidence of comprehensive prompt logging is recorded with negative polarity here.
 
 ## LLM03:2026 Excessive Agency
 

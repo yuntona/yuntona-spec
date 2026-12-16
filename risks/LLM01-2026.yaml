@@ -92,9 +92,9 @@ read_with:
 pairs:
   - "LLM01:2026|LLM03:2026"
   - "LLM01:2026|LLM10:2026"
-  # LLM01 also pairs with LLM02:2026 per the register's cross-references (PM2 -> LLM10
-  # territory is covered above). No risks/LLM02-2026.yaml in this pilot, so there is
-  # nothing to point that pair id at.
+  # Checked LLM02 once risks/LLM02-2026.yaml was built: neither the register nor LLM01's
+  # or LLM02's own upstream text names the other risk anywhere. No LLM01 x LLM02 pair --
+  # a prior version of this comment claimed one existed; that was wrong and is removed.
 
 provenance:
   authored_by: "Yuntona"

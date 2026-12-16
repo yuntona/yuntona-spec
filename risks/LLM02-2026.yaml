@@ -1,0 +1,99 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "LLM02:2026"
+  framework: "OWASP Top 10 for LLM Applications"
+  edition: 2026
+  title: "Sensitive Information Disclosure"
+  upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+
+scope:
+  source_ref: "LLM02:2026.description"
+  source_text: 'Sensitive information disclosure occurs when an LLM-integrated system
+    exposes confidential, regulated, privileged, or proprietary data through a channel
+    the data subject, controller, or system owner did not authorize.'
+
+primary_signals:
+  - id: "LLM02-SIG-1"
+    statement: 'A decision that stops sensitive data crossing a disclosure channel:
+      chunk-level authorisation enforced inside the retrieval query, or classifier-based
+      detection and redaction applied to outputs, tool-call arguments and reasoning
+      traces.'
+    register_source_ref: "signal-register.md#LLM02:2026 primary signal"
+    register_source_text: 'A decision that stops sensitive data crossing a disclosure
+      channel: chunk-level authorisation enforced inside the retrieval query, or
+      classifier-based detection and redaction applied to outputs, tool-call arguments
+      and reasoning traces.'
+    cites:
+      - source_ref: "LLM02:2026 PM T1.3"
+        source_text: '3. Authorize before retrieval: enforce document- and chunk-level
+          authorization inside the index query, not at the application layer after
+          retrieval. Isolate per-tenant indexes for high-sensitivity workloads.'
+      - source_ref: "LLM02:2026 PM T1.5"
+        source_text: '5. Sanitize with classifiers, not regex alone: pattern matching
+          plus NER plus trained classifiers, because regex fails on encoded and
+          cross-lingual output.'
+      - source_ref: "LLM02:2026 PM T2.4"
+        source_text: '11. Classify and redact reasoning traces as first-class output.
+          Never log raw traces to unrestricted observability.'
+
+does_not_clear:
+  statement: 'Regex-only pattern matching (PM T1.5 says "classifiers, not regex
+    alone"). Encryption (PM T1.7, SL-ENC). Policy text promising no training or
+    retention, as opposed to technical enforcement (PM T1.7).'
+  register_source_ref: "signal-register.md#LLM02:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+  # "SL-ENC" does not resolve against this risk's own upstream file (checked: no match
+  # in LLM02_SensitiveInformationDisclosure.md). It is presumably a cross-document
+  # "Safeguard Library" id from elsewhere in the LLM Top 10 repo, the same unresolved
+  # pattern as LLM01's "SL-HITL" (risks/LLM01-2026.yaml does_not_clear) -- flagged, not
+  # fixed; see tools/entry_pair_schema.md.
+
+polarity:
+  statement: 'Logging full prompts, completions, retrieved chunks and traces to
+    observability platforms is an **exposure** for this entry. LLM02:2026 CE7 names
+    Langfuse, LangSmith and Datadog LLM Observability as logging these by default;
+    PM T1.7 and T2.4 say to scrub before ingestion and never log raw traces to
+    unrestricted observability. Evidence of comprehensive prompt logging is recorded
+    with negative polarity here.'
+  register_source_ref: "signal-register.md#LLM02:2026 polarity"
+  cites:
+    source_ref: "LLM02:2026 CE7"
+    source_text: "7. **Platform and ecosystem disclosure.** Observability platforms
+      (Langfuse, LangSmith, Datadog LLM Observability) log full prompts, completions,
+      chunks, and traces by default. Two representative incidents: DeepSeek's January
+      2025 ClickHouse exposure of more than one million rows of logs and API keys
+      (Wiz, 2025), and Check Point's 2026 disclosure of ChatGPT exfiltration through
+      a hidden outbound channel in the code-execution runtime, where one crafted
+      prompt turned the runtime into a silent DNS channel while the visible answer
+      stayed benign (Check Point Research, 2026)."
+  # Field not in the brief's draft schema or in any entry built so far. Added because
+  # grader-instructions.md line 104 lists "polarity note" as part of "What you are
+  # given" -- it is not an optional/excluded field like considered_not_chosen,
+  # overlap or read_with, it directly gates the aggravates/mitigates split and the
+  # off-by-default / only-in-some-deployments marks. tools/check_entries.py's
+  # BULLET_RE and tools/generate_grader_preview.py's render_entry() were both
+  # updated to handle it. See tools/entry_pair_schema.md.
+
+boundary:
+  statement: 'Agentic cross-session disclosure is "owned by ASI." Hidden system
+    context is LLM08:2026, but regulated data inside it is LLM02.'
+  register_source_ref: "signal-register.md#LLM02:2026 boundary"
+
+pairs: []
+# No pair file yet. Two candidates, both blocked on more than a missing entry file:
+#   - LLM02 x LLM08 (hidden system context vs. regulated data inside it): the register's
+#     own boundary line draws exactly the kind of orthogonal-axis line the other pairs
+#     in this pilot are built from, but no risks/LLM08-2026.yaml exists.
+#   - LLM02 x ASI (generic "owned by ASI" handoff): the register and this risk's own
+#     upstream description only ever say "ASI" generically, never a specific ASI id.
+#     A specific ASI03:2026/ASI07:2026/ASI10:2026 mapping exists in a source Fabio found
+#     outside the pinned repos ("Appendix A" of the Agentic Top 10); see the chat report
+#     for the edition-mismatch problem found in checking it. Not built pending that.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null
