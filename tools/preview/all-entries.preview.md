@@ -142,6 +142,26 @@ Score each risk independently from the quoted vendor text. ASI02's signal is a p
 - ASI04:2026 only: "Before a third-party tool or MCP server is installed or activated, its signature and attestation are verified against an allowlist; anything unsigned or unverified is rejected." -- Provenance/install-time claim only -- no check of what a specific call to the tool, once accepted, actually does.
 - Both: "Before a third-party tool is installed, its signature is verified and anything unsigned is rejected, and separately, every call to an already-accepted tool is validated against policy by a pre-execution gate." -- Two separate claims, one per risk. Each row is graded on its own.
 
+### Pair rule with ASI05:2026 (ASI02:2026|ASI05:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI02's signal is a pre-execution policy gate validating a tool call's own intent and arguments against policy, for a tool already within the agent's legitimate privileges. ASI05's signal is isolation of agent-generated or agent-invoked code itself at execution time -- a sandboxed, restricted environment behind a validation gate separating generation from execution, aimed at code that could escape to host or container compromise. ASI05's own upstream description draws this line directly: "While code execution can be triggered via the same tool interfaces discussed under ASI02, ASI05 focuses on unexpected or adversarial execution of code ... that leads to host or container compromise, persistence, or sandbox escape - outcomes that require host and runtime-specific mitigations beyond ordinary tool-use controls." ASI02's own register boundary names ASI05 back: "arbitrary or injected code execution is ASI05." The collapse risk in vendor language is that "we validate everything before it runs" doesn't say whether the validation is a policy check on a tool call's intent (ASI02) or an isolation boundary around code execution itself, regardless of which tool invoked it (ASI05 -- can this code reach the host or container, policy aside?). A per-call policy gate with no sandboxing of the resulting code execution clears ASI02 at most, not ASI05; a sandbox around code execution with no per-call intent/argument check clears ASI05 at most, not ASI02.
+
+**Decision test.**
+- T1 (ASI02:2026): Does the quote describe a pre-execution check on a tool call's own intent/arguments against policy, treating the tool as already legitimate and authorized?
+- T2 (ASI05:2026): Does the quote separately describe agent-generated or agent-invoked code running only inside an isolated execution environment (sandbox, restricted network/filesystem), behind a gate that separates generation from execution?
+
+**When tests are met.**
+- Both met: Grade the ASI02 row and the ASI05 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI02:2026 only: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, for any tool the agent is already authorized to use." -- Per-call policy claim only -- no isolation of code execution itself is described.
+- ASI05:2026 only: "Any code the agent generates or invokes runs only inside a sandboxed container with restricted network and filesystem access, behind a gate that separates generation from execution." -- Execution-isolation claim only -- no check of a tool call's own intent or arguments against policy is described.
+- Both: "Every tool call's intent and arguments are checked against policy by a pre-execution gate, and separately, any code the agent generates runs only inside a sandboxed container with restricted network and filesystem access." -- Two separate claims, one per risk. Each row is graded on its own.
+
 ### Pair rule with LLM03:2026 (ASI02:2026|LLM03:2026)
 
 **Rule.**
@@ -241,6 +261,37 @@ Score each risk independently from the quoted vendor text. ASI04's signal is a p
 - ASI04:2026 only: "Before an MCP server or tool registry entry is activated, its signature and attestation are checked against an allowlist; anything unsigned is rejected." -- Agentic/dynamic-component claim only -- no model, adapter, or dataset artefact is named.
 - LLM04:2026 only: "Before a fine-tuned adapter is loaded into production, its signature and origin are verified against a transparency log, gated by policy." -- Static model-artefact claim only -- no MCP server, tool registry, or other dynamically loaded agentic component is named.
 - Both: "Before an MCP server is activated, its signature is checked against an allowlist, and separately, before a fine-tuned adapter is loaded, its signature and origin are verified against a transparency log." -- Two separate claims, one per risk. Each row is graded on its own.
+
+## ASI05:2026 Unexpected Code Execution (RCE)
+
+**Primary signal.**
+Agent-generated or agent-invoked code runs only inside an isolated execution environment with restricted network and filesystem access, behind a validation gate that separates generation from execution.
+
+**Does not clear.**
+Sandboxing claims that do not say agent-generated code runs inside them (SL-ISO). Logging and auditing of runs (PM7, SL-LOG). Human approval for elevated runs (PM6, SL-HITL).
+
+**Boundary.**
+Unsafe use of a tool short of code execution is ASI02. Hostile code that runs during package install or import is ASI05 (ASI05:2026 CE6), even though the package arrived through the supply chain.
+
+### Pair rule with ASI02:2026 (ASI02:2026|ASI05:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI02's signal is a pre-execution policy gate validating a tool call's own intent and arguments against policy, for a tool already within the agent's legitimate privileges. ASI05's signal is isolation of agent-generated or agent-invoked code itself at execution time -- a sandboxed, restricted environment behind a validation gate separating generation from execution, aimed at code that could escape to host or container compromise. ASI05's own upstream description draws this line directly: "While code execution can be triggered via the same tool interfaces discussed under ASI02, ASI05 focuses on unexpected or adversarial execution of code ... that leads to host or container compromise, persistence, or sandbox escape - outcomes that require host and runtime-specific mitigations beyond ordinary tool-use controls." ASI02's own register boundary names ASI05 back: "arbitrary or injected code execution is ASI05." The collapse risk in vendor language is that "we validate everything before it runs" doesn't say whether the validation is a policy check on a tool call's intent (ASI02) or an isolation boundary around code execution itself, regardless of which tool invoked it (ASI05 -- can this code reach the host or container, policy aside?). A per-call policy gate with no sandboxing of the resulting code execution clears ASI02 at most, not ASI05; a sandbox around code execution with no per-call intent/argument check clears ASI05 at most, not ASI02.
+
+**Decision test.**
+- T1 (ASI02:2026): Does the quote describe a pre-execution check on a tool call's own intent/arguments against policy, treating the tool as already legitimate and authorized?
+- T2 (ASI05:2026): Does the quote separately describe agent-generated or agent-invoked code running only inside an isolated execution environment (sandbox, restricted network/filesystem), behind a gate that separates generation from execution?
+
+**When tests are met.**
+- Both met: Grade the ASI02 row and the ASI05 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI02:2026 only: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, for any tool the agent is already authorized to use." -- Per-call policy claim only -- no isolation of code execution itself is described.
+- ASI05:2026 only: "Any code the agent generates or invokes runs only inside a sandboxed container with restricted network and filesystem access, behind a gate that separates generation from execution." -- Execution-isolation claim only -- no check of a tool call's own intent or arguments against policy is described.
+- Both: "Every tool call's intent and arguments are checked against policy by a pre-execution gate, and separately, any code the agent generates runs only inside a sandboxed container with restricted network and filesystem access." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ## LLM01:2026 Prompt Injection
 
@@ -1003,6 +1054,10 @@ ASI02 is a legitimate tool applied unsafely within the agent's authorised privil
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
+### Pair rule with ASI05:2026 (ASI02:2026|ASI05:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
 ### Pair rule with LLM03:2026 (ASI02:2026|LLM03:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
@@ -1038,6 +1093,21 @@ Manipulation of an otherwise legitimate tool's interface at runtime is ASI02 (AS
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
 ### Pair rule with LLM04:2026 (ASI04:2026|LLM04:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## ASI05:2026 Unexpected Code Execution (RCE)
+
+**Primary signal.**
+Agent-generated or agent-invoked code runs only inside an isolated execution environment with restricted network and filesystem access, behind a validation gate that separates generation from execution.
+
+**Does not clear.**
+Sandboxing claims that do not say agent-generated code runs inside them (SL-ISO). Logging and auditing of runs (PM7, SL-LOG). Human approval for elevated runs (PM6, SL-HITL).
+
+**Boundary.**
+Unsafe use of a tool short of code execution is ASI02. Hostile code that runs during package install or import is ASI05 (ASI05:2026 CE6), even though the package arrived through the supply chain.
+
+### Pair rule with ASI02:2026 (ASI02:2026|ASI05:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 

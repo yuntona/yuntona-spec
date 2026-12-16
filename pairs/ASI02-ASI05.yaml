@@ -1,0 +1,82 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI02:2026|ASI05:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI02's signal
+    is a pre-execution policy gate validating a tool call's own intent and
+    arguments against policy, for a tool already within the agent's
+    legitimate privileges. ASI05's signal is isolation of agent-generated or
+    agent-invoked code itself at execution time -- a sandboxed, restricted
+    environment behind a validation gate separating generation from
+    execution, aimed at code that could escape to host or container
+    compromise. ASI05's own upstream description draws this line directly:
+    "While code execution can be triggered via the same tool interfaces
+    discussed under ASI02, ASI05 focuses on unexpected or adversarial
+    execution of code ... that leads to host or container compromise,
+    persistence, or sandbox escape - outcomes that require host and
+    runtime-specific mitigations beyond ordinary tool-use controls." ASI02's
+    own register boundary names ASI05 back: "arbitrary or injected code
+    execution is ASI05." The collapse risk in vendor language is that "we
+    validate everything before it runs" doesn't say whether the validation
+    is a policy check on a tool call's intent (ASI02) or an isolation
+    boundary around code execution itself, regardless of which tool invoked
+    it (ASI05 -- can this code reach the host or container, policy aside?).
+    A per-call policy gate with no sandboxing of the resulting code execution
+    clears ASI02 at most, not ASI05; a sandbox around code execution with no
+    per-call intent/argument check clears ASI05 at most, not ASI02.
+  cites:
+    - source_ref: "signal-register.md#ASI02:2026 boundary"
+      source_text: "arbitrary or injected code execution is ASI05"
+    - source_ref: "ASI05:2026.description"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: "While code execution can be triggered via the same tool
+        interfaces discussed under ASI02, ASI05 focuses on unexpected or
+        adversarial execution of code"
+  decision_test:
+    - id: "T1"
+      risk: "ASI02:2026"
+      question: >-
+        Does the quote describe a pre-execution check on a tool call's own
+        intent/arguments against policy, treating the tool as already
+        legitimate and authorized?
+    - id: "T2"
+      risk: "ASI05:2026"
+      question: >-
+        Does the quote separately describe agent-generated or agent-invoked
+        code running only inside an isolated execution environment (sandbox,
+        restricted network/filesystem), behind a gate that separates
+        generation from execution?
+  when_tests_met:
+    both: "Grade the ASI02 row and the ASI05 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi02_only:
+      quote: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, for any tool the agent is already authorized to use."
+      why: "Per-call policy claim only -- no isolation of code execution itself is described."
+    asi05_only:
+      quote: "Any code the agent generates or invokes runs only inside a sandboxed container with restricted network and filesystem access, behind a gate that separates generation from execution."
+      why: "Execution-isolation claim only -- no check of a tool call's own intent or arguments against policy is described."
+    both:
+      quote: "Every tool call's intent and arguments are checked against policy by a pre-execution gate, and separately, any code the agent generates runs only inside a sandboxed container with restricted network and filesystem access."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null
