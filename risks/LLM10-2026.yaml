@@ -58,13 +58,9 @@ considered_not_chosen:
 
 pairs:
   - "LLM03:2026|LLM10:2026"
-  # LLM10's register boundary names LLM07:2026 and LLM01:2026 too (see `boundary` above).
-  # LLM01 and LLM10 reference each other explicitly and bidirectionally in upstream text
-  # ("Sanitization and validation of model outputs ... is covered by LLM10:2026" in LLM01's
-  # description; "Validation and sanitization of model inputs is covered by LLM01:2026" in
-  # LLM10's) -- at least as strong a cross-reference as LLM01-LLM03 or LLM03-LLM10. Not
-  # built here: not asked for in this round. Flagging it is as far as this file goes.
-  # No pairs/LLM01-LLM10.yaml or pairs/LLM07-LLM10.yaml in this pilot.
+  - "LLM01:2026|LLM10:2026"
+  # LLM10's register boundary also names LLM07:2026 (see `boundary` above) -- incorrect or
+  # misleading output, not this pilot's scope. No pairs/LLM07-LLM10.yaml.
 
 provenance:
   authored_by: "Yuntona"

@@ -91,16 +91,10 @@ read_with:
 
 pairs:
   - "LLM01:2026|LLM03:2026"
+  - "LLM01:2026|LLM10:2026"
   # LLM01 also pairs with LLM02:2026 per the register's cross-references (PM2 -> LLM10
-  # territory is the other one, see below). No risks/LLM02-2026.yaml in this pilot, so
-  # there is nothing to point that pair id at.
-  #
-  # LLM01:2026|LLM10:2026 is a stronger candidate than either pair above, and not built:
-  # LLM01 and LLM10 name each other explicitly and bidirectionally in upstream text
-  # ("Sanitization and validation of model outputs ... is covered by LLM10:2026" here;
-  # "Validation and sanitization of model inputs is covered by LLM01:2026" in LLM10's own
-  # description). risks/LLM10-2026.yaml now exists (built for the LLM03-LLM10 pair) but
-  # this pair file wasn't asked for -- flagging it, not building it.
+  # territory is covered above). No risks/LLM02-2026.yaml in this pilot, so there is
+  # nothing to point that pair id at.
 
 provenance:
   authored_by: "Yuntona"

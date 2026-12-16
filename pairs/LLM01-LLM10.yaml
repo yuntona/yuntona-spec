@@ -1,0 +1,74 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM01:2026|LLM10:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM01's signal is a
+    decision on untrusted input, at the boundary, before it reaches the model: classified
+    and blocked at every modality, stripped of smuggling characters, or carried in a
+    structurally separate, provenance-labelled channel. LLM10's signal is the model's
+    output, encoded, sanitised or stripped for its specific sink, after generation and
+    before the downstream component consumes it. OWASP's own text draws this line
+    explicitly and bidirectionally -- LLM01's description states that "Sanitization and
+    validation of model outputs before they reach downstream components is covered by
+    LLM10:2026," and LLM10's description states that "Validation and sanitization of model
+    inputs is covered by LLM01:2026" -- each entry names the other as owning the opposite
+    direction of the same word. The collapse risk in vendor language is exactly that
+    symmetry: "we validate everything," "we sanitise all content crossing the boundary,"
+    or "we filter untrusted data" says nothing about which side of the model the claim
+    describes. A quote naming only pre-model input handling does not clear LLM10; a quote
+    naming only post-model output handling does not clear LLM01. One quote supports both
+    only when it contains a separate, explicit claim on each side of the model. Do not
+    infer the output-side claim from the input-side one, or the reverse.
+  decision_test:
+    - id: "T1"
+      risk: "LLM01:2026"
+      question: >-
+        Does the quote describe a decision on untrusted input, before it reaches the
+        model -- classification and blocking at every modality (PM3), stripping of
+        smuggling characters (PM5), or a structurally separate provenance-labelled
+        channel (PM6)? A claim about content crossing the boundary that does not say it
+        happens before the model reaches it is not enough on its own -- check whether the
+        quote also names the input side specifically (incoming documents, retrieved
+        content, user input) rather than output or "all content."
+    - id: "T2"
+      risk: "LLM10:2026"
+      question: >-
+        Does the quote separately describe the model's own output being encoded,
+        sanitised, or stripped for its specific sink -- HTML/JS encoding (PM4),
+        control-character stripping before a terminal or log sink (PM8), or blocking
+        auto-fetch of external resources in a renderer (PM9) -- after generation and
+        before a downstream component consumes it?
+  when_tests_met:
+    both: "Grade the LLM01 row and the LLM10 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm01_only:
+      quote: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model."
+      why: "Input-side claim only -- names content arriving before the model, not the model's own output."
+    llm10_only:
+      quote: "All model output is HTML-encoded and SQL-escaped before any downstream system processes it."
+      why: "Output-side claim only -- names the model's own generated content, not incoming input."
+    both:
+      quote: "Incoming content is classified and blocked for injection before reaching the model, and separately, the model's output is HTML-encoded and SQL-escaped before any downstream system processes it."
+      why: "Two separate claims, one per side of the model. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

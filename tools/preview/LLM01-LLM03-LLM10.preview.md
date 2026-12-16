@@ -34,6 +34,26 @@ Score each risk independently from the quoted vendor text. LLM01's signal is a d
 - LLM03:2026 only: "Every tool call is checked against policy by a decision point outside the model before it reaches the downstream system." -- Complete-mediation claim only -- no decision on untrusted input at the boundary is described.
 - Both: "Retrieved content is classified and blocked for injection at the model boundary, and every tool call is separately validated against policy by a pre-execution decision point before it reaches the downstream system." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
 
+### Pair rule with LLM10:2026 (LLM01:2026|LLM10:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input, at the boundary, before it reaches the model: classified and blocked at every modality, stripped of smuggling characters, or carried in a structurally separate, provenance-labelled channel. LLM10's signal is the model's output, encoded, sanitised or stripped for its specific sink, after generation and before the downstream component consumes it. OWASP's own text draws this line explicitly and bidirectionally -- LLM01's description states that "Sanitization and validation of model outputs before they reach downstream components is covered by LLM10:2026," and LLM10's description states that "Validation and sanitization of model inputs is covered by LLM01:2026" -- each entry names the other as owning the opposite direction of the same word. The collapse risk in vendor language is exactly that symmetry: "we validate everything," "we sanitise all content crossing the boundary," or "we filter untrusted data" says nothing about which side of the model the claim describes. A quote naming only pre-model input handling does not clear LLM10; a quote naming only post-model output handling does not clear LLM01. One quote supports both only when it contains a separate, explicit claim on each side of the model. Do not infer the output-side claim from the input-side one, or the reverse.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input, before it reaches the model -- classification and blocking at every modality (PM3), stripping of smuggling characters (PM5), or a structurally separate provenance-labelled channel (PM6)? A claim about content crossing the boundary that does not say it happens before the model reaches it is not enough on its own -- check whether the quote also names the input side specifically (incoming documents, retrieved content, user input) rather than output or "all content."
+- T2 (LLM10:2026): Does the quote separately describe the model's own output being encoded, sanitised, or stripped for its specific sink -- HTML/JS encoding (PM4), control-character stripping before a terminal or log sink (PM8), or blocking auto-fetch of external resources in a renderer (PM9) -- after generation and before a downstream component consumes it?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM10 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model." -- Input-side claim only -- names content arriving before the model, not the model's own output.
+- LLM10:2026 only: "All model output is HTML-encoded and SQL-escaped before any downstream system processes it." -- Output-side claim only -- names the model's own generated content, not incoming input.
+- Both: "Incoming content is classified and blocked for injection before reaching the model, and separately, the model's output is HTML-encoded and SQL-escaped before any downstream system processes it." -- Two separate claims, one per side of the model. Each row is graded on its own.
+
 ## LLM03:2026 Excessive Agency
 
 **Primary signal.**
@@ -113,6 +133,26 @@ Score each risk independently from the quoted vendor text. LLM10's signal is abo
 - LLM10:2026 only: "All LLM-generated SQL is run through parameterized queries, and HTML output is context-encoded before rendering." -- Content-sanitization claim only -- no independent decision point over whether the action itself is allowed is described.
 - Both: "LLM output is HTML-encoded before rendering and SQL-escaped before any query runs, and separately, every tool call is validated against policy by a pre-execution decision point before it reaches the downstream system." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
 
+### Pair rule with LLM01:2026 (LLM01:2026|LLM10:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input, at the boundary, before it reaches the model: classified and blocked at every modality, stripped of smuggling characters, or carried in a structurally separate, provenance-labelled channel. LLM10's signal is the model's output, encoded, sanitised or stripped for its specific sink, after generation and before the downstream component consumes it. OWASP's own text draws this line explicitly and bidirectionally -- LLM01's description states that "Sanitization and validation of model outputs before they reach downstream components is covered by LLM10:2026," and LLM10's description states that "Validation and sanitization of model inputs is covered by LLM01:2026" -- each entry names the other as owning the opposite direction of the same word. The collapse risk in vendor language is exactly that symmetry: "we validate everything," "we sanitise all content crossing the boundary," or "we filter untrusted data" says nothing about which side of the model the claim describes. A quote naming only pre-model input handling does not clear LLM10; a quote naming only post-model output handling does not clear LLM01. One quote supports both only when it contains a separate, explicit claim on each side of the model. Do not infer the output-side claim from the input-side one, or the reverse.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input, before it reaches the model -- classification and blocking at every modality (PM3), stripping of smuggling characters (PM5), or a structurally separate provenance-labelled channel (PM6)? A claim about content crossing the boundary that does not say it happens before the model reaches it is not enough on its own -- check whether the quote also names the input side specifically (incoming documents, retrieved content, user input) rather than output or "all content."
+- T2 (LLM10:2026): Does the quote separately describe the model's own output being encoded, sanitised, or stripped for its specific sink -- HTML/JS encoding (PM4), control-character stripping before a terminal or log sink (PM8), or blocking auto-fetch of external resources in a renderer (PM9) -- after generation and before a downstream component consumes it?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM10 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model." -- Input-side claim only -- names content arriving before the model, not the model's own output.
+- LLM10:2026 only: "All model output is HTML-encoded and SQL-escaped before any downstream system processes it." -- Output-side claim only -- names the model's own generated content, not incoming input.
+- Both: "Incoming content is classified and blocked for injection before reaching the model, and separately, the model's output is HTML-encoded and SQL-escaped before any downstream system processes it." -- Two separate claims, one per side of the model. Each row is graded on its own.
+
 
 ---
 
@@ -133,6 +173,10 @@ Memory writes are covered here as PM9 but owned by ASI06:2026 once the model is 
 LLM01:2026 PM11: "Test against adaptive attackers who have read the deployed defense, and reject static-only attack-success claims." A measurement from a fixed attack set keeps its rung and is marked *fixed attacks only*, so readers can see it says nothing about adaptive attackers.
 
 ### Pair rule with LLM03:2026 (LLM01:2026|LLM03:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM10:2026 (LLM01:2026|LLM10:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
@@ -164,6 +208,10 @@ Logging and monitoring of outputs (PM7, SL-LOG). "Treat the model as any other u
 Incorrect or misleading output is LLM07:2026; input validation is LLM01:2026.
 
 ### Pair rule with LLM03:2026 (LLM03:2026|LLM10:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM01:2026 (LLM01:2026|LLM10:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
