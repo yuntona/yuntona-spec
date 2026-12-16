@@ -1,0 +1,76 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM03:2026|LLM08:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM08's signal is a
+    check that finds credentials, secrets, or security-critical configuration placed
+    in hidden context and blocks it. LLM03's signal is least privilege and capability
+    budgeting that constrains what an agent can actually do, enforced outside the
+    model. The register's own routing note makes the collapse explicit: LLM08's
+    "Considered, not chosen" bullet says enforcing authorisation and behaviour
+    outside the model "is the architecture OWASP wants, but it is the deployer's
+    design, and the product mechanism for it is already LLM03:2026's signal" --
+    OWASP itself warns practitioners not to rely on hidden-context secrecy "as a
+    security boundary for authorization, privilege separation, policy enforcement, or
+    content filtering." The collapse risk in vendor language is that "our system
+    prompt defines strict rules the agent must follow" sounds like a control, but if
+    the enforcement lives only in prompt text (hidden context) rather than in an
+    external authorization layer, it is not LLM03's signal at all -- it is, at best,
+    LLM08 territory, and OWASP says that territory should not be relied on as a
+    security boundary in the first place.
+  decision_test:
+    - id: "T1"
+      risk: "LLM08:2026"
+      question: >-
+        Does the quote describe a check that finds credentials, secrets, or
+        security-critical configuration placed in system prompts or hidden
+        context, and blocks it (PM1) -- as distinct from relying on that hidden
+        context to enforce behavior?
+    - id: "T2"
+      risk: "LLM03:2026"
+      question: >-
+        Does the quote separately describe least privilege or capability budgeting
+        enforced outside the model -- an external authorization layer, not prompt
+        text, that constrains what the agent can actually do?
+  when_tests_met:
+    both: "Grade the LLM08 row and the LLM03 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm08_only:
+      quote: "We scan system prompts and tool schemas for embedded credentials before every deployment."
+      why: "Hidden-context-hygiene claim only -- not a claim about an external authorization layer."
+    llm03_only:
+      quote: "Every tool call is checked against a capability budget enforced by a policy service outside the model before it executes."
+      why: "External-authorization claim only -- doesn't describe hidden-context handling."
+    both:
+      quote: "System prompts are scanned for embedded credentials before deployment, and separately, every tool call is checked against a capability budget enforced by an external policy service before it executes."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "signal-register.md#LLM08:2026 considered, not chosen"
+      source_text: "Enforcing authorisation and behaviour outside the model (PM2,
+        PM3). That is the architecture OWASP wants, but it is the deployer's
+        design, and the product mechanism for it is already LLM03:2026's signal."
+  # This cite's source_ref is a register anchor, not an upstream one -- resolve_source_text
+  # checks `signal-register.md#...` refs against signal-register.md directly, no
+  # upstream_sha needed, same as every entry-level register_source_ref elsewhere.
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

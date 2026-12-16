@@ -44,10 +44,8 @@ boundary:
   register_source_ref: "signal-register.md#LLM07:2026 boundary"
 
 pairs:
+  - "LLM04:2026|LLM07:2026"
   - "LLM07:2026|LLM10:2026"
-  # LLM07's register boundary also names LLM04:2026 (hallucinated package names as a
-  # supply-chain vector). No risks/LLM04-2026.yaml in this pilot, so there is nothing to
-  # point that pair id at.
 
 provenance:
   authored_by: "Yuntona"

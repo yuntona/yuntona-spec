@@ -1,0 +1,76 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM01:2026|LLM09:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM01's signal is a
+    decision on untrusted input at the boundary, classifying and blocking content
+    based on the model's instruction-following behavior. LLM09's signals are tenant
+    scoping inside the index query and embedding provenance -- attacks that exploit
+    the geometry of the embedding space and the mechanics of similarity search, and
+    "many succeed even when the retrieved content carries no malicious instructions
+    at all." OWASP's own text draws this line explicitly: LLM09's description states
+    that "these weaknesses are distinct from prompt injection. They exploit the
+    geometry of the embedding space... rather than the model's instruction-following
+    behavior," and that "indirect prompt injection through retrieved content is
+    covered in LLM01:2026." The collapse risk in vendor language is that "we secure
+    our RAG pipeline" doesn't say whether that means filtering instructions in
+    retrieved content before the model acts on them (LLM01), or scoping and
+    authorizing what the similarity search is even allowed to retrieve in the first
+    place (LLM09) -- a retrieval can be geometrically wrong (indiscriminate,
+    poisoned) without containing a single malicious instruction.
+  decision_test:
+    - id: "T1"
+      risk: "LLM01:2026"
+      question: >-
+        Does the quote describe classifying or blocking retrieved content for
+        injected instructions, based on what the content tells the model to do
+        (PM3, PM5, PM6)?
+    - id: "T2"
+      risk: "LLM09:2026"
+      question: >-
+        Does the quote separately describe tenant/permission scoping enforced
+        inside the index query (PM1), or provenance tracked per embedding to
+        invalidate a compromised batch (PM2) -- addressing what is retrieved,
+        independent of whether it carries instructions?
+  when_tests_met:
+    both: "Grade the LLM01 row and the LLM09 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm01_only:
+      quote: "Retrieved content is classified and blocked for injected instructions before being passed to the model."
+      why: "Instruction-following claim only -- about content telling the model what to do."
+    llm09_only:
+      quote: "Retrieval is scoped to the caller's tenant inside the index query itself, enforced server-side, not as a post-retrieval filter."
+      why: "Geometry/access-control claim only -- about what the search is permitted to return, regardless of its content."
+    both:
+      quote: "Retrieved content is classified and blocked for injected instructions, and separately, retrieval itself is scoped to the caller's tenant inside the index query, enforced server-side."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "LLM09:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "These weaknesses are distinct from prompt injection. They
+        exploit the geometry of the embedding space and the mechanics of
+        similarity search rather than the model's instruction-following
+        behavior. Many succeed even when the retrieved content carries no
+        malicious instructions at all."
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

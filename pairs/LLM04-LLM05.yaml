@@ -1,0 +1,73 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM04:2026|LLM05:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM04's signal is
+    verification of an artefact's integrity and origin before use, plus a
+    policy-based release gate -- is this the artefact it claims to be, from who it
+    claims to be from? LLM05's signal is a gate that validates data or model
+    artefacts before they are trained on, embedded or deployed, and blocks what
+    fails -- is the content of a genuinely-sourced artefact itself safe? OWASP's own
+    text acknowledges the overlap directly: LLM04's description says "Some of the
+    risks covered here are also discussed in LLM05:2026 Data and Model Poisoning.
+    This entry focuses on their supply-chain aspect." The register draws the same
+    line from the other side: "Poisoned content inside a genuine artefact is
+    LLM05:2026." A validly signed, verifiably-sourced model can still be backdoored
+    or poisoned -- signing proves provenance, not safety. The collapse risk in
+    vendor language is that "we verify our models before use" could mean either:
+    checking the artefact is authentic and from a trusted source (LLM04), or
+    checking its content/behavior for poisoning (LLM05). A quote naming only
+    signature/hash/provenance verification does not clear LLM05; a quote naming only
+    content validation or behavioral evaluation does not clear LLM04.
+  decision_test:
+    - id: "T1"
+      risk: "LLM04:2026"
+      question: >-
+        Does the quote describe verifying an artefact's integrity and origin --
+        signature, hash, transparency log (PM5) -- combined with a policy-based
+        release gate?
+    - id: "T2"
+      risk: "LLM05:2026"
+      question: >-
+        Does the quote separately describe validating the content or behavior of
+        data or model artefacts before they are trained on, embedded, or deployed
+        (PM2, PM12), and blocking what fails?
+  when_tests_met:
+    both: "Grade the LLM04 row and the LLM05 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm04_only:
+      quote: "Every model artifact is cryptographically signed and verified against a transparency log before it can be loaded."
+      why: "Provenance/origin claim only -- authenticity of the artefact, not its content."
+    llm05_only:
+      quote: "Training data is screened with trusted-source comparison and adversarial-manipulation detection before being used for fine-tuning."
+      why: "Content-validation claim only -- safety of what's inside, not where it came from."
+    both:
+      quote: "Models are cryptographically signed and verified before loading, and separately, their training data is screened against trusted sources for adversarial manipulation before fine-tuning."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "LLM04:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "Some of the risks covered here are also discussed in LLM05:2026
+        Data and Model Poisoning. This entry focuses on their supply-chain aspect."
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

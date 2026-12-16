@@ -1,0 +1,69 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM01:2026|LLM05:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM01's signal is a
+    decision on untrusted input at the boundary, before it reaches the model, for a
+    single request. LLM05's signal is a gate that validates data or model artefacts
+    before they are trained on, embedded or deployed -- durable corruption of
+    persistent data or model behavior, not a single request. OWASP's own text draws
+    this line explicitly: LLM05's description states that "this entry covers
+    durable corruption of persistent data or model behavior," and that "prompt
+    instructions delivered through retrieved content at inference time are covered
+    by LLM01:2026 Prompt Injection." The collapse risk in vendor language is that
+    "we validate/screen all content" doesn't say whether that means filtering
+    untrusted input at inference time for a single request (LLM01), or vetting data
+    before it durably shapes the model or its stored artefacts (LLM05).
+  decision_test:
+    - id: "T1"
+      risk: "LLM01:2026"
+      question: >-
+        Does the quote describe a decision on untrusted input, at the boundary,
+        before it reaches the model, for inference-time content such as retrieved
+        documents or user input (PM3, PM5, PM6)?
+    - id: "T2"
+      risk: "LLM05:2026"
+      question: >-
+        Does the quote separately describe a gate that validates data or model
+        artefacts before they are trained on, embedded, or deployed (PM2, PM12),
+        addressing durable/persistent corruption rather than a single request?
+  when_tests_met:
+    both: "Grade the LLM01 row and the LLM05 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm01_only:
+      quote: "Retrieved documents are classified and blocked for injected instructions before being passed to the model in each request."
+      why: "Inference-time, single-request claim only -- about what a given request sees."
+    llm05_only:
+      quote: "Fine-tuning and embedding data is validated against trusted sources before it is used to update the model or its indexes."
+      why: "Training/data-time, durable-corruption claim only -- about what persists in the model or its artefacts."
+    both:
+      quote: "Retrieved documents are classified and blocked for injected instructions on every request, and separately, fine-tuning data is validated against trusted sources before updating the model."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "LLM05:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "This entry covers durable corruption of persistent data or
+        model behavior. Prompt instructions delivered through retrieved content
+        at inference time are covered by LLM01:2026 Prompt Injection"
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

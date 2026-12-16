@@ -1,0 +1,84 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM02:2026|LLM09:2026"
+  relation: "shared-mechanism"
+  rule: >-
+    Unlike every other pair in this pilot, this is not two independent claims that
+    can co-occur -- it is the register's own second "shared-mechanism" instance
+    (alongside LLM03's overlap with ASI02:2026 PM4). LLM02's own upstream text
+    states, for embedding/representation disclosure, that the defending "mechanisms
+    are owned by LLM09:2026 and DSGAI13. This entry owns the regulatory
+    consequence." That is: the same control -- authorization enforced before
+    retrieval, inside the index query, so a chunk is never supplied to the model in
+    the first place -- is LLM09's primary signal (tenant/permission scoping, PM1)
+    and is simultaneously the mechanism that would satisfy LLM02's
+    embedding-disclosure sub-case. A vendor quote describing that one control can
+    legitimately support both rows, per grader-instructions.md rule 2 ("code
+    proposes both"). This is narrower than it sounds: it applies specifically to
+    authorization-before-retrieval evidence for the embedding/inversion disclosure
+    channel, not to LLM02's other disclosure channels (training-time memorization,
+    output/reasoning-trace leakage), which have no LLM09 mechanism behind them and
+    are graded on
+    LLM02 alone.
+  decision_test:
+    - id: "T1"
+      risk: "LLM09:2026"
+      question: >-
+        Does the quote describe tenant/permission scoping enforced inside the
+        index query, server-side, at chunk level, before retrieval (PM1)?
+    - id: "T2"
+      risk: "LLM02:2026"
+      question: >-
+        Does the quote describe the same authorization-before-retrieval control in
+        a context where the thing being protected is specifically embedding/vector
+        content that could otherwise be inverted or reconstructed into regulated
+        data (the embedding-disclosure sub-case of LLM02, not its other channels)?
+  when_tests_met:
+    both: "If T1 is met and the quote concerns the embedding-disclosure sub-case, grade both the LLM09 row and the LLM02 row from the same quote -- this is a shared mechanism, not two independent claims."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: >-
+        Do not route to wrong risk entry here the way the pilot's distinct-mechanism
+        pairs do -- a quote that clears T1 but isn't framed around embedding
+        disclosure still clears LLM09 on its own; it simply doesn't reach for LLM02
+        too. Grade the LLM09 row on T1 alone.
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent, the vendor's own text placed this evidence under
+          one risk; go on per grader-instructions.md rule 2. Kept here for a future
+          regime, not generated for graders now.
+    neither: "Outside this pair. Grade LLM02 by its other primary-signal channels and LLM09 by its own signal."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm09_only:
+      quote: "All retrieval is scoped to the caller's tenant inside the index query, enforced server-side."
+      why: "LLM09's signal, framed generically -- doesn't name embeddings as the thing being protected from disclosure, so it doesn't reach for LLM02 too."
+    llm02_only:
+      quote: "Reasoning traces and tool-call arguments are redacted by a classifier before being returned."
+      why: "LLM02's output/reasoning-trace channel -- no embedding-retrieval mechanism involved, so it doesn't reach for LLM09."
+    both:
+      quote: "Embeddings are authorized before retrieval inside the index query, server-side, so a chunk is never supplied to the model unless the caller's tenant is permitted to see it -- this is also how we prevent vector-inversion attacks from reconstructing source documents."
+      why: "One control, framed around the embedding-disclosure channel specifically -- the same mechanism clears LLM09's signal and LLM02's embedding-disclosure sub-case."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "LLM02:2026 CE3"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "Mechanisms are owned by LLM09:2026 and DSGAI13. This entry
+        owns the regulatory consequence."
+  # First `shared-mechanism` pair file actually built in this pilot (LLM03's overlap
+  # with ASI02:2026 PM4 is recorded in risks/LLM03-2026.yaml as a pointer, but its pair
+  # file is still not created -- ASI02 remains out of scope). This one is NOT a register
+  # "Overlap" bullet -- LLM02's register entry has no Overlap line at all -- it's a
+  # relationship found directly in LLM02's own upstream text. Classifying it as
+  # shared-mechanism rather than distinct-mechanisms-can-co-occur is a judgment call,
+  # flagged as such in the chat report -- the "mechanisms are owned by X, this entry owns
+  # the consequence" framing reads as one control satisfying two entries, not two separate
+  # claims, which is different in kind from every other pair built in this pilot.
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

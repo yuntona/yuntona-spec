@@ -90,11 +90,16 @@ read_with:
   # isn't dropped from the entry either. See tools/entry_pair_schema.md.
 
 pairs:
+  - "LLM01:2026|LLM02:2026"
   - "LLM01:2026|LLM03:2026"
+  - "LLM01:2026|LLM05:2026"
+  - "LLM01:2026|LLM09:2026"
   - "LLM01:2026|LLM10:2026"
-  # Checked LLM02 once risks/LLM02-2026.yaml was built: neither the register nor LLM01's
-  # or LLM02's own upstream text names the other risk anywhere. No LLM01 x LLM02 pair --
-  # a prior version of this comment claimed one existed; that was wrong and is removed.
+  # Correction: an earlier version of this comment said there was no LLM01 x LLM02
+  # cross-reference. That was wrong -- it only checked the register, not LLM01's own
+  # upstream Description, which explicitly says prompt injection "differs from
+  # LLM02:2026 Sensitive Information Disclosure." Found and fixed; see
+  # tools/entry_pair_schema.md and pairs/LLM01-LLM02.yaml.
 
 provenance:
   authored_by: "Yuntona"

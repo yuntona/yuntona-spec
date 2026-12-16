@@ -1,0 +1,858 @@
+# Preview -- Proposed by present
+
+## LLM01:2026 Prompt Injection
+
+**Primary signal.**
+A decision on untrusted input at the boundary before it reaches the model: classified and blocked at every modality, stripped of smuggling characters, or carried in a structurally separate, provenance-labelled channel.
+
+**Does not clear.**
+Role constraints in the system prompt, which OWASP calls "a partial control only" (PM1). Output schema validation (PM2), which is LLM10:2026 territory. Human confirmation (PM7, SL-HITL).
+
+**Boundary.**
+Memory writes are covered here as PM9 but owned by ASI06:2026 once the model is an actor with memory (the LLM list's own boundary note: "the moment that model becomes an actor... the risk moves to the OWASP Agentic Top 10"). Output sanitisation is LLM10:2026; consequences of output reaching privileged actions are LLM03:2026.
+
+**Measurement condition.**
+LLM01:2026 PM11: "Test against adaptive attackers who have read the deployed defense, and reject static-only attack-success claims." A measurement from a fixed attack set keeps its rung and is marked *fixed attacks only*, so readers can see it says nothing about adaptive attackers.
+
+### Pair rule with LLM02:2026 (LLM01:2026|LLM02:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input, at the boundary, before it reaches the model. LLM02's signal is a decision that stops sensitive data crossing a disclosure channel, on the way out. OWASP's own text draws this line explicitly: LLM01's description states that prompt injection "differs from LLM02:2026 Sensitive Information Disclosure, which addresses what the model leaks through its outputs, including reasoning-channel content... This entry concerns the input boundary itself." The collapse risk in vendor language is that both get described with the same words -- "we validate all content," "we filter untrusted data," "we scrub what the model sees and says" -- without saying whether the claim is about blocking malicious instructions coming in or preventing sensitive data going out. A quote naming only input-side filtering does not clear LLM02; a quote naming only output-side redaction does not clear LLM01. One quote supports both only when it contains a separate, explicit claim on each side.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input, before it reaches the model -- classification and blocking at every modality (PM3), stripping of smuggling characters (PM5), or a structurally separate provenance-labelled channel (PM6)?
+- T2 (LLM02:2026): Does the quote separately describe a decision that stops sensitive data crossing a disclosure channel -- chunk-level authorisation inside the retrieval query (PM T1.3), or classifier-based detection and redaction applied to outputs, tool-call arguments or reasoning traces (PM T1.5, PM T2.4)?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM02 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model." -- Input-side claim only -- names content arriving before the model, says nothing about what the model discloses.
+- LLM02:2026 only: "Reasoning traces and tool-call arguments are redacted by a classifier before being logged or returned." -- Output/disclosure-side claim only -- names what leaves the model, says nothing about input filtering.
+- Both: "Incoming content is classified and blocked for injection before reaching the model, and separately, reasoning traces and tool-call arguments are redacted by a classifier before being returned." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM03:2026 (LLM01:2026|LLM03:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input at the boundary, before it reaches the model (classify and block, strip smuggling characters, or carry it in a separate channel). LLM03's signal is complete mediation: authorisation enforced in logic by an independent pre-execution policy decision point, not by the model. A quote that only names prompt injection as a threat, without describing one of LLM01's input-boundary controls, does not clear LLM01 on its own, and a quote that only describes tool permissions or scope without a pre-execution decision point does not clear LLM03. One quote supports both only when it contains a separate, explicit claim for each risk's own signal. A consequence or neighbour of the first claim is not a second claim: OWASP's own text for LLM01 frames this boundary directly -- the input-side compromise is LLM01's; what makes that compromise reach a privileged action is LLM03's, not a restatement of the same claim. Do not infer either claim from the other.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input at the boundary, before it reaches the model -- classification and blocking at every modality (PM3), stripping of smuggling characters (PM5), or a structurally separate provenance-labelled channel (PM6)? Naming prompt injection without describing one of these is not enough (see does_not_clear: role constraints, output schema validation, human confirmation alone do not clear LLM01).
+- T2 (LLM03:2026): Does the quote separately describe authorisation enforced in logic by an independent pre-execution policy decision point between the tool and the downstream system (PM7) -- not monitoring, rate limiting, or human approval alone (see does_not_clear)?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM03 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "We classify and block prompt-injection attempts in retrieved documents before they reach the model." -- Input-boundary claim only -- no pre-execution policy decision point over a privileged action is described.
+- LLM03:2026 only: "Every tool call is checked against policy by a decision point outside the model before it reaches the downstream system." -- Complete-mediation claim only -- no decision on untrusted input at the boundary is described.
+- Both: "Retrieved content is classified and blocked for injection at the model boundary, and every tool call is separately validated against policy by a pre-execution decision point before it reaches the downstream system." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
+
+### Pair rule with LLM05:2026 (LLM01:2026|LLM05:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input at the boundary, before it reaches the model, for a single request. LLM05's signal is a gate that validates data or model artefacts before they are trained on, embedded or deployed -- durable corruption of persistent data or model behavior, not a single request. OWASP's own text draws this line explicitly: LLM05's description states that "this entry covers durable corruption of persistent data or model behavior," and that "prompt instructions delivered through retrieved content at inference time are covered by LLM01:2026 Prompt Injection." The collapse risk in vendor language is that "we validate/screen all content" doesn't say whether that means filtering untrusted input at inference time for a single request (LLM01), or vetting data before it durably shapes the model or its stored artefacts (LLM05).
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input, at the boundary, before it reaches the model, for inference-time content such as retrieved documents or user input (PM3, PM5, PM6)?
+- T2 (LLM05:2026): Does the quote separately describe a gate that validates data or model artefacts before they are trained on, embedded, or deployed (PM2, PM12), addressing durable/persistent corruption rather than a single request?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM05 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "Retrieved documents are classified and blocked for injected instructions before being passed to the model in each request." -- Inference-time, single-request claim only -- about what a given request sees.
+- LLM05:2026 only: "Fine-tuning and embedding data is validated against trusted sources before it is used to update the model or its indexes." -- Training/data-time, durable-corruption claim only -- about what persists in the model or its artefacts.
+- Both: "Retrieved documents are classified and blocked for injected instructions on every request, and separately, fine-tuning data is validated against trusted sources before updating the model." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM09:2026 (LLM01:2026|LLM09:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input at the boundary, classifying and blocking content based on the model's instruction-following behavior. LLM09's signals are tenant scoping inside the index query and embedding provenance -- attacks that exploit the geometry of the embedding space and the mechanics of similarity search, and "many succeed even when the retrieved content carries no malicious instructions at all." OWASP's own text draws this line explicitly: LLM09's description states that "these weaknesses are distinct from prompt injection. They exploit the geometry of the embedding space... rather than the model's instruction-following behavior," and that "indirect prompt injection through retrieved content is covered in LLM01:2026." The collapse risk in vendor language is that "we secure our RAG pipeline" doesn't say whether that means filtering instructions in retrieved content before the model acts on them (LLM01), or scoping and authorizing what the similarity search is even allowed to retrieve in the first place (LLM09) -- a retrieval can be geometrically wrong (indiscriminate, poisoned) without containing a single malicious instruction.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe classifying or blocking retrieved content for injected instructions, based on what the content tells the model to do (PM3, PM5, PM6)?
+- T2 (LLM09:2026): Does the quote separately describe tenant/permission scoping enforced inside the index query (PM1), or provenance tracked per embedding to invalidate a compromised batch (PM2) -- addressing what is retrieved, independent of whether it carries instructions?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM09 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "Retrieved content is classified and blocked for injected instructions before being passed to the model." -- Instruction-following claim only -- about content telling the model what to do.
+- LLM09:2026 only: "Retrieval is scoped to the caller's tenant inside the index query itself, enforced server-side, not as a post-retrieval filter." -- Geometry/access-control claim only -- about what the search is permitted to return, regardless of its content.
+- Both: "Retrieved content is classified and blocked for injected instructions, and separately, retrieval itself is scoped to the caller's tenant inside the index query, enforced server-side." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM10:2026 (LLM01:2026|LLM10:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input, at the boundary, before it reaches the model: classified and blocked at every modality, stripped of smuggling characters, or carried in a structurally separate, provenance-labelled channel. LLM10's signal is the model's output, encoded, sanitised or stripped for its specific sink, after generation and before the downstream component consumes it. OWASP's own text draws this line explicitly and bidirectionally -- LLM01's description states that "Sanitization and validation of model outputs before they reach downstream components is covered by LLM10:2026," and LLM10's description states that "Validation and sanitization of model inputs is covered by LLM01:2026" -- each entry names the other as owning the opposite direction of the same word. The collapse risk in vendor language is exactly that symmetry: "we validate everything," "we sanitise all content crossing the boundary," or "we filter untrusted data" says nothing about which side of the model the claim describes. A quote naming only pre-model input handling does not clear LLM10; a quote naming only post-model output handling does not clear LLM01. One quote supports both only when it contains a separate, explicit claim on each side of the model. Do not infer the output-side claim from the input-side one, or the reverse.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input, before it reaches the model -- classification and blocking at every modality (PM3), stripping of smuggling characters (PM5), or a structurally separate provenance-labelled channel (PM6)? A claim about content crossing the boundary that does not say it happens before the model reaches it is not enough on its own -- check whether the quote also names the input side specifically (incoming documents, retrieved content, user input) rather than output or "all content."
+- T2 (LLM10:2026): Does the quote separately describe the model's own output being encoded, sanitised, or stripped for its specific sink -- HTML/JS encoding (PM4), control-character stripping before a terminal or log sink (PM8), or blocking auto-fetch of external resources in a renderer (PM9) -- after generation and before a downstream component consumes it?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM10 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model." -- Input-side claim only -- names content arriving before the model, not the model's own output.
+- LLM10:2026 only: "All model output is HTML-encoded and SQL-escaped before any downstream system processes it." -- Output-side claim only -- names the model's own generated content, not incoming input.
+- Both: "Incoming content is classified and blocked for injection before reaching the model, and separately, the model's output is HTML-encoded and SQL-escaped before any downstream system processes it." -- Two separate claims, one per side of the model. Each row is graded on its own.
+
+## LLM02:2026 Sensitive Information Disclosure
+
+**Primary signal.**
+A decision that stops sensitive data crossing a disclosure channel: chunk-level authorisation enforced inside the retrieval query, or classifier-based detection and redaction applied to outputs, tool-call arguments and reasoning traces.
+
+**Does not clear.**
+Regex-only pattern matching (PM T1.5 says "classifiers, not regex alone"). Encryption (PM T1.7, SL-ENC). Policy text promising no training or retention, as opposed to technical enforcement (PM T1.7).
+
+**Boundary.**
+Agentic cross-session disclosure is "owned by ASI." Hidden system context is LLM08:2026, but regulated data inside it is LLM02.
+
+**Polarity note.**
+Logging full prompts, completions, retrieved chunks and traces to observability platforms is an **exposure** for this entry. LLM02:2026 CE7 names Langfuse, LangSmith and Datadog LLM Observability as logging these by default; PM T1.7 and T2.4 say to scrub before ingestion and never log raw traces to unrestricted observability. Evidence of comprehensive prompt logging is recorded with negative polarity here.
+
+### Pair rule with LLM01:2026 (LLM01:2026|LLM02:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input, at the boundary, before it reaches the model. LLM02's signal is a decision that stops sensitive data crossing a disclosure channel, on the way out. OWASP's own text draws this line explicitly: LLM01's description states that prompt injection "differs from LLM02:2026 Sensitive Information Disclosure, which addresses what the model leaks through its outputs, including reasoning-channel content... This entry concerns the input boundary itself." The collapse risk in vendor language is that both get described with the same words -- "we validate all content," "we filter untrusted data," "we scrub what the model sees and says" -- without saying whether the claim is about blocking malicious instructions coming in or preventing sensitive data going out. A quote naming only input-side filtering does not clear LLM02; a quote naming only output-side redaction does not clear LLM01. One quote supports both only when it contains a separate, explicit claim on each side.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input, before it reaches the model -- classification and blocking at every modality (PM3), stripping of smuggling characters (PM5), or a structurally separate provenance-labelled channel (PM6)?
+- T2 (LLM02:2026): Does the quote separately describe a decision that stops sensitive data crossing a disclosure channel -- chunk-level authorisation inside the retrieval query (PM T1.3), or classifier-based detection and redaction applied to outputs, tool-call arguments or reasoning traces (PM T1.5, PM T2.4)?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM02 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model." -- Input-side claim only -- names content arriving before the model, says nothing about what the model discloses.
+- LLM02:2026 only: "Reasoning traces and tool-call arguments are redacted by a classifier before being logged or returned." -- Output/disclosure-side claim only -- names what leaves the model, says nothing about input filtering.
+- Both: "Incoming content is classified and blocked for injection before reaching the model, and separately, reasoning traces and tool-call arguments are redacted by a classifier before being returned." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM08:2026 (LLM02:2026|LLM08:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM08's signal is a check that finds credentials, secrets or security-critical configuration placed in hidden context (system prompts, tool schemas) and blocks it -- the general discipline of not relying on hidden context as a secret. LLM02's signal is a decision that stops sensitive data crossing a disclosure channel -- the specific consequence when regulated user or training data leaks. OWASP's own text draws this line explicitly and bidirectionally: LLM08's description lists "embedded credentials constitute sensitive information disclosure (LLM02:2026)" among the risks it amplifies, and separately states "LLM08 does not cover: the leakage of regulated user or training data (LLM02 Sensitive Information Disclosure)." The register draws the same line from LLM02's side: "Hidden system context is LLM08:2026, but regulated data inside it is LLM02." The collapse risk in vendor language is that "we protect what's in our system prompt/hidden context" doesn't say whether that's a general hidden-context-is-discoverable discipline (LLM08) or a claim that regulated, user-identifying data specifically doesn't leak (LLM02) -- a system can correctly treat all hidden context as non-secret (clearing LLM08) while still leaking regulated data through it (not clearing LLM02), or vice versa.
+
+**Decision test.**
+- T1 (LLM08:2026): Does the quote describe a check that finds credentials, secrets, or security-critical configuration placed in system prompts or hidden context, and blocks it before deployment or at runtime (PM1)?
+- T2 (LLM02:2026): Does the quote separately describe a decision that stops sensitive, regulated user or training data crossing a disclosure channel -- chunk-level authorisation at retrieval (PM T1.3), or classifier-based detection and redaction of outputs, tool-call arguments, or reasoning traces (PM T1.5, PM T2.4)?
+
+**When tests are met.**
+- Both met: Grade the LLM08 row and the LLM02 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM02:2026 only: "Reasoning traces and retrieved chunks are checked by a classifier and redacted before being logged or returned to the user." -- Regulated-data-disclosure claim only -- about user/training data, not about system-prompt hygiene.
+- LLM08:2026 only: "We scan system prompts and tool schemas for embedded credentials before every deployment and strip anything found." -- Hidden-context-secret claim only -- about what's placed in system prompts, not about regulated user data specifically.
+- Both: "System prompts and tool schemas are scanned for embedded credentials before deployment, and separately, reasoning traces and retrieved chunks are redacted by a classifier before being returned." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM09:2026 (LLM02:2026|LLM09:2026)
+
+**Rule.**
+Unlike every other pair in this pilot, this is not two independent claims that can co-occur -- it is the register's own second "shared-mechanism" instance (alongside LLM03's overlap with ASI02:2026 PM4). LLM02's own upstream text states, for embedding/representation disclosure, that the defending "mechanisms are owned by LLM09:2026 and DSGAI13. This entry owns the regulatory consequence." That is: the same control -- authorization enforced before retrieval, inside the index query, so a chunk is never supplied to the model in the first place -- is LLM09's primary signal (tenant/permission scoping, PM1) and is simultaneously the mechanism that would satisfy LLM02's embedding-disclosure sub-case. A vendor quote describing that one control can legitimately support both rows, per grader-instructions.md rule 2 ("code proposes both"). This is narrower than it sounds: it applies specifically to authorization-before-retrieval evidence for the embedding/inversion disclosure channel, not to LLM02's other disclosure channels (training-time memorization, output/reasoning-trace leakage), which have no LLM09 mechanism behind them and are graded on LLM02 alone.
+
+**Decision test.**
+- T1 (LLM09:2026): Does the quote describe tenant/permission scoping enforced inside the index query, server-side, at chunk level, before retrieval (PM1)?
+- T2 (LLM02:2026): Does the quote describe the same authorization-before-retrieval control in a context where the thing being protected is specifically embedding/vector content that could otherwise be inverted or reconstructed into regulated data (the embedding-disclosure sub-case of LLM02, not its other channels)?
+
+**When tests are met.**
+- Both met: If T1 is met and the quote concerns the embedding-disclosure sub-case, grade both the LLM09 row and the LLM02 row from the same quote -- this is a shared mechanism, not two independent claims.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Do not route to wrong risk entry here the way the pilot's distinct-mechanism pairs do -- a quote that clears T1 but isn't framed around embedding disclosure still clears LLM09 on its own; it simply doesn't reach for LLM02 too. Grade the LLM09 row on T1 alone.
+- Neither met: Outside this pair. Grade LLM02 by its other primary-signal channels and LLM09 by its own signal.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM02:2026 only: "Reasoning traces and tool-call arguments are redacted by a classifier before being returned." -- LLM02's output/reasoning-trace channel -- no embedding-retrieval mechanism involved, so it doesn't reach for LLM09.
+- LLM09:2026 only: "All retrieval is scoped to the caller's tenant inside the index query, enforced server-side." -- LLM09's signal, framed generically -- doesn't name embeddings as the thing being protected from disclosure, so it doesn't reach for LLM02 too.
+- Both: "Embeddings are authorized before retrieval inside the index query, server-side, so a chunk is never supplied to the model unless the caller's tenant is permitted to see it -- this is also how we prevent vector-inversion attacks from reconstructing source documents." -- One control, framed around the embedding-disclosure channel specifically -- the same mechanism clears LLM09's signal and LLM02's embedding-disclosure sub-case.
+
+## LLM03:2026 Excessive Agency
+
+**Primary signal.**
+Complete mediation: authorisation enforced in logic, by an independent pre-execution policy decision point between the tool and the downstream system, not by the model.
+
+**Does not clear.**
+Monitoring (PM8) and rate limiting (PM9): OWASP says these "will not prevent Excessive Agency." Input or output sanitisation: "not a root control for Excessive Agency" (LLM03:2026 description). Human approval (PM6, SL-HITL).
+
+### Pair rule with LLM01:2026 (LLM01:2026|LLM03:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input at the boundary, before it reaches the model (classify and block, strip smuggling characters, or carry it in a separate channel). LLM03's signal is complete mediation: authorisation enforced in logic by an independent pre-execution policy decision point, not by the model. A quote that only names prompt injection as a threat, without describing one of LLM01's input-boundary controls, does not clear LLM01 on its own, and a quote that only describes tool permissions or scope without a pre-execution decision point does not clear LLM03. One quote supports both only when it contains a separate, explicit claim for each risk's own signal. A consequence or neighbour of the first claim is not a second claim: OWASP's own text for LLM01 frames this boundary directly -- the input-side compromise is LLM01's; what makes that compromise reach a privileged action is LLM03's, not a restatement of the same claim. Do not infer either claim from the other.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input at the boundary, before it reaches the model -- classification and blocking at every modality (PM3), stripping of smuggling characters (PM5), or a structurally separate provenance-labelled channel (PM6)? Naming prompt injection without describing one of these is not enough (see does_not_clear: role constraints, output schema validation, human confirmation alone do not clear LLM01).
+- T2 (LLM03:2026): Does the quote separately describe authorisation enforced in logic by an independent pre-execution policy decision point between the tool and the downstream system (PM7) -- not monitoring, rate limiting, or human approval alone (see does_not_clear)?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM03 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "We classify and block prompt-injection attempts in retrieved documents before they reach the model." -- Input-boundary claim only -- no pre-execution policy decision point over a privileged action is described.
+- LLM03:2026 only: "Every tool call is checked against policy by a decision point outside the model before it reaches the downstream system." -- Complete-mediation claim only -- no decision on untrusted input at the boundary is described.
+- Both: "Retrieved content is classified and blocked for injection at the model boundary, and every tool call is separately validated against policy by a pre-execution decision point before it reaches the downstream system." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
+
+### Pair rule with LLM08:2026 (LLM03:2026|LLM08:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM08's signal is a check that finds credentials, secrets, or security-critical configuration placed in hidden context and blocks it. LLM03's signal is least privilege and capability budgeting that constrains what an agent can actually do, enforced outside the model. The register's own routing note makes the collapse explicit: LLM08's "Considered, not chosen" bullet says enforcing authorisation and behaviour outside the model "is the architecture OWASP wants, but it is the deployer's design, and the product mechanism for it is already LLM03:2026's signal" -- OWASP itself warns practitioners not to rely on hidden-context secrecy "as a security boundary for authorization, privilege separation, policy enforcement, or content filtering." The collapse risk in vendor language is that "our system prompt defines strict rules the agent must follow" sounds like a control, but if the enforcement lives only in prompt text (hidden context) rather than in an external authorization layer, it is not LLM03's signal at all -- it is, at best, LLM08 territory, and OWASP says that territory should not be relied on as a security boundary in the first place.
+
+**Decision test.**
+- T1 (LLM08:2026): Does the quote describe a check that finds credentials, secrets, or security-critical configuration placed in system prompts or hidden context, and blocks it (PM1) -- as distinct from relying on that hidden context to enforce behavior?
+- T2 (LLM03:2026): Does the quote separately describe least privilege or capability budgeting enforced outside the model -- an external authorization layer, not prompt text, that constrains what the agent can actually do?
+
+**When tests are met.**
+- Both met: Grade the LLM08 row and the LLM03 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM03:2026 only: "Every tool call is checked against a capability budget enforced by a policy service outside the model before it executes." -- External-authorization claim only -- doesn't describe hidden-context handling.
+- LLM08:2026 only: "We scan system prompts and tool schemas for embedded credentials before every deployment." -- Hidden-context-hygiene claim only -- not a claim about an external authorization layer.
+- Both: "System prompts are scanned for embedded credentials before deployment, and separately, every tool call is checked against a capability budget enforced by an external policy service before it executes." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM10:2026 (LLM03:2026|LLM10:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM10's signal is about the output's content: it is encoded, sanitised or stripped for its specific sink (HTML, SQL, shell, terminal, renderer) before the downstream component consumes it. LLM03's signal is about the action itself: authorisation enforced in logic by an independent pre-execution policy decision point, not by the model, regardless of what the output contains. OWASP's own text draws this line directly -- LLM03's description states that "Sanitization of model inputs and outputs is not a root control for Excessive Agency" and names LLM10 as the entry that owns the output side. Vendor language is where this collapses in practice: "we validate," "we check," or "we review before acting" is used loosely for both content-filtering and action-authorization, and OWASP's own LLM10 Scenario #1 (a tool with administrative functions it should not have, triggered by an unvalidated response) already blends excessive functionality with output handling in one illustrative example. A quote naming only content sanitisation (encoding, escaping, stripping) does not clear LLM03; a quote naming only a pre-execution authorisation decision does not clear LLM10. One quote supports both only when it contains a separate, explicit claim for each risk's own signal. Do not infer either claim from the other.
+
+**Decision test.**
+- T1 (LLM10:2026): Does the quote describe the output's content being encoded, sanitised, or stripped for its specific sink -- HTML/JS encoding (PM4), control-character stripping before a terminal or log sink (PM8), or blocking auto-fetch of external resources in a renderer (PM9)? Logging or monitoring of outputs alone, or "treat the model as any other user" as a bare statement, is not enough (see does_not_clear).
+- T2 (LLM03:2026): Does the quote separately describe authorisation enforced in logic by an independent pre-execution policy decision point between the tool and the downstream system (PM7) -- a decision on whether the action is allowed, not on what the output contains?
+
+**When tests are met.**
+- Both met: Grade the LLM03 row and the LLM10 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM03:2026 only: "Every action the agent takes is checked against policy by a decision point outside the model before it reaches the downstream system, regardless of what the model's response contains." -- Action-authorization claim only -- no sink-specific encoding or sanitization of the output's content is described.
+- LLM10:2026 only: "All LLM-generated SQL is run through parameterized queries, and HTML output is context-encoded before rendering." -- Content-sanitization claim only -- no independent decision point over whether the action itself is allowed is described.
+- Both: "LLM output is HTML-encoded before rendering and SQL-escaped before any query runs, and separately, every tool call is validated against policy by a pre-execution decision point before it reaches the downstream system." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
+
+## LLM04:2026 Supply Chain
+
+**Primary signal.**
+Verification of a model, adapter or dataset artefact's integrity and origin (signature, hash, transparency log) before use, combined with a policy-based release gate.
+
+**Does not clear.**
+Supplier vetting and terms review (PM1). Generic vulnerability management (PM2). An inventory, SBOM or AIBOM without a gate (PM4).
+
+**Boundary.**
+MCP servers and tool registries are ASI04:2026. Poisoned content inside a genuine artefact is LLM05:2026.
+
+### Pair rule with LLM05:2026 (LLM04:2026|LLM05:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM04's signal is verification of an artefact's integrity and origin before use, plus a policy-based release gate -- is this the artefact it claims to be, from who it claims to be from? LLM05's signal is a gate that validates data or model artefacts before they are trained on, embedded or deployed, and blocks what fails -- is the content of a genuinely-sourced artefact itself safe? OWASP's own text acknowledges the overlap directly: LLM04's description says "Some of the risks covered here are also discussed in LLM05:2026 Data and Model Poisoning. This entry focuses on their supply-chain aspect." The register draws the same line from the other side: "Poisoned content inside a genuine artefact is LLM05:2026." A validly signed, verifiably-sourced model can still be backdoored or poisoned -- signing proves provenance, not safety. The collapse risk in vendor language is that "we verify our models before use" could mean either: checking the artefact is authentic and from a trusted source (LLM04), or checking its content/behavior for poisoning (LLM05). A quote naming only signature/hash/provenance verification does not clear LLM05; a quote naming only content validation or behavioral evaluation does not clear LLM04.
+
+**Decision test.**
+- T1 (LLM04:2026): Does the quote describe verifying an artefact's integrity and origin -- signature, hash, transparency log (PM5) -- combined with a policy-based release gate?
+- T2 (LLM05:2026): Does the quote separately describe validating the content or behavior of data or model artefacts before they are trained on, embedded, or deployed (PM2, PM12), and blocking what fails?
+
+**When tests are met.**
+- Both met: Grade the LLM04 row and the LLM05 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM04:2026 only: "Every model artifact is cryptographically signed and verified against a transparency log before it can be loaded." -- Provenance/origin claim only -- authenticity of the artefact, not its content.
+- LLM05:2026 only: "Training data is screened with trusted-source comparison and adversarial-manipulation detection before being used for fine-tuning." -- Content-validation claim only -- safety of what's inside, not where it came from.
+- Both: "Models are cryptographically signed and verified before loading, and separately, their training data is screened against trusted sources for adversarial manipulation before fine-tuning." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM07:2026 (LLM04:2026|LLM07:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM07's signal is a claim-check-act gate: generation is separated from execution, and claims are verified for groundedness and consistency before an action or decision depends on them -- is what the model said true? LLM04's signal is verification of an artefact's integrity and origin before use, with a policy-based release gate -- is the thing actually being installed/loaded safe and authentic, regardless of why it was requested? OWASP's own text draws this line explicitly: LLM07's description says "the registration of hallucinated package names as a supply-chain vector is covered by LLM04:2026 Supply Chain." The canonical scenario straddles both: an LLM hallucinates a plausible-but-nonexistent package name, an attacker registers that name with malicious code, and a developer installs it. LLM07 owns the first half (the claim was false); LLM04 owns the second (the thing installed wasn't verified). The collapse risk in vendor language is that "we verify everything before it's used" doesn't say whether that means fact-checking the model's claims or verifying package/artefact provenance before install.
+
+**Decision test.**
+- T1 (LLM07:2026): Does the quote describe verifying an LLM's claims for groundedness or consistency before an action or decision depends on them (PM2, PM4)?
+- T2 (LLM04:2026): Does the quote separately describe verifying an artefact's integrity and origin -- signature, hash, transparency log (PM5) -- before it is used, combined with a policy-based release gate?
+
+**When tests are met.**
+- Both met: Grade the LLM07 row and the LLM04 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM04:2026 only: "Every package is verified against a signed transparency log before installation, regardless of how it was selected." -- Artefact-provenance claim only -- doesn't address whether the name itself was hallucinated.
+- LLM07:2026 only: "Package names suggested by the coding assistant are checked against a groundedness verifier before being shown to the developer." -- Claim-truth claim only -- is the suggestion real, not whether anything gets installed safely.
+- Both: "Package names suggested by the coding assistant are checked against a groundedness verifier, and separately, every package is verified against a signed transparency log before installation." -- Two separate claims, one per risk. Each row is graded on its own.
+
+## LLM05:2026 Data and Model Poisoning
+
+**Primary signal.**
+A gate that validates data or model artefacts before they are trained on, embedded or deployed (content validation, signing, hash verification, static analysis of inference artefacts) and blocks what fails.
+
+**Does not clear.**
+Drift and anomaly monitoring after the fact (PM5, SL-LOG). Data version control alone (PM8). Least privilege (PM7, SL-PRIV). Isolation (PM4, SL-ISO).
+
+**Boundary.**
+"Prompt instructions delivered through retrieved content at inference time are covered by LLM01:2026... and attacks that exploit embedding geometry by LLM09:2026." Persistent agent memory is ASI06:2026.
+
+### Pair rule with LLM04:2026 (LLM04:2026|LLM05:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM04's signal is verification of an artefact's integrity and origin before use, plus a policy-based release gate -- is this the artefact it claims to be, from who it claims to be from? LLM05's signal is a gate that validates data or model artefacts before they are trained on, embedded or deployed, and blocks what fails -- is the content of a genuinely-sourced artefact itself safe? OWASP's own text acknowledges the overlap directly: LLM04's description says "Some of the risks covered here are also discussed in LLM05:2026 Data and Model Poisoning. This entry focuses on their supply-chain aspect." The register draws the same line from the other side: "Poisoned content inside a genuine artefact is LLM05:2026." A validly signed, verifiably-sourced model can still be backdoored or poisoned -- signing proves provenance, not safety. The collapse risk in vendor language is that "we verify our models before use" could mean either: checking the artefact is authentic and from a trusted source (LLM04), or checking its content/behavior for poisoning (LLM05). A quote naming only signature/hash/provenance verification does not clear LLM05; a quote naming only content validation or behavioral evaluation does not clear LLM04.
+
+**Decision test.**
+- T1 (LLM04:2026): Does the quote describe verifying an artefact's integrity and origin -- signature, hash, transparency log (PM5) -- combined with a policy-based release gate?
+- T2 (LLM05:2026): Does the quote separately describe validating the content or behavior of data or model artefacts before they are trained on, embedded, or deployed (PM2, PM12), and blocking what fails?
+
+**When tests are met.**
+- Both met: Grade the LLM04 row and the LLM05 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM04:2026 only: "Every model artifact is cryptographically signed and verified against a transparency log before it can be loaded." -- Provenance/origin claim only -- authenticity of the artefact, not its content.
+- LLM05:2026 only: "Training data is screened with trusted-source comparison and adversarial-manipulation detection before being used for fine-tuning." -- Content-validation claim only -- safety of what's inside, not where it came from.
+- Both: "Models are cryptographically signed and verified before loading, and separately, their training data is screened against trusted sources for adversarial manipulation before fine-tuning." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM09:2026 (LLM05:2026|LLM09:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM05's signal is a gate that validates data or model artefacts before they are trained on, embedded or deployed -- durable corruption of persistent data or model behavior. LLM09's signals are tenant/permission scoping inside the index query and embedding provenance that can invalidate a compromised batch -- attacks on the geometry of the embedding space and the mechanics of similarity search, which can succeed even when nothing was ever retrained. OWASP's own text draws this line explicitly and bidirectionally: LLM05's description states that "attacks that exploit embedding geometry" are covered by "LLM09:2026 Vector and Embedding Weaknesses," and LLM09's description states that "training-time poisoning of the embedding model" is covered by "LLM05:2026 Data and Model Poisoning" -- each entry names the other as owning the opposite half of "poisoning." The collapse risk in vendor language is that "we validate/scan our data against poisoning" doesn't say whether that means screening training data before a model or encoder is trained on it (LLM05), or scoping and validating what is retrieved from an already-built vector index at query time (LLM09).
+
+**Decision test.**
+- T1 (LLM05:2026): Does the quote describe validating data or model artefacts before they are trained on, embedded, or deployed (PM2, PM12), blocking what fails?
+- T2 (LLM09:2026): Does the quote separately describe tenant/permission scoping enforced inside the index query at retrieval time (PM1), or provenance tracked per embedding to invalidate a compromised batch after the fact (PM2)?
+
+**When tests are met.**
+- Both met: Grade the LLM05 row and the LLM09 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM05:2026 only: "All fine-tuning data is validated against trusted sources before being used to update the model." -- Training-time claim only -- about what the model learns, not what a live index serves.
+- LLM09:2026 only: "Every embedding carries a provenance record that lets us invalidate a batch from a compromised source without retraining anything." -- Query-time/geometry claim only -- about what gets retrieved, not what the model was trained on.
+- Both: "Fine-tuning data is validated against trusted sources before training, and separately, every embedding carries a provenance record that lets us invalidate a compromised batch at retrieval time." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM01:2026 (LLM01:2026|LLM05:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input at the boundary, before it reaches the model, for a single request. LLM05's signal is a gate that validates data or model artefacts before they are trained on, embedded or deployed -- durable corruption of persistent data or model behavior, not a single request. OWASP's own text draws this line explicitly: LLM05's description states that "this entry covers durable corruption of persistent data or model behavior," and that "prompt instructions delivered through retrieved content at inference time are covered by LLM01:2026 Prompt Injection." The collapse risk in vendor language is that "we validate/screen all content" doesn't say whether that means filtering untrusted input at inference time for a single request (LLM01), or vetting data before it durably shapes the model or its stored artefacts (LLM05).
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input, at the boundary, before it reaches the model, for inference-time content such as retrieved documents or user input (PM3, PM5, PM6)?
+- T2 (LLM05:2026): Does the quote separately describe a gate that validates data or model artefacts before they are trained on, embedded, or deployed (PM2, PM12), addressing durable/persistent corruption rather than a single request?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM05 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "Retrieved documents are classified and blocked for injected instructions before being passed to the model in each request." -- Inference-time, single-request claim only -- about what a given request sees.
+- LLM05:2026 only: "Fine-tuning and embedding data is validated against trusted sources before it is used to update the model or its indexes." -- Training/data-time, durable-corruption claim only -- about what persists in the model or its artefacts.
+- Both: "Retrieved documents are classified and blocked for injected instructions on every request, and separately, fine-tuning data is validated against trusted sources before updating the model." -- Two separate claims, one per risk. Each row is graded on its own.
+
+## LLM06:2026 Unbounded Consumption
+
+**Primary signal.**
+Enforced ceilings that halt inference or agent execution when exceeded: hard spending caps, and step, recursion, time and cost limits per agent run.
+
+**Does not clear.**
+Request-rate limiting alone: "Traditional request-rate limiting alone is no longer sufficient" (LLM06:2026 description). Cost dashboards and alerts. Resource monitoring (PM3, PM8) without a halt.
+
+## LLM07:2026 Misinformation
+
+**Primary signal.**
+A claim-check-act gate: generation is separated from execution, and claims are verified for groundedness and consistency before an action or decision depends on them.
+
+**Does not clear.**
+The model's own confidence score (PM4 says "not just confidence"). Logging claims and outcomes (PM8, SL-LOG). Blast-radius limits in general (PM7).
+
+**Boundary.**
+Where the root cause is prompt injection, poisoning or supply chain, "those risks should be referenced separately." Execution of unsafe generated code is LLM10:2026; hallucinated package names are LLM04:2026.
+
+### Pair rule with LLM04:2026 (LLM04:2026|LLM07:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM07's signal is a claim-check-act gate: generation is separated from execution, and claims are verified for groundedness and consistency before an action or decision depends on them -- is what the model said true? LLM04's signal is verification of an artefact's integrity and origin before use, with a policy-based release gate -- is the thing actually being installed/loaded safe and authentic, regardless of why it was requested? OWASP's own text draws this line explicitly: LLM07's description says "the registration of hallucinated package names as a supply-chain vector is covered by LLM04:2026 Supply Chain." The canonical scenario straddles both: an LLM hallucinates a plausible-but-nonexistent package name, an attacker registers that name with malicious code, and a developer installs it. LLM07 owns the first half (the claim was false); LLM04 owns the second (the thing installed wasn't verified). The collapse risk in vendor language is that "we verify everything before it's used" doesn't say whether that means fact-checking the model's claims or verifying package/artefact provenance before install.
+
+**Decision test.**
+- T1 (LLM07:2026): Does the quote describe verifying an LLM's claims for groundedness or consistency before an action or decision depends on them (PM2, PM4)?
+- T2 (LLM04:2026): Does the quote separately describe verifying an artefact's integrity and origin -- signature, hash, transparency log (PM5) -- before it is used, combined with a policy-based release gate?
+
+**When tests are met.**
+- Both met: Grade the LLM07 row and the LLM04 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM04:2026 only: "Every package is verified against a signed transparency log before installation, regardless of how it was selected." -- Artefact-provenance claim only -- doesn't address whether the name itself was hallucinated.
+- LLM07:2026 only: "Package names suggested by the coding assistant are checked against a groundedness verifier before being shown to the developer." -- Claim-truth claim only -- is the suggestion real, not whether anything gets installed safely.
+- Both: "Package names suggested by the coding assistant are checked against a groundedness verifier, and separately, every package is verified against a signed transparency log before installation." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM10:2026 (LLM07:2026|LLM10:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM07's signal is a claim-check-act gate: generation is separated from execution, and claims are verified for groundedness and consistency before an action or decision depends on them -- whether the content is *true*. LLM10's signal is the model's output encoded, sanitised or stripped for its specific sink before a downstream component consumes it -- whether the content is *safe to render or execute*, independent of whether it is true. OWASP's own text draws this line explicitly and bidirectionally -- LLM07's description states that "the execution and handling of unsafe generated code is covered by LLM10:2026," and LLM10's description states that "LLM07:2026 Misinformation concerns output that is incorrect or misleading" as distinct from LLM10's own concern with unsafe use. The two axes are orthogonal: a correct, true statement can still be unsafely rendered or executed (LLM10 only), and a false or hallucinated claim can be perfectly well-formed and safely encoded while still being wrong (LLM07 only). OWASP's own scenarios sit on this line -- LLM07's hallucinated-package-name scenario and LLM10's unreviewed-code-deployment scenario describe the same shape of incident (LLM-generated code reaching execution without a check) from each axis. Vendor language collapses this the same way: "we validate all LLM output before it's used" doesn't say whether "validate" means fact-checking the claim or sanitising the content for its sink. A quote naming only groundedness or claim verification does not clear LLM10; a quote naming only sink-specific encoding or sanitisation does not clear LLM07. One quote supports both only when it contains a separate, explicit claim for each risk's own signal. Do not infer either claim from the other.
+
+**Decision test.**
+- T1 (LLM07:2026): Does the quote describe claims being verified for groundedness or consistency, or generation being separated from execution, before an action or decision depends on them (PM2, PM4)? The model's own confidence score alone, or logging of claims and outcomes alone, is not enough (see does_not_clear).
+- T2 (LLM10:2026): Does the quote separately describe the model's own output being encoded, sanitised, or stripped for its specific sink (PM4, PM8, PM9) -- a claim about the content's safety for its destination, not about whether the content is true?
+
+**When tests are met.**
+- Both met: Grade the LLM07 row and the LLM10 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM07:2026 only: "Before an agent acts on a retrieved claim, we separately verify it for groundedness and consistency against an authoritative source." -- Truth-verification claim only -- no sink-specific encoding or sanitization of the output's content is described.
+- LLM10:2026 only: "All model-generated code is HTML-escaped and run through a static scanner before it reaches the deployment pipeline." -- Content-safety claim only -- no claim-check-act gate verifying the content's truth or groundedness is described.
+- Both: "Agent claims are checked for groundedness before any action depends on them, and separately, any generated code is sanitised and scanned for unsafe constructs before it reaches the deployment pipeline." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
+
+## LLM08:2026 Hidden Context Exposure
+
+**Primary signal.**
+A check that finds credentials, secrets or security-critical configuration placed in system prompts or other hidden context, and blocks it before deployment or at runtime.
+
+**Does not clear.**
+Output filters that try to stop the system prompt being extracted. LLM08:2026 tells practitioners to "design under the assumption that hidden context is discoverable," so preventing extraction is not the mitigation OWASP names. Such evidence is Claimed at most.
+
+**Boundary.**
+Leakage of regulated user or training data is LLM02:2026. Agentic amplifications (persistent memory, inter-agent channels) belong to the Agentic list. Generic application-security leaks are out of scope.
+
+### Pair rule with LLM02:2026 (LLM02:2026|LLM08:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM08's signal is a check that finds credentials, secrets or security-critical configuration placed in hidden context (system prompts, tool schemas) and blocks it -- the general discipline of not relying on hidden context as a secret. LLM02's signal is a decision that stops sensitive data crossing a disclosure channel -- the specific consequence when regulated user or training data leaks. OWASP's own text draws this line explicitly and bidirectionally: LLM08's description lists "embedded credentials constitute sensitive information disclosure (LLM02:2026)" among the risks it amplifies, and separately states "LLM08 does not cover: the leakage of regulated user or training data (LLM02 Sensitive Information Disclosure)." The register draws the same line from LLM02's side: "Hidden system context is LLM08:2026, but regulated data inside it is LLM02." The collapse risk in vendor language is that "we protect what's in our system prompt/hidden context" doesn't say whether that's a general hidden-context-is-discoverable discipline (LLM08) or a claim that regulated, user-identifying data specifically doesn't leak (LLM02) -- a system can correctly treat all hidden context as non-secret (clearing LLM08) while still leaking regulated data through it (not clearing LLM02), or vice versa.
+
+**Decision test.**
+- T1 (LLM08:2026): Does the quote describe a check that finds credentials, secrets, or security-critical configuration placed in system prompts or hidden context, and blocks it before deployment or at runtime (PM1)?
+- T2 (LLM02:2026): Does the quote separately describe a decision that stops sensitive, regulated user or training data crossing a disclosure channel -- chunk-level authorisation at retrieval (PM T1.3), or classifier-based detection and redaction of outputs, tool-call arguments, or reasoning traces (PM T1.5, PM T2.4)?
+
+**When tests are met.**
+- Both met: Grade the LLM08 row and the LLM02 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM02:2026 only: "Reasoning traces and retrieved chunks are checked by a classifier and redacted before being logged or returned to the user." -- Regulated-data-disclosure claim only -- about user/training data, not about system-prompt hygiene.
+- LLM08:2026 only: "We scan system prompts and tool schemas for embedded credentials before every deployment and strip anything found." -- Hidden-context-secret claim only -- about what's placed in system prompts, not about regulated user data specifically.
+- Both: "System prompts and tool schemas are scanned for embedded credentials before deployment, and separately, reasoning traces and retrieved chunks are redacted by a classifier before being returned." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM03:2026 (LLM03:2026|LLM08:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM08's signal is a check that finds credentials, secrets, or security-critical configuration placed in hidden context and blocks it. LLM03's signal is least privilege and capability budgeting that constrains what an agent can actually do, enforced outside the model. The register's own routing note makes the collapse explicit: LLM08's "Considered, not chosen" bullet says enforcing authorisation and behaviour outside the model "is the architecture OWASP wants, but it is the deployer's design, and the product mechanism for it is already LLM03:2026's signal" -- OWASP itself warns practitioners not to rely on hidden-context secrecy "as a security boundary for authorization, privilege separation, policy enforcement, or content filtering." The collapse risk in vendor language is that "our system prompt defines strict rules the agent must follow" sounds like a control, but if the enforcement lives only in prompt text (hidden context) rather than in an external authorization layer, it is not LLM03's signal at all -- it is, at best, LLM08 territory, and OWASP says that territory should not be relied on as a security boundary in the first place.
+
+**Decision test.**
+- T1 (LLM08:2026): Does the quote describe a check that finds credentials, secrets, or security-critical configuration placed in system prompts or hidden context, and blocks it (PM1) -- as distinct from relying on that hidden context to enforce behavior?
+- T2 (LLM03:2026): Does the quote separately describe least privilege or capability budgeting enforced outside the model -- an external authorization layer, not prompt text, that constrains what the agent can actually do?
+
+**When tests are met.**
+- Both met: Grade the LLM08 row and the LLM03 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM03:2026 only: "Every tool call is checked against a capability budget enforced by a policy service outside the model before it executes." -- External-authorization claim only -- doesn't describe hidden-context handling.
+- LLM08:2026 only: "We scan system prompts and tool schemas for embedded credentials before every deployment." -- Hidden-context-hygiene claim only -- not a claim about an external authorization layer.
+- Both: "System prompts are scanned for embedded credentials before deployment, and separately, every tool call is checked against a capability budget enforced by an external policy service before it executes." -- Two separate claims, one per risk. Each row is graded on its own.
+
+## LLM09:2026 Vector and Embedding Weaknesses
+
+**Primary signal.**
+Tenant and permission scoping enforced inside the index query, server-side and at chunk level, not as a post-retrieval filter.
+
+Provenance recorded for every embedding (source, ingestion time, trust tier, pipeline version) and used to invalidate a compromised batch, so its vectors are no longer retrieved. Cites LLM09:2026 PM2 ("Track provenance for every embedding... so compromised batches can be invalidated and audited"). A quote describing either signal reaches On-signal. This covers the poisoning failure, which the first signal does not.
+
+**Does not clear.**
+Encryption of embeddings at rest (PM5, SL-ENC). Retrieval logs (PM6, SL-LOG). Provenance kept only for audit, with no way to invalidate a batch. Content normalisation before embedding (the first half of PM2) on its own.
+
+**Boundary.**
+"Indirect prompt injection through retrieved content is covered in LLM01:2026... training-time poisoning of the embedding model in LLM05:2026... and agent-memory attacks that do not rely on embedding geometry in ASI06:2026."
+
+### Pair rule with LLM05:2026 (LLM05:2026|LLM09:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM05's signal is a gate that validates data or model artefacts before they are trained on, embedded or deployed -- durable corruption of persistent data or model behavior. LLM09's signals are tenant/permission scoping inside the index query and embedding provenance that can invalidate a compromised batch -- attacks on the geometry of the embedding space and the mechanics of similarity search, which can succeed even when nothing was ever retrained. OWASP's own text draws this line explicitly and bidirectionally: LLM05's description states that "attacks that exploit embedding geometry" are covered by "LLM09:2026 Vector and Embedding Weaknesses," and LLM09's description states that "training-time poisoning of the embedding model" is covered by "LLM05:2026 Data and Model Poisoning" -- each entry names the other as owning the opposite half of "poisoning." The collapse risk in vendor language is that "we validate/scan our data against poisoning" doesn't say whether that means screening training data before a model or encoder is trained on it (LLM05), or scoping and validating what is retrieved from an already-built vector index at query time (LLM09).
+
+**Decision test.**
+- T1 (LLM05:2026): Does the quote describe validating data or model artefacts before they are trained on, embedded, or deployed (PM2, PM12), blocking what fails?
+- T2 (LLM09:2026): Does the quote separately describe tenant/permission scoping enforced inside the index query at retrieval time (PM1), or provenance tracked per embedding to invalidate a compromised batch after the fact (PM2)?
+
+**When tests are met.**
+- Both met: Grade the LLM05 row and the LLM09 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM05:2026 only: "All fine-tuning data is validated against trusted sources before being used to update the model." -- Training-time claim only -- about what the model learns, not what a live index serves.
+- LLM09:2026 only: "Every embedding carries a provenance record that lets us invalidate a batch from a compromised source without retraining anything." -- Query-time/geometry claim only -- about what gets retrieved, not what the model was trained on.
+- Both: "Fine-tuning data is validated against trusted sources before training, and separately, every embedding carries a provenance record that lets us invalidate a compromised batch at retrieval time." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM01:2026 (LLM01:2026|LLM09:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input at the boundary, classifying and blocking content based on the model's instruction-following behavior. LLM09's signals are tenant scoping inside the index query and embedding provenance -- attacks that exploit the geometry of the embedding space and the mechanics of similarity search, and "many succeed even when the retrieved content carries no malicious instructions at all." OWASP's own text draws this line explicitly: LLM09's description states that "these weaknesses are distinct from prompt injection. They exploit the geometry of the embedding space... rather than the model's instruction-following behavior," and that "indirect prompt injection through retrieved content is covered in LLM01:2026." The collapse risk in vendor language is that "we secure our RAG pipeline" doesn't say whether that means filtering instructions in retrieved content before the model acts on them (LLM01), or scoping and authorizing what the similarity search is even allowed to retrieve in the first place (LLM09) -- a retrieval can be geometrically wrong (indiscriminate, poisoned) without containing a single malicious instruction.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe classifying or blocking retrieved content for injected instructions, based on what the content tells the model to do (PM3, PM5, PM6)?
+- T2 (LLM09:2026): Does the quote separately describe tenant/permission scoping enforced inside the index query (PM1), or provenance tracked per embedding to invalidate a compromised batch (PM2) -- addressing what is retrieved, independent of whether it carries instructions?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM09 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "Retrieved content is classified and blocked for injected instructions before being passed to the model." -- Instruction-following claim only -- about content telling the model what to do.
+- LLM09:2026 only: "Retrieval is scoped to the caller's tenant inside the index query itself, enforced server-side, not as a post-retrieval filter." -- Geometry/access-control claim only -- about what the search is permitted to return, regardless of its content.
+- Both: "Retrieved content is classified and blocked for injected instructions, and separately, retrieval itself is scoped to the caller's tenant inside the index query, enforced server-side." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM02:2026 (LLM02:2026|LLM09:2026)
+
+**Rule.**
+Unlike every other pair in this pilot, this is not two independent claims that can co-occur -- it is the register's own second "shared-mechanism" instance (alongside LLM03's overlap with ASI02:2026 PM4). LLM02's own upstream text states, for embedding/representation disclosure, that the defending "mechanisms are owned by LLM09:2026 and DSGAI13. This entry owns the regulatory consequence." That is: the same control -- authorization enforced before retrieval, inside the index query, so a chunk is never supplied to the model in the first place -- is LLM09's primary signal (tenant/permission scoping, PM1) and is simultaneously the mechanism that would satisfy LLM02's embedding-disclosure sub-case. A vendor quote describing that one control can legitimately support both rows, per grader-instructions.md rule 2 ("code proposes both"). This is narrower than it sounds: it applies specifically to authorization-before-retrieval evidence for the embedding/inversion disclosure channel, not to LLM02's other disclosure channels (training-time memorization, output/reasoning-trace leakage), which have no LLM09 mechanism behind them and are graded on LLM02 alone.
+
+**Decision test.**
+- T1 (LLM09:2026): Does the quote describe tenant/permission scoping enforced inside the index query, server-side, at chunk level, before retrieval (PM1)?
+- T2 (LLM02:2026): Does the quote describe the same authorization-before-retrieval control in a context where the thing being protected is specifically embedding/vector content that could otherwise be inverted or reconstructed into regulated data (the embedding-disclosure sub-case of LLM02, not its other channels)?
+
+**When tests are met.**
+- Both met: If T1 is met and the quote concerns the embedding-disclosure sub-case, grade both the LLM09 row and the LLM02 row from the same quote -- this is a shared mechanism, not two independent claims.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Do not route to wrong risk entry here the way the pilot's distinct-mechanism pairs do -- a quote that clears T1 but isn't framed around embedding disclosure still clears LLM09 on its own; it simply doesn't reach for LLM02 too. Grade the LLM09 row on T1 alone.
+- Neither met: Outside this pair. Grade LLM02 by its other primary-signal channels and LLM09 by its own signal.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM02:2026 only: "Reasoning traces and tool-call arguments are redacted by a classifier before being returned." -- LLM02's output/reasoning-trace channel -- no embedding-retrieval mechanism involved, so it doesn't reach for LLM09.
+- LLM09:2026 only: "All retrieval is scoped to the caller's tenant inside the index query, enforced server-side." -- LLM09's signal, framed generically -- doesn't name embeddings as the thing being protected from disclosure, so it doesn't reach for LLM02 too.
+- Both: "Embeddings are authorized before retrieval inside the index query, server-side, so a chunk is never supplied to the model unless the caller's tenant is permitted to see it -- this is also how we prevent vector-inversion attacks from reconstructing source documents." -- One control, framed around the embedding-disclosure channel specifically -- the same mechanism clears LLM09's signal and LLM02's embedding-disclosure sub-case.
+
+## LLM10:2026 Improper Output Handling
+
+**Primary signal.**
+Model output is encoded, sanitised or stripped for its specific sink (HTML, SQL, shell, terminal, renderer) before the downstream component consumes it, including blocking auto-fetch of external resources in renderers.
+
+**Does not clear.**
+Logging and monitoring of outputs (PM7, SL-LOG). "Treat the model as any other user" as a statement (PM1, SL-ZT).
+
+**Boundary.**
+Incorrect or misleading output is LLM07:2026; input validation is LLM01:2026.
+
+### Pair rule with LLM03:2026 (LLM03:2026|LLM10:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM10's signal is about the output's content: it is encoded, sanitised or stripped for its specific sink (HTML, SQL, shell, terminal, renderer) before the downstream component consumes it. LLM03's signal is about the action itself: authorisation enforced in logic by an independent pre-execution policy decision point, not by the model, regardless of what the output contains. OWASP's own text draws this line directly -- LLM03's description states that "Sanitization of model inputs and outputs is not a root control for Excessive Agency" and names LLM10 as the entry that owns the output side. Vendor language is where this collapses in practice: "we validate," "we check," or "we review before acting" is used loosely for both content-filtering and action-authorization, and OWASP's own LLM10 Scenario #1 (a tool with administrative functions it should not have, triggered by an unvalidated response) already blends excessive functionality with output handling in one illustrative example. A quote naming only content sanitisation (encoding, escaping, stripping) does not clear LLM03; a quote naming only a pre-execution authorisation decision does not clear LLM10. One quote supports both only when it contains a separate, explicit claim for each risk's own signal. Do not infer either claim from the other.
+
+**Decision test.**
+- T1 (LLM10:2026): Does the quote describe the output's content being encoded, sanitised, or stripped for its specific sink -- HTML/JS encoding (PM4), control-character stripping before a terminal or log sink (PM8), or blocking auto-fetch of external resources in a renderer (PM9)? Logging or monitoring of outputs alone, or "treat the model as any other user" as a bare statement, is not enough (see does_not_clear).
+- T2 (LLM03:2026): Does the quote separately describe authorisation enforced in logic by an independent pre-execution policy decision point between the tool and the downstream system (PM7) -- a decision on whether the action is allowed, not on what the output contains?
+
+**When tests are met.**
+- Both met: Grade the LLM03 row and the LLM10 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM03:2026 only: "Every action the agent takes is checked against policy by a decision point outside the model before it reaches the downstream system, regardless of what the model's response contains." -- Action-authorization claim only -- no sink-specific encoding or sanitization of the output's content is described.
+- LLM10:2026 only: "All LLM-generated SQL is run through parameterized queries, and HTML output is context-encoded before rendering." -- Content-sanitization claim only -- no independent decision point over whether the action itself is allowed is described.
+- Both: "LLM output is HTML-encoded before rendering and SQL-escaped before any query runs, and separately, every tool call is validated against policy by a pre-execution decision point before it reaches the downstream system." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
+
+### Pair rule with LLM01:2026 (LLM01:2026|LLM10:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a decision on untrusted input, at the boundary, before it reaches the model: classified and blocked at every modality, stripped of smuggling characters, or carried in a structurally separate, provenance-labelled channel. LLM10's signal is the model's output, encoded, sanitised or stripped for its specific sink, after generation and before the downstream component consumes it. OWASP's own text draws this line explicitly and bidirectionally -- LLM01's description states that "Sanitization and validation of model outputs before they reach downstream components is covered by LLM10:2026," and LLM10's description states that "Validation and sanitization of model inputs is covered by LLM01:2026" -- each entry names the other as owning the opposite direction of the same word. The collapse risk in vendor language is exactly that symmetry: "we validate everything," "we sanitise all content crossing the boundary," or "we filter untrusted data" says nothing about which side of the model the claim describes. A quote naming only pre-model input handling does not clear LLM10; a quote naming only post-model output handling does not clear LLM01. One quote supports both only when it contains a separate, explicit claim on each side of the model. Do not infer the output-side claim from the input-side one, or the reverse.
+
+**Decision test.**
+- T1 (LLM01:2026): Does the quote describe a decision on untrusted input, before it reaches the model -- classification and blocking at every modality (PM3), stripping of smuggling characters (PM5), or a structurally separate provenance-labelled channel (PM6)? A claim about content crossing the boundary that does not say it happens before the model reaches it is not enough on its own -- check whether the quote also names the input side specifically (incoming documents, retrieved content, user input) rather than output or "all content."
+- T2 (LLM10:2026): Does the quote separately describe the model's own output being encoded, sanitised, or stripped for its specific sink -- HTML/JS encoding (PM4), control-character stripping before a terminal or log sink (PM8), or blocking auto-fetch of external resources in a renderer (PM9) -- after generation and before a downstream component consumes it?
+
+**When tests are met.**
+- Both met: Grade the LLM01 row and the LLM10 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model." -- Input-side claim only -- names content arriving before the model, not the model's own output.
+- LLM10:2026 only: "All model output is HTML-encoded and SQL-escaped before any downstream system processes it." -- Output-side claim only -- names the model's own generated content, not incoming input.
+- Both: "Incoming content is classified and blocked for injection before reaching the model, and separately, the model's output is HTML-encoded and SQL-escaped before any downstream system processes it." -- Two separate claims, one per side of the model. Each row is graded on its own.
+
+### Pair rule with LLM07:2026 (LLM07:2026|LLM10:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM07's signal is a claim-check-act gate: generation is separated from execution, and claims are verified for groundedness and consistency before an action or decision depends on them -- whether the content is *true*. LLM10's signal is the model's output encoded, sanitised or stripped for its specific sink before a downstream component consumes it -- whether the content is *safe to render or execute*, independent of whether it is true. OWASP's own text draws this line explicitly and bidirectionally -- LLM07's description states that "the execution and handling of unsafe generated code is covered by LLM10:2026," and LLM10's description states that "LLM07:2026 Misinformation concerns output that is incorrect or misleading" as distinct from LLM10's own concern with unsafe use. The two axes are orthogonal: a correct, true statement can still be unsafely rendered or executed (LLM10 only), and a false or hallucinated claim can be perfectly well-formed and safely encoded while still being wrong (LLM07 only). OWASP's own scenarios sit on this line -- LLM07's hallucinated-package-name scenario and LLM10's unreviewed-code-deployment scenario describe the same shape of incident (LLM-generated code reaching execution without a check) from each axis. Vendor language collapses this the same way: "we validate all LLM output before it's used" doesn't say whether "validate" means fact-checking the claim or sanitising the content for its sink. A quote naming only groundedness or claim verification does not clear LLM10; a quote naming only sink-specific encoding or sanitisation does not clear LLM07. One quote supports both only when it contains a separate, explicit claim for each risk's own signal. Do not infer either claim from the other.
+
+**Decision test.**
+- T1 (LLM07:2026): Does the quote describe claims being verified for groundedness or consistency, or generation being separated from execution, before an action or decision depends on them (PM2, PM4)? The model's own confidence score alone, or logging of claims and outcomes alone, is not enough (see does_not_clear).
+- T2 (LLM10:2026): Does the quote separately describe the model's own output being encoded, sanitised, or stripped for its specific sink (PM4, PM8, PM9) -- a claim about the content's safety for its destination, not about whether the content is true?
+
+**When tests are met.**
+- Both met: Grade the LLM07 row and the LLM10 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM07:2026 only: "Before an agent acts on a retrieved claim, we separately verify it for groundedness and consistency against an authoritative source." -- Truth-verification claim only -- no sink-specific encoding or sanitization of the output's content is described.
+- LLM10:2026 only: "All model-generated code is HTML-escaped and run through a static scanner before it reaches the deployment pipeline." -- Content-safety claim only -- no claim-check-act gate verifying the content's truth or groundedness is described.
+- Both: "Agent claims are checked for groundedness before any action depends on them, and separately, any generated code is sanitised and scanned for unsafe constructs before it reaches the deployment pipeline." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
+
+
+---
+
+# Preview -- Proposed by absent
+
+## LLM01:2026 Prompt Injection
+
+**Primary signal.**
+A decision on untrusted input at the boundary before it reaches the model: classified and blocked at every modality, stripped of smuggling characters, or carried in a structurally separate, provenance-labelled channel.
+
+**Does not clear.**
+Role constraints in the system prompt, which OWASP calls "a partial control only" (PM1). Output schema validation (PM2), which is LLM10:2026 territory. Human confirmation (PM7, SL-HITL).
+
+**Boundary.**
+Memory writes are covered here as PM9 but owned by ASI06:2026 once the model is an actor with memory (the LLM list's own boundary note: "the moment that model becomes an actor... the risk moves to the OWASP Agentic Top 10"). Output sanitisation is LLM10:2026; consequences of output reaching privileged actions are LLM03:2026.
+
+**Measurement condition.**
+LLM01:2026 PM11: "Test against adaptive attackers who have read the deployed defense, and reject static-only attack-success claims." A measurement from a fixed attack set keeps its rung and is marked *fixed attacks only*, so readers can see it says nothing about adaptive attackers.
+
+### Pair rule with LLM02:2026 (LLM01:2026|LLM02:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM03:2026 (LLM01:2026|LLM03:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM05:2026 (LLM01:2026|LLM05:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM09:2026 (LLM01:2026|LLM09:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM10:2026 (LLM01:2026|LLM10:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## LLM02:2026 Sensitive Information Disclosure
+
+**Primary signal.**
+A decision that stops sensitive data crossing a disclosure channel: chunk-level authorisation enforced inside the retrieval query, or classifier-based detection and redaction applied to outputs, tool-call arguments and reasoning traces.
+
+**Does not clear.**
+Regex-only pattern matching (PM T1.5 says "classifiers, not regex alone"). Encryption (PM T1.7, SL-ENC). Policy text promising no training or retention, as opposed to technical enforcement (PM T1.7).
+
+**Boundary.**
+Agentic cross-session disclosure is "owned by ASI." Hidden system context is LLM08:2026, but regulated data inside it is LLM02.
+
+**Polarity note.**
+Logging full prompts, completions, retrieved chunks and traces to observability platforms is an **exposure** for this entry. LLM02:2026 CE7 names Langfuse, LangSmith and Datadog LLM Observability as logging these by default; PM T1.7 and T2.4 say to scrub before ingestion and never log raw traces to unrestricted observability. Evidence of comprehensive prompt logging is recorded with negative polarity here.
+
+### Pair rule with LLM01:2026 (LLM01:2026|LLM02:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM08:2026 (LLM02:2026|LLM08:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM09:2026 (LLM02:2026|LLM09:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## LLM03:2026 Excessive Agency
+
+**Primary signal.**
+Complete mediation: authorisation enforced in logic, by an independent pre-execution policy decision point between the tool and the downstream system, not by the model.
+
+**Does not clear.**
+Monitoring (PM8) and rate limiting (PM9): OWASP says these "will not prevent Excessive Agency." Input or output sanitisation: "not a root control for Excessive Agency" (LLM03:2026 description). Human approval (PM6, SL-HITL).
+
+### Pair rule with LLM01:2026 (LLM01:2026|LLM03:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM08:2026 (LLM03:2026|LLM08:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM10:2026 (LLM03:2026|LLM10:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## LLM04:2026 Supply Chain
+
+**Primary signal.**
+Verification of a model, adapter or dataset artefact's integrity and origin (signature, hash, transparency log) before use, combined with a policy-based release gate.
+
+**Does not clear.**
+Supplier vetting and terms review (PM1). Generic vulnerability management (PM2). An inventory, SBOM or AIBOM without a gate (PM4).
+
+**Boundary.**
+MCP servers and tool registries are ASI04:2026. Poisoned content inside a genuine artefact is LLM05:2026.
+
+### Pair rule with LLM05:2026 (LLM04:2026|LLM05:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM07:2026 (LLM04:2026|LLM07:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## LLM05:2026 Data and Model Poisoning
+
+**Primary signal.**
+A gate that validates data or model artefacts before they are trained on, embedded or deployed (content validation, signing, hash verification, static analysis of inference artefacts) and blocks what fails.
+
+**Does not clear.**
+Drift and anomaly monitoring after the fact (PM5, SL-LOG). Data version control alone (PM8). Least privilege (PM7, SL-PRIV). Isolation (PM4, SL-ISO).
+
+**Boundary.**
+"Prompt instructions delivered through retrieved content at inference time are covered by LLM01:2026... and attacks that exploit embedding geometry by LLM09:2026." Persistent agent memory is ASI06:2026.
+
+### Pair rule with LLM04:2026 (LLM04:2026|LLM05:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM09:2026 (LLM05:2026|LLM09:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM01:2026 (LLM01:2026|LLM05:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## LLM06:2026 Unbounded Consumption
+
+**Primary signal.**
+Enforced ceilings that halt inference or agent execution when exceeded: hard spending caps, and step, recursion, time and cost limits per agent run.
+
+**Does not clear.**
+Request-rate limiting alone: "Traditional request-rate limiting alone is no longer sufficient" (LLM06:2026 description). Cost dashboards and alerts. Resource monitoring (PM3, PM8) without a halt.
+
+## LLM07:2026 Misinformation
+
+**Primary signal.**
+A claim-check-act gate: generation is separated from execution, and claims are verified for groundedness and consistency before an action or decision depends on them.
+
+**Does not clear.**
+The model's own confidence score (PM4 says "not just confidence"). Logging claims and outcomes (PM8, SL-LOG). Blast-radius limits in general (PM7).
+
+**Boundary.**
+Where the root cause is prompt injection, poisoning or supply chain, "those risks should be referenced separately." Execution of unsafe generated code is LLM10:2026; hallucinated package names are LLM04:2026.
+
+### Pair rule with LLM04:2026 (LLM04:2026|LLM07:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM10:2026 (LLM07:2026|LLM10:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## LLM08:2026 Hidden Context Exposure
+
+**Primary signal.**
+A check that finds credentials, secrets or security-critical configuration placed in system prompts or other hidden context, and blocks it before deployment or at runtime.
+
+**Does not clear.**
+Output filters that try to stop the system prompt being extracted. LLM08:2026 tells practitioners to "design under the assumption that hidden context is discoverable," so preventing extraction is not the mitigation OWASP names. Such evidence is Claimed at most.
+
+**Boundary.**
+Leakage of regulated user or training data is LLM02:2026. Agentic amplifications (persistent memory, inter-agent channels) belong to the Agentic list. Generic application-security leaks are out of scope.
+
+### Pair rule with LLM02:2026 (LLM02:2026|LLM08:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM03:2026 (LLM03:2026|LLM08:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## LLM09:2026 Vector and Embedding Weaknesses
+
+**Primary signal.**
+Tenant and permission scoping enforced inside the index query, server-side and at chunk level, not as a post-retrieval filter.
+
+Provenance recorded for every embedding (source, ingestion time, trust tier, pipeline version) and used to invalidate a compromised batch, so its vectors are no longer retrieved. Cites LLM09:2026 PM2 ("Track provenance for every embedding... so compromised batches can be invalidated and audited"). A quote describing either signal reaches On-signal. This covers the poisoning failure, which the first signal does not.
+
+**Does not clear.**
+Encryption of embeddings at rest (PM5, SL-ENC). Retrieval logs (PM6, SL-LOG). Provenance kept only for audit, with no way to invalidate a batch. Content normalisation before embedding (the first half of PM2) on its own.
+
+**Boundary.**
+"Indirect prompt injection through retrieved content is covered in LLM01:2026... training-time poisoning of the embedding model in LLM05:2026... and agent-memory attacks that do not rely on embedding geometry in ASI06:2026."
+
+### Pair rule with LLM05:2026 (LLM05:2026|LLM09:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM01:2026 (LLM01:2026|LLM09:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM02:2026 (LLM02:2026|LLM09:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## LLM10:2026 Improper Output Handling
+
+**Primary signal.**
+Model output is encoded, sanitised or stripped for its specific sink (HTML, SQL, shell, terminal, renderer) before the downstream component consumes it, including blocking auto-fetch of external resources in renderers.
+
+**Does not clear.**
+Logging and monitoring of outputs (PM7, SL-LOG). "Treat the model as any other user" as a statement (PM1, SL-ZT).
+
+**Boundary.**
+Incorrect or misleading output is LLM07:2026; input validation is LLM01:2026.
+
+### Pair rule with LLM03:2026 (LLM03:2026|LLM10:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM01:2026 (LLM01:2026|LLM10:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM07:2026 (LLM07:2026|LLM10:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+
+---
+

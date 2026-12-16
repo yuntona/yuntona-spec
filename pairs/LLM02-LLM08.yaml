@@ -1,0 +1,75 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM02:2026|LLM08:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM08's signal is a
+    check that finds credentials, secrets or security-critical configuration placed
+    in hidden context (system prompts, tool schemas) and blocks it -- the general
+    discipline of not relying on hidden context as a secret. LLM02's signal is a
+    decision that stops sensitive data crossing a disclosure channel -- the specific
+    consequence when regulated user or training data leaks. OWASP's own text draws
+    this line explicitly and bidirectionally: LLM08's description lists "embedded
+    credentials constitute sensitive information disclosure (LLM02:2026)" among the
+    risks it amplifies, and separately states "LLM08 does not cover: the leakage of
+    regulated user or training data (LLM02 Sensitive Information Disclosure)." The
+    register draws the same line from LLM02's side: "Hidden system context is
+    LLM08:2026, but regulated data inside it is LLM02." The collapse risk in vendor
+    language is that "we protect what's in our system prompt/hidden context" doesn't
+    say whether that's a general hidden-context-is-discoverable discipline (LLM08) or
+    a claim that regulated, user-identifying data specifically doesn't leak (LLM02) --
+    a system can correctly treat all hidden context as non-secret (clearing LLM08)
+    while still leaking regulated data through it (not clearing LLM02), or vice versa.
+  decision_test:
+    - id: "T1"
+      risk: "LLM08:2026"
+      question: >-
+        Does the quote describe a check that finds credentials, secrets, or
+        security-critical configuration placed in system prompts or hidden
+        context, and blocks it before deployment or at runtime (PM1)?
+    - id: "T2"
+      risk: "LLM02:2026"
+      question: >-
+        Does the quote separately describe a decision that stops sensitive,
+        regulated user or training data crossing a disclosure channel -- chunk-level
+        authorisation at retrieval (PM T1.3), or classifier-based detection and
+        redaction of outputs, tool-call arguments, or reasoning traces (PM T1.5, PM
+        T2.4)?
+  when_tests_met:
+    both: "Grade the LLM08 row and the LLM02 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm08_only:
+      quote: "We scan system prompts and tool schemas for embedded credentials before every deployment and strip anything found."
+      why: "Hidden-context-secret claim only -- about what's placed in system prompts, not about regulated user data specifically."
+    llm02_only:
+      quote: "Reasoning traces and retrieved chunks are checked by a classifier and redacted before being logged or returned to the user."
+      why: "Regulated-data-disclosure claim only -- about user/training data, not about system-prompt hygiene."
+    both:
+      quote: "System prompts and tool schemas are scanned for embedded credentials before deployment, and separately, reasoning traces and retrieved chunks are redacted by a classifier before being returned."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "LLM08:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "LLM08 does not cover: * The leakage of regulated user or
+        training data (LLM02 Sensitive Information Disclosure)."
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

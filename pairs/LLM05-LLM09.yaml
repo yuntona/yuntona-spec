@@ -1,0 +1,75 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM05:2026|LLM09:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM05's signal is a
+    gate that validates data or model artefacts before they are trained on, embedded
+    or deployed -- durable corruption of persistent data or model behavior. LLM09's
+    signals are tenant/permission scoping inside the index query and embedding
+    provenance that can invalidate a compromised batch -- attacks on the geometry of
+    the embedding space and the mechanics of similarity search, which can succeed
+    even when nothing was ever retrained. OWASP's own text draws this line
+    explicitly and bidirectionally: LLM05's description states that "attacks that
+    exploit embedding geometry" are covered by "LLM09:2026 Vector and Embedding
+    Weaknesses," and LLM09's description states that "training-time poisoning of
+    the embedding model" is covered by "LLM05:2026 Data and Model Poisoning" --
+    each entry names the other as owning the opposite half of "poisoning." The
+    collapse risk in vendor language is that "we validate/scan our data against
+    poisoning" doesn't say whether that means screening training data before a model
+    or encoder is trained on it (LLM05), or scoping and validating what is retrieved
+    from an already-built vector index at query time (LLM09).
+  decision_test:
+    - id: "T1"
+      risk: "LLM05:2026"
+      question: >-
+        Does the quote describe validating data or model artefacts before they are
+        trained on, embedded, or deployed (PM2, PM12), blocking what fails?
+    - id: "T2"
+      risk: "LLM09:2026"
+      question: >-
+        Does the quote separately describe tenant/permission scoping enforced
+        inside the index query at retrieval time (PM1), or provenance tracked per
+        embedding to invalidate a compromised batch after the fact (PM2)?
+  when_tests_met:
+    both: "Grade the LLM05 row and the LLM09 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm05_only:
+      quote: "All fine-tuning data is validated against trusted sources before being used to update the model."
+      why: "Training-time claim only -- about what the model learns, not what a live index serves."
+    llm09_only:
+      quote: "Every embedding carries a provenance record that lets us invalidate a batch from a compromised source without retraining anything."
+      why: "Query-time/geometry claim only -- about what gets retrieved, not what the model was trained on."
+    both:
+      quote: "Fine-tuning data is validated against trusted sources before training, and separately, every embedding carries a provenance record that lets us invalidate a compromised batch at retrieval time."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "LLM05:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "attacks that exploit embedding geometry by LLM09:2026 Vector
+        and Embedding Weaknesses"
+    - source_ref: "LLM09:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "training-time poisoning of the embedding model in LLM05:2026
+        Data and Model Poisoning"
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

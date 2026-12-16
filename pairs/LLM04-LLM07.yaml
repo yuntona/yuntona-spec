@@ -1,0 +1,71 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM04:2026|LLM07:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM07's signal is a
+    claim-check-act gate: generation is separated from execution, and claims are
+    verified for groundedness and consistency before an action or decision depends
+    on them -- is what the model said true? LLM04's signal is verification of an
+    artefact's integrity and origin before use, with a policy-based release gate --
+    is the thing actually being installed/loaded safe and authentic, regardless of
+    why it was requested? OWASP's own text draws this line explicitly: LLM07's
+    description says "the registration of hallucinated package names as a
+    supply-chain vector is covered by LLM04:2026 Supply Chain." The canonical
+    scenario straddles both: an LLM hallucinates a plausible-but-nonexistent package
+    name, an attacker registers that name with malicious code, and a developer
+    installs it. LLM07 owns the first half (the claim was false); LLM04 owns the
+    second (the thing installed wasn't verified). The collapse risk in vendor
+    language is that "we verify everything before it's used" doesn't say whether
+    that means fact-checking the model's claims or verifying package/artefact
+    provenance before install.
+  decision_test:
+    - id: "T1"
+      risk: "LLM07:2026"
+      question: >-
+        Does the quote describe verifying an LLM's claims for groundedness or
+        consistency before an action or decision depends on them (PM2, PM4)?
+    - id: "T2"
+      risk: "LLM04:2026"
+      question: >-
+        Does the quote separately describe verifying an artefact's integrity and
+        origin -- signature, hash, transparency log (PM5) -- before it is used,
+        combined with a policy-based release gate?
+  when_tests_met:
+    both: "Grade the LLM07 row and the LLM04 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm07_only:
+      quote: "Package names suggested by the coding assistant are checked against a groundedness verifier before being shown to the developer."
+      why: "Claim-truth claim only -- is the suggestion real, not whether anything gets installed safely."
+    llm04_only:
+      quote: "Every package is verified against a signed transparency log before installation, regardless of how it was selected."
+      why: "Artefact-provenance claim only -- doesn't address whether the name itself was hallucinated."
+    both:
+      quote: "Package names suggested by the coding assistant are checked against a groundedness verifier, and separately, every package is verified against a signed transparency log before installation."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "LLM07:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "the registration of hallucinated package names as a
+        supply-chain vector is covered by LLM04:2026 Supply Chain"
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

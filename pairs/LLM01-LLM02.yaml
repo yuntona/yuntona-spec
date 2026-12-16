@@ -1,0 +1,88 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM01:2026|LLM02:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM01's signal is a
+    decision on untrusted input, at the boundary, before it reaches the model. LLM02's
+    signal is a decision that stops sensitive data crossing a disclosure channel, on the
+    way out. OWASP's own text draws this line explicitly: LLM01's description states
+    that prompt injection "differs from LLM02:2026 Sensitive Information Disclosure,
+    which addresses what the model leaks through its outputs, including
+    reasoning-channel content... This entry concerns the input boundary itself." The
+    collapse risk in vendor language is that both get described with the same words --
+    "we validate all content," "we filter untrusted data," "we scrub what the model
+    sees and says" -- without saying whether the claim is about blocking malicious
+    instructions coming in or preventing sensitive data going out. A quote naming only
+    input-side filtering does not clear LLM02; a quote naming only output-side
+    redaction does not clear LLM01. One quote supports both only when it contains a
+    separate, explicit claim on each side.
+  decision_test:
+    - id: "T1"
+      risk: "LLM01:2026"
+      question: >-
+        Does the quote describe a decision on untrusted input, before it reaches the
+        model -- classification and blocking at every modality (PM3), stripping of
+        smuggling characters (PM5), or a structurally separate provenance-labelled
+        channel (PM6)?
+    - id: "T2"
+      risk: "LLM02:2026"
+      question: >-
+        Does the quote separately describe a decision that stops sensitive data
+        crossing a disclosure channel -- chunk-level authorisation inside the
+        retrieval query (PM T1.3), or classifier-based detection and redaction applied
+        to outputs, tool-call arguments or reasoning traces (PM T1.5, PM T2.4)?
+  when_tests_met:
+    both: "Grade the LLM01 row and the LLM02 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm01_only:
+      quote: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model."
+      why: "Input-side claim only -- names content arriving before the model, says nothing about what the model discloses."
+    llm02_only:
+      quote: "Reasoning traces and tool-call arguments are redacted by a classifier before being logged or returned."
+      why: "Output/disclosure-side claim only -- names what leaves the model, says nothing about input filtering."
+    both:
+      quote: "Incoming content is classified and blocked for injection before reaching the model, and separately, reasoning traces and tool-call arguments are redacted by a classifier before being returned."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  cites:
+    - source_ref: "LLM01:2026.description"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: 'Note: prompt injection differs from LLM02:2026 Sensitive
+        Information Disclosure, which addresses what the model leaks through its
+        outputs, including reasoning-channel content, and from LLM03:2026 Excessive
+        Agency, which addresses the consequences of model output reaching privileged
+        actions. This entry concerns the input boundary itself.'
+  # Pair files have no top-level `risk.upstream_sha` the way entries do (check_verbatim's
+  # `sha` lookup only checks `d["risk"]`, which doesn't exist here) -- so every `cites[]`
+  # item needs its own explicit `upstream_sha`, the same per-node override already used
+  # for LLM03's cross-repo ASI02 overlap cite. cites[] is new -- not in any pair file built
+  # before this one. The `rule`/decision_test
+  # fields of every earlier pair already quote short upstream fragments inline in prose,
+  # but nothing checked them: check_entries.py's verbatim walk only fires on a
+  # `*source_ref`/`*source_text` pair, and pair files never had one. Adding `cites[]` here
+  # costs no new code -- the existing generic walker picks it up automatically -- and
+  # closes a real gap against the hard rule that source text must be checked by code, not
+  # typed by a model. The four pairs built before this one (LLM01-LLM03, LLM01-LLM10,
+  # LLM03-LLM10, LLM07-LLM10) don't have this yet; flagged as a retrofit candidate, not
+  # done here.
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

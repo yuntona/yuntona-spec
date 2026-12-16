@@ -81,16 +81,14 @@ boundary:
     context is LLM08:2026, but regulated data inside it is LLM02.'
   register_source_ref: "signal-register.md#LLM02:2026 boundary"
 
-pairs: []
-# No pair file yet. Two candidates, both blocked on more than a missing entry file:
-#   - LLM02 x LLM08 (hidden system context vs. regulated data inside it): the register's
-#     own boundary line draws exactly the kind of orthogonal-axis line the other pairs
-#     in this pilot are built from, but no risks/LLM08-2026.yaml exists.
-#   - LLM02 x ASI (generic "owned by ASI" handoff): the register and this risk's own
-#     upstream description only ever say "ASI" generically, never a specific ASI id.
-#     A specific ASI03:2026/ASI07:2026/ASI10:2026 mapping exists in a source Fabio found
-#     outside the pinned repos ("Appendix A" of the Agentic Top 10); see the chat report
-#     for the edition-mismatch problem found in checking it. Not built pending that.
+pairs:
+  - "LLM01:2026|LLM02:2026"
+  - "LLM02:2026|LLM08:2026"
+  - "LLM02:2026|LLM09:2026"
+# ASI pairs (ASI03:2026, ASI10:2026 both name LLM02 in their own upstream text) are
+# deliberately deferred per Fabio's own sequencing -- LLM Top 10 pairs first, ASI second,
+# and only from the up-to-date ASI entries, not the outdated Appendix A matrix. See
+# tools/entry_pair_schema.md and the chat report.
 
 provenance:
   authored_by: "Yuntona"
