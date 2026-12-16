@@ -92,18 +92,19 @@ of `shown_to_graders`, per design decision 4.
   only a pointer in `risks/LLM03-2026.yaml` -- `pairs/ASI02-LLM03.yaml` doesn't exist,
   ASI stays out of scope until the LLM Top 10 pass is done.
 
-### Retrofit gap: pair-file quotes weren't checked by code until this pass
+### Retrofit gap: pair-file quotes weren't checked by code -- now closed
 
 Every pair's `rule`/`decision_test` quotes a short upstream fragment inline, in prose,
 to ground the pair -- but `check_entries.py`'s verbatim check only ever fires on a
-`*source_ref`/`*source_text` pair, and no pair file had one before this pass. That
-means the four pairs built first (`LLM01-LLM03`, `LLM01-LLM10`, `LLM03-LLM10`,
-`LLM07-LLM10`) have hand-typed OWASP quotes in their `rule` text that were never
+`*source_ref`/`*source_text` pair, and no pair file had one before the LLM Top 10 pass.
+That meant the four pairs built first (`LLM01-LLM03`, `LLM01-LLM10`, `LLM03-LLM10`,
+`LLM07-LLM10`) had hand-typed OWASP quotes in their `rule` text that were never
 checked by code -- a real gap against the hard rule that source text must be
-extracted and checked by code, never typed by a model. Every pair built in this pass
-has a `cites[]` list instead, which the existing generic walker picks up for free (no
-new code). The four earlier pairs are not retrofitted yet -- flagged as a follow-up,
-not done silently alongside this.
+extracted and checked by code, never typed by a model. Retrofitted (2026-12-16):
+`LLM01-LLM10`, `LLM03-LLM10`, `LLM07-LLM10` each got a `cites[]` list for the quotes
+their `rule` already used. `LLM01-LLM03` got no `cites[]` -- checked, and its `rule`
+never quotes OWASP text in quotation marks; its actual grounding already lives in,
+and is already checked against, `risks/LLM01-2026.yaml`'s own `read_with` field.
 
 Pair files have no single `risk.upstream_sha` the way entries do, so
 `check_verbatim()`'s sha lookup (which only ever read `d["risk"]["upstream_sha"]`)
