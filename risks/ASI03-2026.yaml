@@ -69,6 +69,11 @@ considered_not_chosen:
 
 pairs:
   - "ASI02:2026|ASI03:2026"
+  - "ASI03:2026|ASI07:2026"
+# ASI03-ASI07 is one-directional (ASI03's own boundary doesn't name ASI07 back) but
+# explicit on ASI07's side, both register and upstream (see risks/ASI07-2026.yaml):
+# "This differs from ASI03 (Identity & Privilege Abuse), which focuses on credential
+# and permissions misuse."
 # ASI02-ASI03 is the strongest-grounded pair in this pilot so far: register boundary on
 # both sides (ASI02's own boundary names ASI03 for "privilege escalation or credential
 # inheritance"; ASI03's own boundary names ASI02 for "unintended or unsafe use of already

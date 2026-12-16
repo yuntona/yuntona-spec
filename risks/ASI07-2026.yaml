@@ -1,0 +1,91 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "ASI07:2026"
+  framework: "OWASP Top 10 for Agentic Applications"
+  edition: 2026
+  title: "Insecure Inter-Agent Communication"
+  upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+
+scope:
+  source_ref: "ASI07:2026.description"
+  source_text: "Multi-agent systems depend on continuous communication
+    between autonomous agents that coordinate via APIs, message buses, and
+    shared memory, significantly expanding the attack surface."
+
+primary_signals:
+  - id: "ASI07-SIG-1"
+    statement: "Each inter-agent message is authenticated to an agent
+      identity and integrity-checked (signed, payload and context hashed),
+      and replays are rejected. All three are needed. A signature over each
+      message is the integrity check; hashing need not be named separately."
+    register_source_ref: "signal-register.md#ASI07:2026 primary signal"
+    register_source_text: "Each inter-agent message is authenticated to an
+      agent identity and integrity-checked (signed, payload and context
+      hashed), and replays are rejected. All three are needed. A signature
+      over each message is the integrity check; hashing need not be named
+      separately."
+    cites:
+      - source_ref: "ASI07:2026 PM1"
+        source_text: "1. Secure agent channels: Use end-to-end encryption
+          with per-agent credentials and mutual authentication. Enforce PKI
+          certificate pinning, forward secrecy, and regular protocol
+          reviews to prevent interception or spoofing."
+      - source_ref: "ASI07:2026 PM2"
+        source_text: "2. Message integrity and semantic protection:
+          Digitally sign messages, hash both payload and context, and
+          validate for hidden or modified natural-language instructions.
+          Apply natural-language-aware sanitization and intent-diffing to
+          detect goal tampering, parameter tampering, and hidden or modified
+          natural-language instructions."
+      - source_ref: "ASI07:2026 PM3"
+        source_text: "3. Agent-aware anti-replay: Protect all exchanges with
+          nonces, session identifiers, and timestamps tied to task windows.
+          Maintain short-term message fingerprints or state hashes to
+          detect cross-context replays."
+
+does_not_clear:
+  statement: "Transport encryption alone, such as generic TLS without
+    per-agent identity (SL-ENC). Monitoring routing flows (PM7, SL-LOG).
+    Signed and authenticated messages without replay rejection: a validly
+    signed message can be sent again. Mutual authentication when a
+    connection is set up does not reject replayed messages. *Register 4:
+    added after graders split on whether signed messages without replay
+    rejection meet the signal.*"
+  register_source_ref: "signal-register.md#ASI07:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: 'Credential and permission misuse is ASI03; stored knowledge
+    corruption is ASI06. ASI07 is "compromising real-time messages between
+    agents."'
+  register_source_ref: "signal-register.md#ASI07:2026 boundary"
+
+considered_not_chosen:
+  statement: "Protocol pinning and downgrade rejection (PM6); attested
+    registries and signed agent cards (PM8). Candidates for a second
+    primary."
+  register_source_ref: "signal-register.md#ASI07:2026 considered, not chosen"
+
+pairs:
+  - "ASI03:2026|ASI07:2026"
+  - "ASI06:2026|ASI07:2026"
+# Both one-directional at the register level (neither ASI03's nor ASI06's own boundary
+# names ASI07 back) but explicit and corroborated by this entry's own upstream
+# description, which names both by identifier directly: "This differs from ASI03
+# (Identity & Privilege Abuse), which focuses on credential and permissions misuse, and
+# ASI06 (Memory & Context Poisoning), which targets stored knowledge corruption." Same
+# standard as ASI06-LLM01 (also one-directional, also confirmed in both register and
+# upstream prose on this entry's own side).
+#
+# Appendix A (LLM repo) lists LLM08 as mapping to ASI07, but ASI07's own description
+# never names LLM08, Hidden Context Exposure, or anything about embeddings/context
+# leakage anywhere -- not building on Appendix A alone without boundary-level support,
+# same standard applied to ASI03-LLM01/LLM03 earlier.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

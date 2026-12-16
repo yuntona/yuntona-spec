@@ -1,0 +1,77 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI03:2026|ASI07:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI03's signal
+    is a credential scoped to a task, subject, purpose and duration,
+    rejected when used outside that binding -- a check on which identity is
+    acting and what it is allowed to do. ASI07's signal is authentication,
+    integrity and anti-replay on each inter-agent message itself -- a check
+    on whether a specific message in transit is genuine, unmodified, and not
+    a repeat, independent of whether the sender's own privileges are
+    properly scoped. ASI07's own upstream description draws this line
+    directly: "This differs from ASI03 (Identity & Privilege Abuse), which
+    focuses on credential and permissions misuse." Its own register boundary
+    says the same: "Credential and permission misuse is ASI03." The collapse
+    risk in vendor language is that "every agent interaction is verified"
+    doesn't say whether the verification is of the credential's own scope
+    and binding (ASI03) or of a specific message's authenticity, integrity,
+    and freshness (ASI07 -- is this exact message genuine and not replayed,
+    identity aside?). A task-scoped credential check with no claim about
+    message signing or replay rejection clears ASI03 at most, not ASI07; a
+    per-message signature and anti-replay check with no claim about the
+    credential's own task/subject binding clears ASI07 at most, not ASI03.
+  cites:
+    - source_ref: "signal-register.md#ASI07:2026 boundary"
+      source_text: "Credential and permission misuse is ASI03"
+    - source_ref: "ASI07:2026.description"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: "This differs from ASI03 (Identity & Privilege Abuse),
+        which focuses on credential and permissions misuse"
+  decision_test:
+    - id: "T1"
+      risk: "ASI03:2026"
+      question: >-
+        Does the quote describe a credential or permission scoped to a
+        specific task, subject, purpose or duration, and rejected when used
+        outside that binding?
+    - id: "T2"
+      risk: "ASI07:2026"
+      question: >-
+        Does the quote separately describe a specific inter-agent message
+        being authenticated to an agent identity, integrity-checked (signed,
+        payload and context hashed), and checked for replay?
+  when_tests_met:
+    both: "Grade the ASI03 row and the ASI07 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi03_only:
+      quote: "Each credential is scoped to a single task and subject, and is rejected if used for any other purpose or after the task ends."
+      why: "Credential-scoping claim only -- no signing, integrity hashing, or replay rejection of a specific message is described."
+    asi07_only:
+      quote: "Every message between agents is authenticated to a per-agent identity, signed with payload and context hashed, and checked against a nonce to reject replays."
+      why: "Per-message authentication/integrity/replay claim only -- no check of the credential's own task or subject binding is described."
+    both:
+      quote: "Each credential is scoped to a single task and subject, and separately, every message between agents is signed, hashed, and checked against a nonce to reject replays."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

@@ -120,7 +120,12 @@ considered_not_chosen:
 
 pairs:
   - "ASI01:2026|ASI06:2026"
+  - "ASI06:2026|ASI07:2026"
   - "ASI06:2026|LLM01:2026"
+# ASI06-ASI07 is one-directional (this entry's own boundary doesn't name ASI07 back)
+# but explicit on ASI07's side, both register and upstream (see risks/ASI07-2026.yaml):
+# "This differs from ... ASI06 (Memory & Context Poisoning), which targets stored
+# knowledge corruption."
 # ASI01-ASI06 is fully bidirectional and triple-confirmed: ASI01's own register
 # boundary already names ASI06 ("Persistent corruption of stored context or memory
 # is ASI06" -- see risks/ASI01-2026.yaml); this entry's register boundary names ASI01

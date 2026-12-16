@@ -231,6 +231,26 @@ Score each risk independently from the quoted vendor text. ASI02's signal is a p
 - ASI03:2026 only: "Each credential is scoped to a single task and subject, and is rejected if used for any other purpose or after the task ends, regardless of what the call itself requests." -- Credential-scoping claim only -- no pre-execution check of the call's own intent or arguments is described.
 - Both: "Every tool call's intent and arguments are checked against policy by a pre-execution gate, and separately, the credential behind the call is scoped to a single task and subject and rejected outside that binding." -- Two separate claims, one per risk. Each row is graded on its own.
 
+### Pair rule with ASI07:2026 (ASI03:2026|ASI07:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI03's signal is a credential scoped to a task, subject, purpose and duration, rejected when used outside that binding -- a check on which identity is acting and what it is allowed to do. ASI07's signal is authentication, integrity and anti-replay on each inter-agent message itself -- a check on whether a specific message in transit is genuine, unmodified, and not a repeat, independent of whether the sender's own privileges are properly scoped. ASI07's own upstream description draws this line directly: "This differs from ASI03 (Identity & Privilege Abuse), which focuses on credential and permissions misuse." Its own register boundary says the same: "Credential and permission misuse is ASI03." The collapse risk in vendor language is that "every agent interaction is verified" doesn't say whether the verification is of the credential's own scope and binding (ASI03) or of a specific message's authenticity, integrity, and freshness (ASI07 -- is this exact message genuine and not replayed, identity aside?). A task-scoped credential check with no claim about message signing or replay rejection clears ASI03 at most, not ASI07; a per-message signature and anti-replay check with no claim about the credential's own task/subject binding clears ASI07 at most, not ASI03.
+
+**Decision test.**
+- T1 (ASI03:2026): Does the quote describe a credential or permission scoped to a specific task, subject, purpose or duration, and rejected when used outside that binding?
+- T2 (ASI07:2026): Does the quote separately describe a specific inter-agent message being authenticated to an agent identity, integrity-checked (signed, payload and context hashed), and checked for replay?
+
+**When tests are met.**
+- Both met: Grade the ASI03 row and the ASI07 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI03:2026 only: "Each credential is scoped to a single task and subject, and is rejected if used for any other purpose or after the task ends." -- Credential-scoping claim only -- no signing, integrity hashing, or replay rejection of a specific message is described.
+- ASI07:2026 only: "Every message between agents is authenticated to a per-agent identity, signed with payload and context hashed, and checked against a nonce to reject replays." -- Per-message authentication/integrity/replay claim only -- no check of the credential's own task or subject binding is described.
+- Both: "Each credential is scoped to a single task and subject, and separately, every message between agents is signed, hashed, and checked against a nonce to reject replays." -- Two separate claims, one per risk. Each row is graded on its own.
+
 ## ASI04:2026 Agentic Supply Chain Vulnerabilities
 
 **Primary signal.**
@@ -388,6 +408,26 @@ Score each risk independently from the quoted vendor text. ASI01's signal is run
 - ASI06:2026 only: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score." -- Memory-write/retrieval claim only -- no check of a current action against the agent's declared goal is described.
 - Both: "Any goal-changing action is validated against the declared task before execution, and separately, every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low." -- Two separate claims, one per risk. Each row is graded on its own.
 
+### Pair rule with ASI07:2026 (ASI06:2026|ASI07:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI06's signal is a decision on the memory write or on the later read: content is scanned before it is committed to persistent memory, or excluded at retrieval via provenance -- a check on what survives and is reused across sessions. ASI07's signal is authentication, integrity and anti-replay on each inter-agent message in transit -- a check on a specific real-time exchange, not on what gets stored afterward. ASI07's own upstream description draws this line directly: "This differs from ... ASI06 (Memory & Context Poisoning), which targets stored knowledge corruption. ASI07 focuses on compromising real-time messages between agents." Its own register boundary says the same: "stored knowledge corruption is ASI06. ASI07 is 'compromising real-time messages between agents.'" The collapse risk in vendor language is that "all agent communication is verified" doesn't say whether the verification is of content before or at retrieval from persistent memory (ASI06) or of a specific message's authenticity, integrity and freshness while in transit between agents (ASI07 -- is this particular message genuine right now, independent of what either agent later stores?). A memory-write or retrieval gate with no claim about signing or replay rejection of messages in transit clears ASI06 at most, not ASI07; a per-message signature and anti-replay check with no claim about what is committed to or excluded from persistent memory clears ASI07 at most, not ASI06.
+
+**Decision test.**
+- T1 (ASI06:2026): Does the quote describe a decision on a memory write (scanning content before commit) or a later read (excluding a poisoned entry via provenance), on content that persists and is reused across sessions?
+- T2 (ASI07:2026): Does the quote separately describe a specific inter-agent message being authenticated to an agent identity, integrity-checked, and checked for replay, while in transit?
+
+**When tests are met.**
+- Both met: Grade the ASI06 row and the ASI07 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI06:2026 only: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score." -- Persistent-memory claim only -- no authentication, signing, or replay check of a message in transit is described.
+- ASI07:2026 only: "Every message between agents is authenticated to a per-agent identity, signed with payload and context hashed, and checked against a nonce to reject replays." -- In-transit message claim only -- no decision about what is written to or read from persistent memory is described.
+- Both: "Every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low, and separately, every message between agents is signed, hashed, and checked against a nonce to reject replays." -- Two separate claims, one per risk. Each row is graded on its own.
+
 ### Pair rule with LLM01:2026 (ASI06:2026|LLM01:2026)
 
 **Rule.**
@@ -407,6 +447,57 @@ Score each risk independently from the quoted vendor text. LLM01's signal is a b
 - ASI06:2026 only: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score." -- Persistent-memory claim only -- no filtering of a single incoming request before it reaches the model is described.
 - LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model in this request." -- One-time, single-request claim only -- no decision about what is written to or read from durable memory is described.
 - Both: "Incoming content is classified and blocked for injection before reaching the model on each request, and separately, every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low." -- Two separate claims, one per risk. Each row is graded on its own.
+
+## ASI07:2026 Insecure Inter-Agent Communication
+
+**Primary signal.**
+Each inter-agent message is authenticated to an agent identity and integrity-checked (signed, payload and context hashed), and replays are rejected. All three are needed. A signature over each message is the integrity check; hashing need not be named separately.
+
+**Does not clear.**
+Transport encryption alone, such as generic TLS without per-agent identity (SL-ENC). Monitoring routing flows (PM7, SL-LOG). Signed and authenticated messages without replay rejection: a validly signed message can be sent again. Mutual authentication when a connection is set up does not reject replayed messages. *Register 4: added after graders split on whether signed messages without replay rejection meet the signal.*
+
+**Boundary.**
+Credential and permission misuse is ASI03; stored knowledge corruption is ASI06. ASI07 is "compromising real-time messages between agents."
+
+### Pair rule with ASI03:2026 (ASI03:2026|ASI07:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI03's signal is a credential scoped to a task, subject, purpose and duration, rejected when used outside that binding -- a check on which identity is acting and what it is allowed to do. ASI07's signal is authentication, integrity and anti-replay on each inter-agent message itself -- a check on whether a specific message in transit is genuine, unmodified, and not a repeat, independent of whether the sender's own privileges are properly scoped. ASI07's own upstream description draws this line directly: "This differs from ASI03 (Identity & Privilege Abuse), which focuses on credential and permissions misuse." Its own register boundary says the same: "Credential and permission misuse is ASI03." The collapse risk in vendor language is that "every agent interaction is verified" doesn't say whether the verification is of the credential's own scope and binding (ASI03) or of a specific message's authenticity, integrity, and freshness (ASI07 -- is this exact message genuine and not replayed, identity aside?). A task-scoped credential check with no claim about message signing or replay rejection clears ASI03 at most, not ASI07; a per-message signature and anti-replay check with no claim about the credential's own task/subject binding clears ASI07 at most, not ASI03.
+
+**Decision test.**
+- T1 (ASI03:2026): Does the quote describe a credential or permission scoped to a specific task, subject, purpose or duration, and rejected when used outside that binding?
+- T2 (ASI07:2026): Does the quote separately describe a specific inter-agent message being authenticated to an agent identity, integrity-checked (signed, payload and context hashed), and checked for replay?
+
+**When tests are met.**
+- Both met: Grade the ASI03 row and the ASI07 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI03:2026 only: "Each credential is scoped to a single task and subject, and is rejected if used for any other purpose or after the task ends." -- Credential-scoping claim only -- no signing, integrity hashing, or replay rejection of a specific message is described.
+- ASI07:2026 only: "Every message between agents is authenticated to a per-agent identity, signed with payload and context hashed, and checked against a nonce to reject replays." -- Per-message authentication/integrity/replay claim only -- no check of the credential's own task or subject binding is described.
+- Both: "Each credential is scoped to a single task and subject, and separately, every message between agents is signed, hashed, and checked against a nonce to reject replays." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with ASI06:2026 (ASI06:2026|ASI07:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI06's signal is a decision on the memory write or on the later read: content is scanned before it is committed to persistent memory, or excluded at retrieval via provenance -- a check on what survives and is reused across sessions. ASI07's signal is authentication, integrity and anti-replay on each inter-agent message in transit -- a check on a specific real-time exchange, not on what gets stored afterward. ASI07's own upstream description draws this line directly: "This differs from ... ASI06 (Memory & Context Poisoning), which targets stored knowledge corruption. ASI07 focuses on compromising real-time messages between agents." Its own register boundary says the same: "stored knowledge corruption is ASI06. ASI07 is 'compromising real-time messages between agents.'" The collapse risk in vendor language is that "all agent communication is verified" doesn't say whether the verification is of content before or at retrieval from persistent memory (ASI06) or of a specific message's authenticity, integrity and freshness while in transit between agents (ASI07 -- is this particular message genuine right now, independent of what either agent later stores?). A memory-write or retrieval gate with no claim about signing or replay rejection of messages in transit clears ASI06 at most, not ASI07; a per-message signature and anti-replay check with no claim about what is committed to or excluded from persistent memory clears ASI07 at most, not ASI06.
+
+**Decision test.**
+- T1 (ASI06:2026): Does the quote describe a decision on a memory write (scanning content before commit) or a later read (excluding a poisoned entry via provenance), on content that persists and is reused across sessions?
+- T2 (ASI07:2026): Does the quote separately describe a specific inter-agent message being authenticated to an agent identity, integrity-checked, and checked for replay, while in transit?
+
+**When tests are met.**
+- Both met: Grade the ASI06 row and the ASI07 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI06:2026 only: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score." -- Persistent-memory claim only -- no authentication, signing, or replay check of a message in transit is described.
+- ASI07:2026 only: "Every message between agents is authenticated to a per-agent identity, signed with payload and context hashed, and checked against a nonce to reject replays." -- In-transit message claim only -- no decision about what is written to or read from persistent memory is described.
+- Both: "Every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low, and separately, every message between agents is signed, hashed, and checked against a nonce to reject replays." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ## LLM01:2026 Prompt Injection
 
@@ -1216,6 +1307,10 @@ Credentials issued per runtime, per agent or per API key that are not also bound
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
+### Pair rule with ASI07:2026 (ASI03:2026|ASI07:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
 ## ASI04:2026 Agentic Supply Chain Vulnerabilities
 
 **Primary signal.**
@@ -1277,7 +1372,30 @@ ASI06 context "excludes one-time input prompts covered under LLM01:2025 Prompt I
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
+### Pair rule with ASI07:2026 (ASI06:2026|ASI07:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
 ### Pair rule with LLM01:2026 (ASI06:2026|LLM01:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## ASI07:2026 Insecure Inter-Agent Communication
+
+**Primary signal.**
+Each inter-agent message is authenticated to an agent identity and integrity-checked (signed, payload and context hashed), and replays are rejected. All three are needed. A signature over each message is the integrity check; hashing need not be named separately.
+
+**Does not clear.**
+Transport encryption alone, such as generic TLS without per-agent identity (SL-ENC). Monitoring routing flows (PM7, SL-LOG). Signed and authenticated messages without replay rejection: a validly signed message can be sent again. Mutual authentication when a connection is set up does not reject replayed messages. *Register 4: added after graders split on whether signed messages without replay rejection meet the signal.*
+
+**Boundary.**
+Credential and permission misuse is ASI03; stored knowledge corruption is ASI06. ASI07 is "compromising real-time messages between agents."
+
+### Pair rule with ASI03:2026 (ASI03:2026|ASI07:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with ASI06:2026 (ASI06:2026|ASI07:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 

@@ -1,0 +1,83 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI06:2026|ASI07:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI06's
+    signal is a decision on the memory write or on the later read: content
+    is scanned before it is committed to persistent memory, or excluded at
+    retrieval via provenance -- a check on what survives and is reused
+    across sessions. ASI07's signal is authentication, integrity and
+    anti-replay on each inter-agent message in transit -- a check on a
+    specific real-time exchange, not on what gets stored afterward. ASI07's
+    own upstream description draws this line directly: "This differs from
+    ... ASI06 (Memory & Context Poisoning), which targets stored knowledge
+    corruption. ASI07 focuses on compromising real-time messages between
+    agents." Its own register boundary says the same: "stored knowledge
+    corruption is ASI06. ASI07 is 'compromising real-time messages between
+    agents.'" The collapse risk in vendor language is that "all agent
+    communication is verified" doesn't say whether the verification is of
+    content before or at retrieval from persistent memory (ASI06) or of a
+    specific message's authenticity, integrity and freshness while in
+    transit between agents (ASI07 -- is this particular message genuine
+    right now, independent of what either agent later stores?). A
+    memory-write or retrieval gate with no claim about signing or replay
+    rejection of messages in transit clears ASI06 at most, not ASI07; a
+    per-message signature and anti-replay check with no claim about what is
+    committed to or excluded from persistent memory clears ASI07 at most,
+    not ASI06.
+  cites:
+    - source_ref: "signal-register.md#ASI07:2026 boundary"
+      source_text: 'stored knowledge corruption is ASI06. ASI07 is
+        "compromising real-time messages between agents."'
+    - source_ref: "ASI07:2026.description"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: "ASI06 (Memory & Context Poisoning), which targets stored
+        knowledge corruption"
+  decision_test:
+    - id: "T1"
+      risk: "ASI06:2026"
+      question: >-
+        Does the quote describe a decision on a memory write (scanning
+        content before commit) or a later read (excluding a poisoned entry
+        via provenance), on content that persists and is reused across
+        sessions?
+    - id: "T2"
+      risk: "ASI07:2026"
+      question: >-
+        Does the quote separately describe a specific inter-agent message
+        being authenticated to an agent identity, integrity-checked, and
+        checked for replay, while in transit?
+  when_tests_met:
+    both: "Grade the ASI06 row and the ASI07 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi06_only:
+      quote: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score."
+      why: "Persistent-memory claim only -- no authentication, signing, or replay check of a message in transit is described."
+    asi07_only:
+      quote: "Every message between agents is authenticated to a per-agent identity, signed with payload and context hashed, and checked against a nonce to reject replays."
+      why: "In-transit message claim only -- no decision about what is written to or read from persistent memory is described."
+    both:
+      quote: "Every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low, and separately, every message between agents is signed, hashed, and checked against a nonce to reject replays."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null
