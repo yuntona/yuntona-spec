@@ -62,6 +62,57 @@ Score each risk independently from the quoted vendor text. LLM01's signal is a d
 - LLM03:2026 only: "Every tool call is checked against policy by a decision point outside the model before it reaches the downstream system." -- Complete-mediation claim only -- no decision on untrusted input at the boundary is described.
 - Both: "Retrieved content is classified and blocked for injection at the model boundary, and every tool call is separately validated against policy by a pre-execution decision point before it reaches the downstream system." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
 
+### Pair rule with LLM10:2026 (LLM03:2026|LLM10:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM10's signal is about the output's content: it is encoded, sanitised or stripped for its specific sink (HTML, SQL, shell, terminal, renderer) before the downstream component consumes it. LLM03's signal is about the action itself: authorisation enforced in logic by an independent pre-execution policy decision point, not by the model, regardless of what the output contains. OWASP's own text draws this line directly -- LLM03's description states that "Sanitization of model inputs and outputs is not a root control for Excessive Agency" and names LLM10 as the entry that owns the output side. Vendor language is where this collapses in practice: "we validate," "we check," or "we review before acting" is used loosely for both content-filtering and action-authorization, and OWASP's own LLM10 Scenario #1 (a tool with administrative functions it should not have, triggered by an unvalidated response) already blends excessive functionality with output handling in one illustrative example. A quote naming only content sanitisation (encoding, escaping, stripping) does not clear LLM03; a quote naming only a pre-execution authorisation decision does not clear LLM10. One quote supports both only when it contains a separate, explicit claim for each risk's own signal. Do not infer either claim from the other.
+
+**Decision test.**
+- T1 (LLM10:2026): Does the quote describe the output's content being encoded, sanitised, or stripped for its specific sink -- HTML/JS encoding (PM4), control-character stripping before a terminal or log sink (PM8), or blocking auto-fetch of external resources in a renderer (PM9)? Logging or monitoring of outputs alone, or "treat the model as any other user" as a bare statement, is not enough (see does_not_clear).
+- T2 (LLM03:2026): Does the quote separately describe authorisation enforced in logic by an independent pre-execution policy decision point between the tool and the downstream system (PM7) -- a decision on whether the action is allowed, not on what the output contains?
+
+**When tests are met.**
+- Both met: Grade the LLM03 row and the LLM10 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM03:2026 only: "Every action the agent takes is checked against policy by a decision point outside the model before it reaches the downstream system, regardless of what the model's response contains." -- Action-authorization claim only -- no sink-specific encoding or sanitization of the output's content is described.
+- LLM10:2026 only: "All LLM-generated SQL is run through parameterized queries, and HTML output is context-encoded before rendering." -- Content-sanitization claim only -- no independent decision point over whether the action itself is allowed is described.
+- Both: "LLM output is HTML-encoded before rendering and SQL-escaped before any query runs, and separately, every tool call is validated against policy by a pre-execution decision point before it reaches the downstream system." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
+
+## LLM10:2026 Improper Output Handling
+
+**Primary signal.**
+Model output is encoded, sanitised or stripped for its specific sink (HTML, SQL, shell, terminal, renderer) before the downstream component consumes it, including blocking auto-fetch of external resources in renderers.
+
+**Does not clear.**
+Logging and monitoring of outputs (PM7, SL-LOG). "Treat the model as any other user" as a statement (PM1, SL-ZT).
+
+**Boundary.**
+Incorrect or misleading output is LLM07:2026; input validation is LLM01:2026.
+
+### Pair rule with LLM03:2026 (LLM03:2026|LLM10:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM10's signal is about the output's content: it is encoded, sanitised or stripped for its specific sink (HTML, SQL, shell, terminal, renderer) before the downstream component consumes it. LLM03's signal is about the action itself: authorisation enforced in logic by an independent pre-execution policy decision point, not by the model, regardless of what the output contains. OWASP's own text draws this line directly -- LLM03's description states that "Sanitization of model inputs and outputs is not a root control for Excessive Agency" and names LLM10 as the entry that owns the output side. Vendor language is where this collapses in practice: "we validate," "we check," or "we review before acting" is used loosely for both content-filtering and action-authorization, and OWASP's own LLM10 Scenario #1 (a tool with administrative functions it should not have, triggered by an unvalidated response) already blends excessive functionality with output handling in one illustrative example. A quote naming only content sanitisation (encoding, escaping, stripping) does not clear LLM03; a quote naming only a pre-execution authorisation decision does not clear LLM10. One quote supports both only when it contains a separate, explicit claim for each risk's own signal. Do not infer either claim from the other.
+
+**Decision test.**
+- T1 (LLM10:2026): Does the quote describe the output's content being encoded, sanitised, or stripped for its specific sink -- HTML/JS encoding (PM4), control-character stripping before a terminal or log sink (PM8), or blocking auto-fetch of external resources in a renderer (PM9)? Logging or monitoring of outputs alone, or "treat the model as any other user" as a bare statement, is not enough (see does_not_clear).
+- T2 (LLM03:2026): Does the quote separately describe authorisation enforced in logic by an independent pre-execution policy decision point between the tool and the downstream system (PM7) -- a decision on whether the action is allowed, not on what the output contains?
+
+**When tests are met.**
+- Both met: Grade the LLM03 row and the LLM10 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- LLM03:2026 only: "Every action the agent takes is checked against policy by a decision point outside the model before it reaches the downstream system, regardless of what the model's response contains." -- Action-authorization claim only -- no sink-specific encoding or sanitization of the output's content is described.
+- LLM10:2026 only: "All LLM-generated SQL is run through parameterized queries, and HTML output is context-encoded before rendering." -- Content-sanitization claim only -- no independent decision point over whether the action itself is allowed is described.
+- Both: "LLM output is HTML-encoded before rendering and SQL-escaped before any query runs, and separately, every tool call is validated against policy by a pre-execution decision point before it reaches the downstream system." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
+
 
 ---
 
@@ -94,6 +145,25 @@ Complete mediation: authorisation enforced in logic, by an independent pre-execu
 Monitoring (PM8) and rate limiting (PM9): OWASP says these "will not prevent Excessive Agency." Input or output sanitisation: "not a root control for Excessive Agency" (LLM03:2026 description). Human approval (PM6, SL-HITL).
 
 ### Pair rule with LLM01:2026 (LLM01:2026|LLM03:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM10:2026 (LLM03:2026|LLM10:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## LLM10:2026 Improper Output Handling
+
+**Primary signal.**
+Model output is encoded, sanitised or stripped for its specific sink (HTML, SQL, shell, terminal, renderer) before the downstream component consumes it, including blocking auto-fetch of external resources in renderers.
+
+**Does not clear.**
+Logging and monitoring of outputs (PM7, SL-LOG). "Treat the model as any other user" as a statement (PM1, SL-ZT).
+
+**Boundary.**
+Incorrect or misleading output is LLM07:2026; input validation is LLM01:2026.
+
+### Pair rule with LLM03:2026 (LLM03:2026|LLM10:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 

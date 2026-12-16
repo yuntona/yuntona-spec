@@ -81,10 +81,15 @@ def render_pair_for(risk_id, pair_id, pdata, proposed_by):
                 f"- Neither met: {wtm['neither']}", ""]
     if "examples" in shown:
         ex = pair["examples"]
-        out += ["**Examples (illustrations only -- never citable as evidence).**",
-                f"- {pair_id.split('|')[0]} only: \"{ex['llm01_only']['quote']}\" -- {ex['llm01_only']['why']}",
-                f"- {pair_id.split('|')[1]} only: \"{ex['llm03_only']['quote']}\" -- {ex['llm03_only']['why']}",
-                f"- Both: \"{ex['both']['quote']}\" -- {ex['both']['why']}", ""]
+        out += ["**Examples (illustrations only -- never citable as evidence).**"]
+        for side in pair_id.split("|"):
+            # Example keys follow "<risk code, lowercase, no :year>_only" (llm01_only,
+            # asi02_only, ...) -- derived from the pair id, not hardcoded, so this works
+            # for any pair's risk codes.
+            key = f"{side.split(':')[0].lower()}_only"
+            out.append(f"- {side} only: \"{ex[key]['quote']}\" -- {ex[key]['why']}")
+        out.append(f"- Both: \"{ex['both']['quote']}\" -- {ex['both']['why']}")
+        out.append("")
     return out
 
 

@@ -75,6 +75,7 @@ overlap:
 
 pairs:
   - "LLM01:2026|LLM03:2026"
+  - "LLM03:2026|LLM10:2026"
   # LLM03 also has a register-documented overlap with ASI02:2026 (see `overlap` above) and
   # a "Considered, not chosen" note that references its own PM1-PM4, not another risk. No
   # pairs/ASI02-LLM03.yaml in this pilot -- see `overlap`.

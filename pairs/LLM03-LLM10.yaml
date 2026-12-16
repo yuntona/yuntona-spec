@@ -1,0 +1,72 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "LLM03:2026|LLM10:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM10's signal is about the
+    output's content: it is encoded, sanitised or stripped for its specific sink (HTML,
+    SQL, shell, terminal, renderer) before the downstream component consumes it. LLM03's
+    signal is about the action itself: authorisation enforced in logic by an independent
+    pre-execution policy decision point, not by the model, regardless of what the output
+    contains. OWASP's own text draws this line directly -- LLM03's description states
+    that "Sanitization of model inputs and outputs is not a root control for Excessive
+    Agency" and names LLM10 as the entry that owns the output side. Vendor language is
+    where this collapses in practice: "we validate," "we check," or "we review before
+    acting" is used loosely for both content-filtering and action-authorization, and
+    OWASP's own LLM10 Scenario #1 (a tool with administrative functions it should not
+    have, triggered by an unvalidated response) already blends excessive functionality
+    with output handling in one illustrative example. A quote naming only content
+    sanitisation (encoding, escaping, stripping) does not clear LLM03; a quote naming only
+    a pre-execution authorisation decision does not clear LLM10. One quote supports both
+    only when it contains a separate, explicit claim for each risk's own signal. Do not
+    infer either claim from the other.
+  decision_test:
+    - id: "T1"
+      risk: "LLM10:2026"
+      question: >-
+        Does the quote describe the output's content being encoded, sanitised, or
+        stripped for its specific sink -- HTML/JS encoding (PM4), control-character
+        stripping before a terminal or log sink (PM8), or blocking auto-fetch of external
+        resources in a renderer (PM9)? Logging or monitoring of outputs alone, or "treat
+        the model as any other user" as a bare statement, is not enough (see
+        does_not_clear).
+    - id: "T2"
+      risk: "LLM03:2026"
+      question: >-
+        Does the quote separately describe authorisation enforced in logic by an
+        independent pre-execution policy decision point between the tool and the
+        downstream system (PM7) -- a decision on whether the action is allowed, not on
+        what the output contains?
+  when_tests_met:
+    both: "Grade the LLM03 row and the LLM10 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    llm10_only:
+      quote: "All LLM-generated SQL is run through parameterized queries, and HTML output is context-encoded before rendering."
+      why: "Content-sanitization claim only -- no independent decision point over whether the action itself is allowed is described."
+    llm03_only:
+      quote: "Every action the agent takes is checked against policy by a decision point outside the model before it reaches the downstream system, regardless of what the model's response contains."
+      why: "Action-authorization claim only -- no sink-specific encoding or sanitization of the output's content is described."
+    both:
+      quote: "LLM output is HTML-encoded before rendering and SQL-escaped before any query runs, and separately, every tool call is validated against policy by a pre-execution decision point before it reaches the downstream system."
+      why: "Two separate claims, one per risk's own signal. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null
