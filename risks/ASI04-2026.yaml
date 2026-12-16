@@ -54,6 +54,7 @@ considered_not_chosen:
 
 pairs:
   - "ASI02:2026|ASI04:2026"
+  - "ASI04:2026|ASI05:2026"
   - "ASI04:2026|LLM04:2026"
 # Both bidirectional at the register level -- the strongest grounding standard in this
 # pilot. ASI02's own boundary names ASI04 ("a tool that is malicious at source is
@@ -65,11 +66,14 @@ pairs:
 # Vulnerabilities" (= LLM04:2026 under the renumbering) but that citation isn't needed --
 # the register-level bidirectional grounding above is cleaner and doesn't require the
 # 2025->2026 translation.
-# Not built: ASI04-ASI05 (ASI05's own register boundary names ASI04-style supply-chain
-# arrival: "Hostile code that runs during package install or import is ASI05
-# (ASI05:2026 CE6), even though the package arrived through the supply chain" -- but
-# risks/ASI05-2026.yaml doesn't exist yet). ASI08's register boundary also names ASI04
-# among several initial-defect risks, and ASI10's boundary names ASI04 among several
+# ASI04-ASI05 is built (see pairs/ASI04-ASI05.yaml) but with weaker grounding than
+# every other pair in this pilot: ASI05's own boundary describes the exact scenario
+# ("Hostile code that runs during package install or import is ASI05 ... even though
+# the package arrived through the supply chain") without naming "ASI04" the identifier.
+# Built on Fabio's explicit instruction after being flagged as too weak to build
+# without checking first.
+# Not built: ASI04-ASI08, ASI04-ASI10. ASI08's register boundary also names ASI04 among
+# several initial-defect risks, and ASI10's boundary names ASI04 among several
 # initial-intrusion risks -- neither ASI08 nor ASI10 exists yet.
 
 provenance:

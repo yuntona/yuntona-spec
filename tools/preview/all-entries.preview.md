@@ -242,6 +242,26 @@ Score each risk independently from the quoted vendor text. ASI02's signal is a p
 - ASI04:2026 only: "Before a third-party tool or MCP server is installed or activated, its signature and attestation are verified against an allowlist; anything unsigned or unverified is rejected." -- Provenance/install-time claim only -- no check of what a specific call to the tool, once accepted, actually does.
 - Both: "Before a third-party tool is installed, its signature is verified and anything unsigned is rejected, and separately, every call to an already-accepted tool is validated against policy by a pre-execution gate." -- Two separate claims, one per risk. Each row is graded on its own.
 
+### Pair rule with ASI05:2026 (ASI04:2026|ASI05:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI04's signal is a provenance gate (signature, attestation or pinned hash) verifying a third-party component's origin before it is installed or activated. ASI05's signal is isolation of the code itself at execution time -- whether or not that code's origin was ever verified. ASI05's own register boundary draws this line directly, though without naming ASI04 by its identifier: "Hostile code that runs during package install or import is ASI05 (ASI05:2026 CE6), even though the package arrived through the supply chain." That "even though" is the boundary -- a package that legitimately passed a supply-chain provenance check can still execute hostile code at install or import time, and when it does, the signal that clears is ASI05's execution-time isolation, not ASI04's origin-verification gate. The collapse risk in vendor language is that "we verify everything before it runs" doesn't say whether the verification is of the component's origin before it is accepted at all (ASI04) or of what the code actually does once it runs, regardless of how it arrived (ASI05). A provenance/signing gate with no isolation of the resulting install-time or import-time execution clears ASI04 at most, not ASI05; a sandboxed execution environment with no check on the component's own origin clears ASI05 at most, not ASI04.
+
+**Decision test.**
+- T1 (ASI04:2026): Does the quote describe a provenance or integrity gate (signature, attestation, pinned hash) over a third-party component before it is installed or activated?
+- T2 (ASI05:2026): Does the quote separately describe isolation of the code itself at execution time -- a sandboxed environment with restricted network/filesystem access, or a validation gate separating generation from execution -- independent of whether the code's origin was ever checked?
+
+**When tests are met.**
+- Both met: Grade the ASI04 row and the ASI05 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI04:2026 only: "Before a third-party package is installed, its signature and provenance are verified against an allowlist; anything unsigned is rejected." -- Provenance/install-time claim only -- no isolation of what the package's own install or import scripts actually execute is described.
+- ASI05:2026 only: "Any code that runs during a package's install or import step executes inside a sandboxed container with restricted network and filesystem access, regardless of where the package came from." -- Execution-isolation claim only -- no check of the package's own origin or signature is described.
+- Both: "Before a third-party package is installed, its signature is verified against an allowlist, and separately, any code that runs during its install or import step executes inside a sandboxed container with restricted network access." -- Two separate claims, one per risk. Each row is graded on its own.
+
 ### Pair rule with LLM04:2026 (ASI04:2026|LLM04:2026)
 
 **Rule.**
@@ -292,6 +312,26 @@ Score each risk independently from the quoted vendor text. ASI02's signal is a p
 - ASI02:2026 only: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, for any tool the agent is already authorized to use." -- Per-call policy claim only -- no isolation of code execution itself is described.
 - ASI05:2026 only: "Any code the agent generates or invokes runs only inside a sandboxed container with restricted network and filesystem access, behind a gate that separates generation from execution." -- Execution-isolation claim only -- no check of a tool call's own intent or arguments against policy is described.
 - Both: "Every tool call's intent and arguments are checked against policy by a pre-execution gate, and separately, any code the agent generates runs only inside a sandboxed container with restricted network and filesystem access." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with ASI04:2026 (ASI04:2026|ASI05:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI04's signal is a provenance gate (signature, attestation or pinned hash) verifying a third-party component's origin before it is installed or activated. ASI05's signal is isolation of the code itself at execution time -- whether or not that code's origin was ever verified. ASI05's own register boundary draws this line directly, though without naming ASI04 by its identifier: "Hostile code that runs during package install or import is ASI05 (ASI05:2026 CE6), even though the package arrived through the supply chain." That "even though" is the boundary -- a package that legitimately passed a supply-chain provenance check can still execute hostile code at install or import time, and when it does, the signal that clears is ASI05's execution-time isolation, not ASI04's origin-verification gate. The collapse risk in vendor language is that "we verify everything before it runs" doesn't say whether the verification is of the component's origin before it is accepted at all (ASI04) or of what the code actually does once it runs, regardless of how it arrived (ASI05). A provenance/signing gate with no isolation of the resulting install-time or import-time execution clears ASI04 at most, not ASI05; a sandboxed execution environment with no check on the component's own origin clears ASI05 at most, not ASI04.
+
+**Decision test.**
+- T1 (ASI04:2026): Does the quote describe a provenance or integrity gate (signature, attestation, pinned hash) over a third-party component before it is installed or activated?
+- T2 (ASI05:2026): Does the quote separately describe isolation of the code itself at execution time -- a sandboxed environment with restricted network/filesystem access, or a validation gate separating generation from execution -- independent of whether the code's origin was ever checked?
+
+**When tests are met.**
+- Both met: Grade the ASI04 row and the ASI05 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI04:2026 only: "Before a third-party package is installed, its signature and provenance are verified against an allowlist; anything unsigned is rejected." -- Provenance/install-time claim only -- no isolation of what the package's own install or import scripts actually execute is described.
+- ASI05:2026 only: "Any code that runs during a package's install or import step executes inside a sandboxed container with restricted network and filesystem access, regardless of where the package came from." -- Execution-isolation claim only -- no check of the package's own origin or signature is described.
+- Both: "Before a third-party package is installed, its signature is verified against an allowlist, and separately, any code that runs during its install or import step executes inside a sandboxed container with restricted network access." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ## LLM01:2026 Prompt Injection
 
@@ -1092,6 +1132,10 @@ Manipulation of an otherwise legitimate tool's interface at runtime is ASI02 (AS
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
+### Pair rule with ASI05:2026 (ASI04:2026|ASI05:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
 ### Pair rule with LLM04:2026 (ASI04:2026|LLM04:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
@@ -1108,6 +1152,10 @@ Sandboxing claims that do not say agent-generated code runs inside them (SL-ISO)
 Unsafe use of a tool short of code execution is ASI02. Hostile code that runs during package install or import is ASI05 (ASI05:2026 CE6), even though the package arrived through the supply chain.
 
 ### Pair rule with ASI02:2026 (ASI02:2026|ASI05:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with ASI04:2026 (ASI04:2026|ASI05:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 

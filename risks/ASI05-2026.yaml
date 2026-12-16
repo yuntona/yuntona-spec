@@ -59,6 +59,7 @@ considered_not_chosen:
 
 pairs:
   - "ASI02:2026|ASI05:2026"
+  - "ASI04:2026|ASI05:2026"
 # ASI02-ASI05 is bidirectional, named on both sides: ASI02's own register boundary
 # names ASI05 directly ("arbitrary or injected code execution is ASI05"); ASI05's own
 # upstream description names ASI02 back in prose ("While code execution can be
@@ -67,14 +68,11 @@ pairs:
 # compromise, persistence, or sandbox escape - outcomes that require host and
 # runtime-specific mitigations beyond ordinary tool-use controls").
 #
-# NOT built: ASI04-ASI05, despite this entry's own boundary line gesturing at the
-# supply-chain-arrival scenario ("even though the package arrived through the supply
-# chain"). That sentence never names "ASI04" the identifier -- it draws a real
-# classification line, but unlike every other register-grounded pair built in this
-# pilot (which names the other risk id explicitly on at least one side), there's no
-# explicit cross-reference to anchor a `cites[]` entry on. Flagging this as weaker
-# grounding than the standard used elsewhere, not building it rather than guessing
-# at whether an unnamed scenario counts.
+# ASI04-ASI05 is built (see pairs/ASI04-ASI05.yaml) on Fabio's explicit instruction,
+# despite this entry's own boundary line gesturing at the supply-chain-arrival
+# scenario ("even though the package arrived through the supply chain") without naming
+# "ASI04" the identifier -- weaker grounding than every other register-based pair in
+# this pilot, which names the other risk id explicitly on at least one side.
 #
 # NOT built: ASI05-LLM01, ASI05-LLM05 (= LLM10:2026 under the 2025->2026 renumbering).
 # ASI05's own upstream description names both only in causal/evolution language

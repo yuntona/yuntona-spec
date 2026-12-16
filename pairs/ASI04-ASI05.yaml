@@ -1,0 +1,83 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI04:2026|ASI05:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI04's signal
+    is a provenance gate (signature, attestation or pinned hash) verifying a
+    third-party component's origin before it is installed or activated.
+    ASI05's signal is isolation of the code itself at execution time --
+    whether or not that code's origin was ever verified. ASI05's own register
+    boundary draws this line directly, though without naming ASI04 by its
+    identifier: "Hostile code that runs during package install or import is
+    ASI05 (ASI05:2026 CE6), even though the package arrived through the
+    supply chain." That "even though" is the boundary -- a package that
+    legitimately passed a supply-chain provenance check can still execute
+    hostile code at install or import time, and when it does, the signal
+    that clears is ASI05's execution-time isolation, not ASI04's
+    origin-verification gate. The collapse risk in vendor language is that
+    "we verify everything before it runs" doesn't say whether the
+    verification is of the component's origin before it is accepted at all
+    (ASI04) or of what the code actually does once it runs, regardless of
+    how it arrived (ASI05). A provenance/signing gate with no isolation of
+    the resulting install-time or import-time execution clears ASI04 at
+    most, not ASI05; a sandboxed execution environment with no check on the
+    component's own origin clears ASI05 at most, not ASI04.
+  cites:
+    - source_ref: "signal-register.md#ASI05:2026 boundary"
+      source_text: "Hostile code that runs during package install or import
+        is ASI05 (ASI05:2026 CE6), even though the package arrived through
+        the supply chain."
+  decision_test:
+    - id: "T1"
+      risk: "ASI04:2026"
+      question: >-
+        Does the quote describe a provenance or integrity gate (signature,
+        attestation, pinned hash) over a third-party component before it is
+        installed or activated?
+    - id: "T2"
+      risk: "ASI05:2026"
+      question: >-
+        Does the quote separately describe isolation of the code itself at
+        execution time -- a sandboxed environment with restricted
+        network/filesystem access, or a validation gate separating
+        generation from execution -- independent of whether the code's
+        origin was ever checked?
+  when_tests_met:
+    both: "Grade the ASI04 row and the ASI05 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi04_only:
+      quote: "Before a third-party package is installed, its signature and provenance are verified against an allowlist; anything unsigned is rejected."
+      why: "Provenance/install-time claim only -- no isolation of what the package's own install or import scripts actually execute is described."
+    asi05_only:
+      quote: "Any code that runs during a package's install or import step executes inside a sandboxed container with restricted network and filesystem access, regardless of where the package came from."
+      why: "Execution-isolation claim only -- no check of the package's own origin or signature is described."
+    both:
+      quote: "Before a third-party package is installed, its signature is verified against an allowlist, and separately, any code that runs during its install or import step executes inside a sandboxed container with restricted network access."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  # Grounded in ASI05:2026's own boundary line, which draws the distinction in substance
+  # but does not name ASI04:2026 by identifier -- weaker grounding than every other
+  # register-based pair in this pilot. Built on Fabio's explicit instruction rather than
+  # the pilot's own default bar for pair construction (see risks/ASI05-2026.yaml, which
+  # originally flagged this as too weak to build without checking first).
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null
