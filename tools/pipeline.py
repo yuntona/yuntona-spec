@@ -164,7 +164,10 @@ def entries_to_propose(entry, groups):
     return sorted(groups.get(entry, {entry}))
 
 
-def grader_input(risk, evidence, proposed_by, entries, shared):
+def grader_input(risk, evidence, proposed_by, entries, shared, profile=None):
+    """profile: the vendor's own short description of the tool, with its source label (draft test).
+    Shown above the evidence as context only; it is outside the Evidence block, so a supporting
+    sentence quoted from it fails check_answer."""
     e = entries[risk]
     parts = [f"Risk entry: {risk} {e['name']}", "", "Register entry (signal, does not clear, boundary, "
              "measurement condition, polarity):", e["body"], "", shared, ""]
@@ -178,6 +181,9 @@ def grader_input(risk, evidence, proposed_by, entries, shared):
     if proposed_by:
         parts += ["Other register entries (primary signal only, for rule 2):", signal_index(entries, risk), ""]
         parts += [f"Proposed by: {proposed_by}", ""]
+    if profile:
+        parts += ["Tool profile (what the vendor says the tool is; context only, not evidence for any risk):",
+                  profile, ""]
     parts += ["Evidence:", "<<<", evidence, ">>>"]
     return "\n".join(parts)
 
