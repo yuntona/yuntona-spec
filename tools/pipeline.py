@@ -9,7 +9,7 @@ Usage:
   python3 -I tools/pipeline.py prompts  grader-tests.yaml  out/prompts.jsonl
   python3 -I tools/pipeline.py score    grader-tests.yaml  out/prompts.jsonl out/answers-a.jsonl out/answers-b.jsonl
 """
-import hashlib, html, json, re, sys
+import hashlib, html, json, os, re, sys
 
 OUTCOMES = {"claimed only", "explained by vendor", "tested by vendor", "tested independently",
             "not covered (vendor states)", "no evidence found", "Code A", "Code B", "wrong risk entry"}
@@ -55,8 +55,30 @@ def visible_text(raw):
     return t, flags
 
 
+_SHARED_PAIRS = None  # set when entries come from risks/*.yaml + pairs/*.yaml
+
+
+def register_source():
+    """'register' (signal-register.md, the default) or 'entries' (risks/*.yaml + pairs/*.yaml).
+    YUNTONA_REGISTER_SOURCE overrides tools/REGISTER_SOURCE; neither present means 'register'."""
+    v = os.environ.get("YUNTONA_REGISTER_SOURCE")
+    if not v:
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "REGISTER_SOURCE")
+        v = open(f).read().strip() if os.path.exists(f) else "register"
+    if v not in ("register", "entries"):
+        raise SystemExit(f"unknown register source {v!r}")
+    return v
+
+
 def register_entries(path="signal-register.md"):
+    global _SHARED_PAIRS
     s = open(path).read()
+    if register_source() == "entries":
+        import entries as E
+        shared = s[s.index("## Shared lines"):s.index("\n---\n", s.index("## Shared lines"))].strip()
+        found, _SHARED_PAIRS = E.load(os.path.dirname(os.path.abspath(path)))
+        return found, shared
+    _SHARED_PAIRS = None
     shared = s[s.index("## Shared lines"):s.index("\n---\n", s.index("## Shared lines"))].strip()
     entries = {}
     for m in re.finditer(r"^### ((?:ASI|LLM)\d\d:2026) (.+?)\n(.*?)(?=^### |^---|\Z)", s, re.M | re.S):
@@ -78,6 +100,9 @@ def signal_index(entries, exclude):
     for code, e in entries.items():
         if code == exclude:
             continue
+        if e.get("source") == "entries":
+            lines.append(f"- {code} {e['name']}: " + " Or: ".join(e["signals"]))
+            continue
         signals = [m.split(" Cites ")[0].strip() for m in SIGNAL_BULLET.findall(e["body"])]
         line = f"- {code} {e['name']}: " + " Or: ".join(signals)
         overlap = OVERLAP_BULLET.search(e["body"])
@@ -90,7 +115,11 @@ def signal_index(entries, exclude):
 
 def overlap_groups(entries):
     """Entries the register marks as the same mechanism (an "Overlap" note naming another entry).
-    Returns {entry: frozenset of the entry and its partners}."""
+    Returns {entry: frozenset of the entry and its partners}.
+    With entries from risks/*.yaml, the groups come from pairs marked shared-mechanism."""
+    if any(e.get("source") == "entries" for e in entries.values()):
+        import entries as E
+        return E.overlap_groups(_SHARED_PAIRS or [])
     groups = {}
     for code, e in entries.items():
         m = OVERLAP_BULLET.search(e["body"])
@@ -119,6 +148,9 @@ def grader_input(risk, evidence, proposed_by, entries, shared):
     e = entries[risk]
     parts = [f"Risk entry: {risk} {e['name']}", "", "Register entry (signal, does not clear, boundary, "
              "measurement condition, polarity):", e["body"], "", shared, ""]
+    if proposed_by and e.get("pairs_text"):
+        # design decision 4: pair rules reach the grader only when the row has Proposed by
+        parts += ["Pair rules for this entry:", e["pairs_text"], ""]
     if proposed_by:
         parts += ["Other register entries (primary signal only, for rule 2):", signal_index(entries, risk), ""]
         parts += [f"Proposed by: {proposed_by}", ""]
