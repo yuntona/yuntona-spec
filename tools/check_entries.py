@@ -44,6 +44,7 @@ STEMS = {
     "ASI03:2026": ("ASI", "ASI03_IdentityAndPrivilegeAbuse"),
     "ASI04:2026": ("ASI", "ASI04_AgenticSupplyChainVulnerabilities"),
     "ASI05:2026": ("ASI", "ASI05_UnexpectedCodeExecutionRCE"),
+    "ASI06:2026": ("ASI", "ASI06_MemoryAndContextPoisoning"),
 }
 
 

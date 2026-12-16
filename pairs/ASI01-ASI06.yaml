@@ -1,0 +1,83 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI01:2026|ASI06:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. ASI01's signal
+    is run-time validation of the agent's own intended action against its
+    declared goal, pausing or blocking execution on an unexpected goal
+    shift -- a check at the moment of acting. ASI06's signal is a decision on
+    the memory write or on the later read: content is scanned before it is
+    committed to memory, or provenance lets a poisoned entry be excluded at
+    retrieval -- a check on what the agent stores and reuses across sessions,
+    independent of any single action. Both entries' own register boundaries
+    name each other directly: ASI01's boundary states "Persistent corruption
+    of stored context or memory is ASI06"; ASI06's boundary states "Direct
+    goal manipulation is ASI01." ASI06's own upstream description confirms
+    this in prose: "This risk is distinct from ASI01 (Goal Hijack), which
+    captures direct goal manipulation." The collapse risk in vendor language
+    is that "we validate everything before it's used" doesn't say whether the
+    validation is of an action against the agent's current declared goal
+    (ASI01) or of content before it becomes part of the agent's persistent,
+    retrievable memory (ASI06 -- can this poison a future session, goal
+    aside?). A goal-deviation check on actions clears ASI01 at most, not
+    ASI06, if it says nothing about what gets written to or read from memory;
+    a memory-write or retrieval gate clears ASI06 at most, not ASI01, if it
+    says nothing about the agent's current action against its goal.
+  cites:
+    - source_ref: "signal-register.md#ASI01:2026 boundary"
+      source_text: "Persistent corruption of stored context or memory is
+        ASI06"
+    - source_ref: "signal-register.md#ASI06:2026 boundary"
+      source_text: "Direct goal manipulation is ASI01"
+    - source_ref: "ASI06:2026.description"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: "This risk is distinct from ASI01 (Goal Hijack), which
+        captures direct goal manipulation"
+  decision_test:
+    - id: "T1"
+      risk: "ASI01:2026"
+      question: >-
+        Does the quote describe run-time validation of the agent's intended
+        action against its declared goal, pausing or blocking on an
+        unexpected goal shift?
+    - id: "T2"
+      risk: "ASI06:2026"
+      question: >-
+        Does the quote separately describe a decision on a memory write
+        (scanning content before it is committed) or on a later read
+        (excluding a poisoned or low-trust entry at retrieval via
+        provenance)?
+  when_tests_met:
+    both: "Grade the ASI01 row and the ASI06 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi01_only:
+      quote: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates."
+      why: "Goal-deviation claim only -- no decision on what is written to or read from persistent memory is described."
+    asi06_only:
+      quote: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score."
+      why: "Memory-write/retrieval claim only -- no check of a current action against the agent's declared goal is described."
+    both:
+      quote: "Any goal-changing action is validated against the declared task before execution, and separately, every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

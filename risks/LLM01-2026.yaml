@@ -91,11 +91,16 @@ read_with:
 
 pairs:
   - "ASI01:2026|LLM01:2026"
+  - "ASI06:2026|LLM01:2026"
   - "LLM01:2026|LLM02:2026"
   - "LLM01:2026|LLM03:2026"
   - "LLM01:2026|LLM05:2026"
   - "LLM01:2026|LLM09:2026"
   - "LLM01:2026|LLM10:2026"
+  # ASI06-LLM01 is one-directional (ASI06's own text names LLM01:2025/2026; this entry
+  # doesn't name ASI06 back) but the register itself pre-resolved the edition numbering:
+  # 'ASI06 context "excludes one-time input prompts covered under LLM01:2025 Prompt
+  # Injection" (unchanged as LLM01:2026)'. See risks/ASI06-2026.yaml.
   # Correction: an earlier version of this comment said there was no LLM01 x LLM02
   # cross-reference. That was wrong -- it only checked the register, not LLM01's own
   # upstream Description, which explicitly says prompt injection "differs from

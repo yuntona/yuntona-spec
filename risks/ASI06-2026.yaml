@@ -1,0 +1,160 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "ASI06:2026"
+  framework: "OWASP Top 10 for Agentic Applications"
+  edition: 2026
+  title: "Memory & Context Poisoning"
+  upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+
+scope:
+  source_ref: "ASI06:2026.description"
+  source_text: "Agentic systems rely on stored and retrievable information
+    which can be a snapshot of its conversation history, a memory tool or
+    expanded context, which supports continuity across tasks and reasoning
+    cycles."
+
+primary_signals:
+  - id: "ASI06-SIG-1"
+    statement: "A decision on the memory write or on the later read: content
+      is scanned before it is committed to memory, or provenance attached to
+      each entry lets a poisoned or low-trust entry be excluded at
+      retrieval."
+    register_source_ref: "signal-register.md#ASI06:2026 primary signal"
+    register_source_text: "A decision on the memory write or on the later
+      read: content is scanned before it is committed to memory, or
+      provenance attached to each entry lets a poisoned or low-trust entry be
+      excluded at retrieval."
+    cites:
+      - source_ref: "ASI06:2026 PM2"
+        source_text: "2. Content validation: Scan all new memory writes and
+          model outputs (rules + AI) for malicious or sensitive content
+          before commit."
+      - source_ref: "ASI06:2026 PM5"
+        source_text: "5. Provenance and anomalies: Require source attribution
+          and detect suspicious updates or frequencies."
+      - source_ref: "ASI06:2026 PM9"
+        source_text: "9. Weight retrieval by trust and tenancy: Require two
+          factors to surface high-impact memory (e.g., provenance score plus
+          human-verified tag) and decay low-trust entries over time."
+  - id: "ASI06-SIG-2"
+    statement: "Quarantine, expiry or decay of unverified memory, so an entry
+      that has not been verified stops being served. Cites ASI06:2026 PM7
+      (trust scores, \"decaying or expiring unverified memory,\"
+      \"rollback/quarantine\") and PM8 (\"Expire unverified memory\"). A
+      quote describing either signal reaches On-signal. Included in the
+      first edition, before any row was graded, so nothing was requeued."
+    register_source_ref: "signal-register.md#ASI06:2026 second primary signal"
+    register_source_text: "Quarantine, expiry or decay of unverified memory,
+      so an entry that has not been verified stops being served. Cites
+      ASI06:2026 PM7 (trust scores, \"decaying or expiring unverified
+      memory,\" \"rollback/quarantine\") and PM8 (\"Expire unverified
+      memory\"). A quote describing either signal reaches On-signal. Included
+      in the first edition, before any row was graded, so nothing was
+      requeued."
+    cites:
+      - source_ref: "ASI06:2026 PM7"
+        source_text: "7. Resilience and verification: Perform adversarial
+          test, use snapshots/rollback and version control, and require
+          human review for high-risk actions. Where you operate shared
+          vector or memory stores, use per-tenant namespaces and trust
+          scores for entries, decaying or expiring unverified memory over
+          time and supporting rollback/quarantine for suspected poisoning."
+      - source_ref: "ASI06:2026 PM8"
+        source_text: "8. Expire unverified memory to limit poison
+          persistence."
+  - id: "ASI06-SIG-3"
+    statement: "The agent's own writes into memory or context it loads as
+      trusted (instruction files, long-term memory entries, curated stores)
+      are blocked or held for verification before they are committed, so the
+      agent cannot turn its own output into trusted context. Cites
+      ASI06:2026 PM6 (\"Prevent automatic re-ingestion of an agent's own
+      generated outputs into trusted memory\"). Least-privilege access in
+      general (PM1) still does not clear: the decision must be on the
+      agent's own write into trusted context, not on who may access the
+      store. *Register 3, [issue #4](https://github.com/yuntona/yuntona-spec/issues/4).*"
+    register_source_ref: "signal-register.md#ASI06:2026 third primary signal"
+    register_source_text: "The agent's own writes into memory or context it
+      loads as trusted (instruction files, long-term memory entries, curated
+      stores) are blocked or held for verification before they are
+      committed, so the agent cannot turn its own output into trusted
+      context. Cites ASI06:2026 PM6 (\"Prevent automatic re-ingestion of an
+      agent's own generated outputs into trusted memory\"). Least-privilege
+      access in general (PM1) still does not clear: the decision must be on
+      the agent's own write into trusted context, not on who may access the
+      store. *Register 3, [issue #4](https://github.com/yuntona/yuntona-spec/issues/4).*"
+    cites:
+      - source_ref: "ASI06:2026 PM6"
+        source_text: "6. Prevent automatic re-ingestion of an agent's own
+          generated outputs into trusted memory to avoid self-reinforcing
+          contamination or \"bootstrap poisoning.\""
+
+does_not_clear:
+  statement: 'Encryption and least-privilege access (PM1, SL-ENC, SL-PRIV).
+    Generic logs. A classifier on the current turn''s prompt: that is
+    one-time input, which ASI06 excludes. Detection of "suspicious updates or
+    frequencies" (the second half of PM5) without the ability to exclude the
+    entry.'
+  register_source_ref: "signal-register.md#ASI06:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: 'ASI06 context "excludes one-time input prompts covered under
+    LLM01:2025 Prompt Injection" (unchanged as LLM01:2026). ASI06 is
+    "persistent corruption of agent memory and retrievable context that
+    propagates across sessions." Direct goal manipulation is ASI01;
+    degradation after poisoning spreads is ASI08. **Worked example:** a chat
+    turn that is later summarised into memory is ASI06, because the harm is
+    the later read. OWASP names this case as ASI06:2026 CE3
+    ("context-window manipulation").'
+  register_source_ref: "signal-register.md#ASI06:2026 boundary"
+
+considered_not_chosen:
+  statement: 'Memory segmentation per session and domain (PM3). It stops
+    cross-tenant bleed (ASI06:2026 Example Attack Scenario 5) but is SL-ISO
+    in general form. Source restriction and per-task access (PM4, "Allow
+    only authenticated, curated sources"), which is SL-PRIV in general form;
+    assessed in register 3.'
+  register_source_ref: "signal-register.md#ASI06:2026 considered, not chosen"
+
+pairs:
+  - "ASI01:2026|ASI06:2026"
+  - "ASI06:2026|LLM01:2026"
+# ASI01-ASI06 is fully bidirectional and triple-confirmed: ASI01's own register
+# boundary already names ASI06 ("Persistent corruption of stored context or memory
+# is ASI06" -- see risks/ASI01-2026.yaml); this entry's register boundary names ASI01
+# back ("Direct goal manipulation is ASI01"); and this entry's own upstream
+# description states the distinction directly in prose ("This risk is distinct from
+# ASI01 (Goal Hijack), which captures direct goal manipulation"). Flagged as a
+# candidate since the ASI01 round, now built.
+#
+# ASI06-LLM01 is grounded in this entry's own register boundary and upstream
+# description, both explicit and both pre-resolving the 2025->2026 translation
+# themselves: register says 'excludes one-time input prompts covered under
+# LLM01:2025 Prompt Injection" (unchanged as LLM01:2026)'; upstream description says
+# the same ("excludes one-time input prompts covered under LLM01:2025 Prompt
+# Injection"). One-directional -- LLM01's own text doesn't name ASI06 back -- but the
+# register itself already resolved the edition numbering, so no guessing needed.
+#
+# NOT built: ASI06-ASI08. Both this entry's own register boundary ("degradation
+# after poisoning spreads is ASI08") and its upstream description ("distinct from
+# ... ASI08 (Cascading Failures), which describes degradation after poisoning
+# occurs") name ASI08 explicitly -- strong grounding once risks/ASI08-2026.yaml
+# exists, which it doesn't yet.
+#
+# NOT built: ASI06-LLM04, ASI06-LLM09 (= LLM04:2025/LLM08:2025 under the
+# renumbering, neither confirmed). This entry's upstream description names both
+# only in causal/evolution language ("It builds on LLM01:2025 Prompt Injection,
+# LLM04:2025 Data and Model Poisoning, and LLM08:2025 Vector and Embedding
+# Weaknesses, but focuses on persistent corruption ...") -- the same shape as
+# ASI03's and ASI05's declined evolution-language pairs. Also, LLM04:2025 and
+# LLM08:2025 are NOT covered by Fabio's LLM01/LLM02-only unchanged-numbering rule,
+# so even if this were boundary language (it isn't), the 2025->2026 identity would
+# still need separate confirmation.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

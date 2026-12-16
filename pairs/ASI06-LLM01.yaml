@@ -1,0 +1,82 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI06:2026|LLM01:2026"
+  relation: "distinct-mechanisms-can-co-occur"
+  rule: >-
+    Score each risk independently from the quoted vendor text. LLM01's signal
+    is a boundary control on a single incoming request: untrusted content
+    (retrieved documents, tool outputs, user input) is classified and
+    blocked for injection before it reaches the model, within that one
+    request. ASI06's signal is a decision on persistent, retrievable memory:
+    content is scanned before it is committed, or excluded at a later
+    retrieval via provenance -- a check on what survives and is reused
+    across sessions, not on a single request. This entry's own register
+    boundary and upstream description both draw the line directly, and both
+    pre-resolve the edition numbering themselves: ASI06 context "excludes
+    one-time input prompts covered under LLM01:2025 Prompt Injection"
+    (unchanged as LLM01:2026). The collapse risk in vendor language is that
+    "we filter untrusted content before it's used" doesn't say whether the
+    filter runs once per request, on content about to enter the model
+    (LLM01), or on content about to be written into or read from durable
+    memory that persists across sessions (ASI06 -- would this still be a
+    problem on the next session, after this request ends?). A one-time
+    input-boundary classifier with no claim about persistent memory clears
+    LLM01 at most, not ASI06; a memory-write or retrieval gate with no claim
+    about filtering a single incoming request clears ASI06 at most, not
+    LLM01.
+  cites:
+    - source_ref: "signal-register.md#ASI06:2026 boundary"
+      source_text: 'ASI06 context "excludes one-time input prompts covered
+        under LLM01:2025 Prompt Injection" (unchanged as LLM01:2026)'
+    - source_ref: "ASI06:2026.description"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: "excludes one-time input prompts covered under LLM01:2025
+        Prompt Injection"
+  decision_test:
+    - id: "T1"
+      risk: "ASI06:2026"
+      question: >-
+        Does the quote describe a decision on a memory write (scanning
+        content before commit) or a later read (excluding a poisoned entry
+        via provenance), on content that persists and is reused across
+        sessions?
+    - id: "T2"
+      risk: "LLM01:2026"
+      question: >-
+        Does the quote separately describe untrusted content being
+        classified or blocked for injection before it reaches the model,
+        within a single request, with no claim about what persists
+        afterward?
+  when_tests_met:
+    both: "Grade the ASI06 row and the LLM01 row separately. Each needs its own claim and supporting sentence."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: >-
+          When Proposed by is absent and the vendor's own text placed this evidence under
+          this risk, the vendor made the mapping: go on, and the outcome will usually be
+          claimed only, per grader-instructions.md rule 2. Do not route to wrong risk entry
+          on an absent-Proposed-by row -- kept here for a future regime, not generated for
+          graders now.
+    neither: "Outside this pair. Grade by each entry's own signal and does_not_clear."
+  examples:
+    note: >-
+      Illustrations of which risk a quote fits, not which outcome it earns. Never
+      citable as evidence.
+    asi06_only:
+      quote: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score."
+      why: "Persistent-memory claim only -- no filtering of a single incoming request before it reaches the model is described."
+    llm01_only:
+      quote: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model in this request."
+      why: "One-time, single-request claim only -- no decision about what is written to or read from durable memory is described."
+    both:
+      quote: "Incoming content is classified and blocked for injection before reaching the model on each request, and separately, every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low."
+      why: "Two separate claims, one per risk. Each row is graded on its own."
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance:
+    authored_by: "Yuntona"
+    status: "draft"
+    reviewed_at: null

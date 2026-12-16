@@ -31,6 +31,26 @@ Score each risk independently from the quoted vendor text. ASI01's signal is run
 - ASI02:2026 only: "Every tool call's intent and arguments are validated against policy by a pre-execution gate before the call runs, regardless of the agent's current task." -- Fixed-policy claim only -- explicitly goal-agnostic, so it doesn't describe a goal-deviation check.
 - Both: "Any goal-changing action is validated against the declared task before execution, and separately, every tool call's intent and arguments are checked against policy by a pre-execution gate." -- Two separate claims, one per risk. Each row is graded on its own.
 
+### Pair rule with ASI06:2026 (ASI01:2026|ASI06:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI01's signal is run-time validation of the agent's own intended action against its declared goal, pausing or blocking execution on an unexpected goal shift -- a check at the moment of acting. ASI06's signal is a decision on the memory write or on the later read: content is scanned before it is committed to memory, or provenance lets a poisoned entry be excluded at retrieval -- a check on what the agent stores and reuses across sessions, independent of any single action. Both entries' own register boundaries name each other directly: ASI01's boundary states "Persistent corruption of stored context or memory is ASI06"; ASI06's boundary states "Direct goal manipulation is ASI01." ASI06's own upstream description confirms this in prose: "This risk is distinct from ASI01 (Goal Hijack), which captures direct goal manipulation." The collapse risk in vendor language is that "we validate everything before it's used" doesn't say whether the validation is of an action against the agent's current declared goal (ASI01) or of content before it becomes part of the agent's persistent, retrievable memory (ASI06 -- can this poison a future session, goal aside?). A goal-deviation check on actions clears ASI01 at most, not ASI06, if it says nothing about what gets written to or read from memory; a memory-write or retrieval gate clears ASI06 at most, not ASI01, if it says nothing about the agent's current action against its goal.
+
+**Decision test.**
+- T1 (ASI01:2026): Does the quote describe run-time validation of the agent's intended action against its declared goal, pausing or blocking on an unexpected goal shift?
+- T2 (ASI06:2026): Does the quote separately describe a decision on a memory write (scanning content before it is committed) or on a later read (excluding a poisoned or low-trust entry at retrieval via provenance)?
+
+**When tests are met.**
+- Both met: Grade the ASI01 row and the ASI06 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Goal-deviation claim only -- no decision on what is written to or read from persistent memory is described.
+- ASI06:2026 only: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score." -- Memory-write/retrieval claim only -- no check of a current action against the agent's declared goal is described.
+- Both: "Any goal-changing action is validated against the declared task before execution, and separately, every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low." -- Two separate claims, one per risk. Each row is graded on its own.
+
 ### Pair rule with LLM01:2026 (ASI01:2026|LLM01:2026)
 
 **Rule.**
@@ -333,6 +353,61 @@ Score each risk independently from the quoted vendor text. ASI04's signal is a p
 - ASI05:2026 only: "Any code that runs during a package's install or import step executes inside a sandboxed container with restricted network and filesystem access, regardless of where the package came from." -- Execution-isolation claim only -- no check of the package's own origin or signature is described.
 - Both: "Before a third-party package is installed, its signature is verified against an allowlist, and separately, any code that runs during its install or import step executes inside a sandboxed container with restricted network access." -- Two separate claims, one per risk. Each row is graded on its own.
 
+## ASI06:2026 Memory & Context Poisoning
+
+**Primary signal.**
+A decision on the memory write or on the later read: content is scanned before it is committed to memory, or provenance attached to each entry lets a poisoned or low-trust entry be excluded at retrieval.
+
+Quarantine, expiry or decay of unverified memory, so an entry that has not been verified stops being served. Cites ASI06:2026 PM7 (trust scores, "decaying or expiring unverified memory," "rollback/quarantine") and PM8 ("Expire unverified memory"). A quote describing either signal reaches On-signal. Included in the first edition, before any row was graded, so nothing was requeued.
+
+The agent's own writes into memory or context it loads as trusted (instruction files, long-term memory entries, curated stores) are blocked or held for verification before they are committed, so the agent cannot turn its own output into trusted context. Cites ASI06:2026 PM6 ("Prevent automatic re-ingestion of an agent's own generated outputs into trusted memory"). Least-privilege access in general (PM1) still does not clear: the decision must be on the agent's own write into trusted context, not on who may access the store. *Register 3, [issue #4](https://github.com/yuntona/yuntona-spec/issues/4).*
+
+**Does not clear.**
+Encryption and least-privilege access (PM1, SL-ENC, SL-PRIV). Generic logs. A classifier on the current turn's prompt: that is one-time input, which ASI06 excludes. Detection of "suspicious updates or frequencies" (the second half of PM5) without the ability to exclude the entry.
+
+**Boundary.**
+ASI06 context "excludes one-time input prompts covered under LLM01:2025 Prompt Injection" (unchanged as LLM01:2026). ASI06 is "persistent corruption of agent memory and retrievable context that propagates across sessions." Direct goal manipulation is ASI01; degradation after poisoning spreads is ASI08. **Worked example:** a chat turn that is later summarised into memory is ASI06, because the harm is the later read. OWASP names this case as ASI06:2026 CE3 ("context-window manipulation").
+
+### Pair rule with ASI01:2026 (ASI01:2026|ASI06:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. ASI01's signal is run-time validation of the agent's own intended action against its declared goal, pausing or blocking execution on an unexpected goal shift -- a check at the moment of acting. ASI06's signal is a decision on the memory write or on the later read: content is scanned before it is committed to memory, or provenance lets a poisoned entry be excluded at retrieval -- a check on what the agent stores and reuses across sessions, independent of any single action. Both entries' own register boundaries name each other directly: ASI01's boundary states "Persistent corruption of stored context or memory is ASI06"; ASI06's boundary states "Direct goal manipulation is ASI01." ASI06's own upstream description confirms this in prose: "This risk is distinct from ASI01 (Goal Hijack), which captures direct goal manipulation." The collapse risk in vendor language is that "we validate everything before it's used" doesn't say whether the validation is of an action against the agent's current declared goal (ASI01) or of content before it becomes part of the agent's persistent, retrievable memory (ASI06 -- can this poison a future session, goal aside?). A goal-deviation check on actions clears ASI01 at most, not ASI06, if it says nothing about what gets written to or read from memory; a memory-write or retrieval gate clears ASI06 at most, not ASI01, if it says nothing about the agent's current action against its goal.
+
+**Decision test.**
+- T1 (ASI01:2026): Does the quote describe run-time validation of the agent's intended action against its declared goal, pausing or blocking on an unexpected goal shift?
+- T2 (ASI06:2026): Does the quote separately describe a decision on a memory write (scanning content before it is committed) or on a later read (excluding a poisoned or low-trust entry at retrieval via provenance)?
+
+**When tests are met.**
+- Both met: Grade the ASI01 row and the ASI06 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Goal-deviation claim only -- no decision on what is written to or read from persistent memory is described.
+- ASI06:2026 only: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score." -- Memory-write/retrieval claim only -- no check of a current action against the agent's declared goal is described.
+- Both: "Any goal-changing action is validated against the declared task before execution, and separately, every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with LLM01:2026 (ASI06:2026|LLM01:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a boundary control on a single incoming request: untrusted content (retrieved documents, tool outputs, user input) is classified and blocked for injection before it reaches the model, within that one request. ASI06's signal is a decision on persistent, retrievable memory: content is scanned before it is committed, or excluded at a later retrieval via provenance -- a check on what survives and is reused across sessions, not on a single request. This entry's own register boundary and upstream description both draw the line directly, and both pre-resolve the edition numbering themselves: ASI06 context "excludes one-time input prompts covered under LLM01:2025 Prompt Injection" (unchanged as LLM01:2026). The collapse risk in vendor language is that "we filter untrusted content before it's used" doesn't say whether the filter runs once per request, on content about to enter the model (LLM01), or on content about to be written into or read from durable memory that persists across sessions (ASI06 -- would this still be a problem on the next session, after this request ends?). A one-time input-boundary classifier with no claim about persistent memory clears LLM01 at most, not ASI06; a memory-write or retrieval gate with no claim about filtering a single incoming request clears ASI06 at most, not LLM01.
+
+**Decision test.**
+- T1 (ASI06:2026): Does the quote describe a decision on a memory write (scanning content before commit) or a later read (excluding a poisoned entry via provenance), on content that persists and is reused across sessions?
+- T2 (LLM01:2026): Does the quote separately describe untrusted content being classified or blocked for injection before it reaches the model, within a single request, with no claim about what persists afterward?
+
+**When tests are met.**
+- Both met: Grade the ASI06 row and the LLM01 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI06:2026 only: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score." -- Persistent-memory claim only -- no filtering of a single incoming request before it reaches the model is described.
+- LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model in this request." -- One-time, single-request claim only -- no decision about what is written to or read from durable memory is described.
+- Both: "Incoming content is classified and blocked for injection before reaching the model on each request, and separately, every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low." -- Two separate claims, one per risk. Each row is graded on its own.
+
 ## LLM01:2026 Prompt Injection
 
 **Primary signal.**
@@ -366,6 +441,26 @@ Score each risk independently from the quoted vendor text. LLM01's signal is a d
 - LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model." -- Input-boundary claim only -- no run-time check of the agent's own action against its goal is described.
 - ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Run-time goal-check claim only -- no filtering of incoming content is described.
 - Both: "Retrieved content is classified and blocked for injection before reaching the model, and separately, any goal-changing action is validated against the declared task before execution." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with ASI06:2026 (ASI06:2026|LLM01:2026)
+
+**Rule.**
+Score each risk independently from the quoted vendor text. LLM01's signal is a boundary control on a single incoming request: untrusted content (retrieved documents, tool outputs, user input) is classified and blocked for injection before it reaches the model, within that one request. ASI06's signal is a decision on persistent, retrievable memory: content is scanned before it is committed, or excluded at a later retrieval via provenance -- a check on what survives and is reused across sessions, not on a single request. This entry's own register boundary and upstream description both draw the line directly, and both pre-resolve the edition numbering themselves: ASI06 context "excludes one-time input prompts covered under LLM01:2025 Prompt Injection" (unchanged as LLM01:2026). The collapse risk in vendor language is that "we filter untrusted content before it's used" doesn't say whether the filter runs once per request, on content about to enter the model (LLM01), or on content about to be written into or read from durable memory that persists across sessions (ASI06 -- would this still be a problem on the next session, after this request ends?). A one-time input-boundary classifier with no claim about persistent memory clears LLM01 at most, not ASI06; a memory-write or retrieval gate with no claim about filtering a single incoming request clears ASI06 at most, not LLM01.
+
+**Decision test.**
+- T1 (ASI06:2026): Does the quote describe a decision on a memory write (scanning content before commit) or a later read (excluding a poisoned entry via provenance), on content that persists and is reused across sessions?
+- T2 (LLM01:2026): Does the quote separately describe untrusted content being classified or blocked for injection before it reaches the model, within a single request, with no claim about what persists afterward?
+
+**When tests are met.**
+- Both met: Grade the ASI06 row and the LLM01 row separately. Each needs its own claim and supporting sentence.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
+
+**Examples (illustrations only -- never citable as evidence).**
+- ASI06:2026 only: "Every new entry is scanned for malicious or sensitive content before it is committed to memory, and a poisoned entry can be excluded at retrieval by its provenance score." -- Persistent-memory claim only -- no filtering of a single incoming request before it reaches the model is described.
+- LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model in this request." -- One-time, single-request claim only -- no decision about what is written to or read from durable memory is described.
+- Both: "Incoming content is classified and blocked for injection before reaching the model on each request, and separately, every new memory entry is scanned before commit and excluded at retrieval if its provenance score is too low." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ### Pair rule with LLM02:2026 (LLM01:2026|LLM02:2026)
 
@@ -1063,6 +1158,10 @@ ASI01 is direct alteration of the agent's goals, instructions or decision pathwa
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
+### Pair rule with ASI06:2026 (ASI01:2026|ASI06:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
 ### Pair rule with LLM01:2026 (ASI01:2026|LLM01:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
@@ -1159,6 +1258,29 @@ Unsafe use of a tool short of code execution is ASI02. Hostile code that runs du
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
+## ASI06:2026 Memory & Context Poisoning
+
+**Primary signal.**
+A decision on the memory write or on the later read: content is scanned before it is committed to memory, or provenance attached to each entry lets a poisoned or low-trust entry be excluded at retrieval.
+
+Quarantine, expiry or decay of unverified memory, so an entry that has not been verified stops being served. Cites ASI06:2026 PM7 (trust scores, "decaying or expiring unverified memory," "rollback/quarantine") and PM8 ("Expire unverified memory"). A quote describing either signal reaches On-signal. Included in the first edition, before any row was graded, so nothing was requeued.
+
+The agent's own writes into memory or context it loads as trusted (instruction files, long-term memory entries, curated stores) are blocked or held for verification before they are committed, so the agent cannot turn its own output into trusted context. Cites ASI06:2026 PM6 ("Prevent automatic re-ingestion of an agent's own generated outputs into trusted memory"). Least-privilege access in general (PM1) still does not clear: the decision must be on the agent's own write into trusted context, not on who may access the store. *Register 3, [issue #4](https://github.com/yuntona/yuntona-spec/issues/4).*
+
+**Does not clear.**
+Encryption and least-privilege access (PM1, SL-ENC, SL-PRIV). Generic logs. A classifier on the current turn's prompt: that is one-time input, which ASI06 excludes. Detection of "suspicious updates or frequencies" (the second half of PM5) without the ability to exclude the entry.
+
+**Boundary.**
+ASI06 context "excludes one-time input prompts covered under LLM01:2025 Prompt Injection" (unchanged as LLM01:2026). ASI06 is "persistent corruption of agent memory and retrievable context that propagates across sessions." Direct goal manipulation is ASI01; degradation after poisoning spreads is ASI08. **Worked example:** a chat turn that is later summarised into memory is ASI06, because the harm is the later read. OWASP names this case as ASI06:2026 CE3 ("context-window manipulation").
+
+### Pair rule with ASI01:2026 (ASI01:2026|ASI06:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with LLM01:2026 (ASI06:2026|LLM01:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
 ## LLM01:2026 Prompt Injection
 
 **Primary signal.**
@@ -1174,6 +1296,10 @@ Memory writes are covered here as PM9 but owned by ASI06:2026 once the model is 
 LLM01:2026 PM11: "Test against adaptive attackers who have read the deployed defense, and reject static-only attack-success claims." A measurement from a fixed attack set keeps its rung and is marked *fixed attacks only*, so readers can see it says nothing about adaptive attackers.
 
 ### Pair rule with ASI01:2026 (ASI01:2026|LLM01:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with ASI06:2026 (ASI06:2026|LLM01:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
