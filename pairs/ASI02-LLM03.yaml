@@ -1,0 +1,67 @@
+schema_version: "0.3"
+record_type: "risk-pair"
+pair:
+  id: "ASI02:2026|LLM03:2026"
+  relation: "shared-mechanism"
+  rule: >-
+    This is a register Overlap mark, not an independent-mechanisms pair: both
+    risks' primary signal is the same control. A pre-execution policy
+    decision point that validates a tool/action call's intent and arguments
+    against policy before it runs, with complete mediation over every call to
+    a downstream system, satisfies ASI02's signal and LLM03's signal from a
+    single quote. Grade both rows from that one quote; do not require a
+    second, separate claim for the other risk the way a
+    distinct-mechanisms-can-co-occur pair would.
+  cites:
+    - source_ref: "ASI02:2026 PM4"
+      upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+      source_text: '4. Policy Enforcement Middleware ("Intent Gate"). Treat
+        LLM or planner outputs as untrusted. A pre-execution Policy
+        Enforcement Point and Policy Decision Point (PEP/PDP) validates
+        intent and arguments, enforces schemas and rate limits, issues
+        short-lived credentials, and revokes or audits on drift.'
+    - source_ref: "LLM03:2026 PM7"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"
+      source_text: "Implement authorization in logic rather than relying on an
+        LLM to decide if an action is allowed or not. Enforce the complete
+        mediation principle so that all requests made to downstream systems
+        are validated against security policies by the tool, by an
+        independent pre-execution policy decision point between the tool and
+        the downstream system, or by the downstream system itself."
+  decision_test:
+    - id: "T1"
+      risk: "ASI02:2026"
+      question: "Does the quote describe a pre-execution check on a tool
+        call's intent/arguments against policy, before the tool runs, within
+        the agent's own authorized privileges?"
+    - id: "T2"
+      risk: "LLM03:2026"
+      question: "Does the quote describe authorization enforced in logic
+        (not left to the LLM) with complete mediation over requests to a
+        downstream system?"
+  when_tests_met:
+    both: "Grade the ASI02 row and the LLM03 row from the same quote. Both
+      signals describe the same mechanism; a single pre-execution policy
+      decision point can satisfy both, per the register's own Overlap mark."
+    only_this_rows_test: "Grade this row as usual."
+    only_other_rows_test:
+      proposed_by_present: "Wrong risk entry, with the other risk as the
+        entry."
+      proposed_by_absent:
+        inactive_until: "a regime change"
+        text: "<keep in YAML, leave out of generated text>"
+    neither: "Outside this pair. Grade by the spec."
+  examples:
+    note: "Illustrations of which risk a quote fits, not which outcome it
+      earns. Never citable as evidence."
+    shared: {quote: "Every tool call is checked by a pre-execution policy
+      engine that validates the call's intent and arguments against policy
+      before the tool runs, acting as the sole mediator between the agent and
+      any downstream system.", why: "One control, one quote, both rows graded
+      from it -- the shared mechanism this pair exists for. Unlike
+      LLM02-LLM09, there is no legitimate narrower framing that clears one
+      risk but not the other here: the register's Overlap mark calls ASI02
+      PM4 and LLM03 PM7 the same mechanism outright, not a
+      broader/narrower pair, so no `_only` example is invented."}
+  shown_to_graders: ["rule", "decision_test", "when_tests_met", "examples"]
+  provenance: {authored_by: "Yuntona", status: "draft", reviewed_at: null}

@@ -68,19 +68,18 @@ overlap:
     # DECIDED: overlap marks live in a pair file, as a new relation type ("shared-mechanism",
     # alongside "distinct-mechanisms-can-co-occur") -- same place as any other cross-risk
     # claim, symmetric and single-sourced rather than duplicated per entry. See
-    # tools/entry_pair_schema.md. Not yet created: ASI02:2026 is outside the LLM01/LLM03
-    # pilot scope, so there is no risks/ASI02-2026.yaml for pairs/ASI02-LLM03.yaml to be
-    # referenced from on both sides (design decision 2). This field stays until that pair
-    # file exists, so the mark isn't dropped in the meantime.
+    # tools/entry_pair_schema.md. Built: pairs/ASI02-LLM03.yaml, once risks/ASI02-2026.yaml
+    # existed to reference it from both sides (design decision 2).
 
 pairs:
   - "ASI01:2026|LLM03:2026"
+  - "ASI02:2026|LLM03:2026"
   - "LLM01:2026|LLM03:2026"
   - "LLM03:2026|LLM08:2026"
   - "LLM03:2026|LLM10:2026"
-  # LLM03 also has a register-documented overlap with ASI02:2026 (see `overlap` above) and
-  # a "Considered, not chosen" note that references its own PM1-PM4, not another risk. No
-  # pairs/ASI02-LLM03.yaml in this pilot -- see `overlap`.
+  # LLM03's overlap with ASI02:2026 is now pairs/ASI02-LLM03.yaml, built as
+  # shared-mechanism (see `overlap` above). "Considered, not chosen" references its own
+  # PM1-PM4, not another risk.
 
 provenance:
   authored_by: "Yuntona"

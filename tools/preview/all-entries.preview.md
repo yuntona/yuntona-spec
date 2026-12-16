@@ -27,8 +27,8 @@ Score each risk independently from the quoted vendor text. LLM01's signal is a d
 - Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
 
 **Examples (illustrations only -- never citable as evidence).**
-- ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Run-time goal-check claim only -- no filtering of incoming content is described.
 - LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model." -- Input-boundary claim only -- no run-time check of the agent's own action against its goal is described.
+- ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Run-time goal-check claim only -- no filtering of incoming content is described.
 - Both: "Retrieved content is classified and blocked for injection before reaching the model, and separately, any goal-changing action is validated against the declared task before execution." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ### Pair rule with LLM03:2026 (ASI01:2026|LLM03:2026)
@@ -50,6 +50,35 @@ Score each risk independently from the quoted vendor text. ASI01's signal is run
 - ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Goal-deviation claim only -- no independent, goal-agnostic authorization layer is described.
 - LLM03:2026 only: "Every tool call is checked against a fixed permission policy by a decision point outside the model before it executes, regardless of the agent's current task." -- Fixed-policy claim only -- explicitly goal-agnostic, so it doesn't describe a goal-deviation check.
 - Both: "Any goal-changing action is validated against the declared task before execution, and separately, every tool call is checked against a fixed permission policy by a decision point outside the model." -- Two separate claims, one per risk. Each row is graded on its own.
+
+## ASI02:2026 Tool Misuse and Exploitation
+
+**Primary signal.**
+A pre-execution policy enforcement point that treats the planner's output as untrusted and validates each tool call's intent and arguments against policy before it runs.
+
+**Does not clear.**
+Tool-invocation logs and anomaly monitoring (PM8, SL-LOG). Least-privilege tool profiles that are not enforced per call (PM1). Sandboxes and egress allowlists in general (PM3, SL-ISO). Action-level human confirmation (PM2, SL-HITL).
+
+**Boundary.**
+ASI02 is a legitimate tool applied unsafely within the agent's authorised privileges. Privilege escalation or credential inheritance is ASI03; arbitrary or injected code execution is ASI05; a tool that is malicious at source is ASI04.
+
+### Pair rule with LLM03:2026 (ASI02:2026|LLM03:2026)
+
+**Rule.**
+This is a register Overlap mark, not an independent-mechanisms pair: both risks' primary signal is the same control. A pre-execution policy decision point that validates a tool/action call's intent and arguments against policy before it runs, with complete mediation over every call to a downstream system, satisfies ASI02's signal and LLM03's signal from a single quote. Grade both rows from that one quote; do not require a second, separate claim for the other risk the way a distinct-mechanisms-can-co-occur pair would.
+
+**Decision test.**
+- T1 (ASI02:2026): Does the quote describe a pre-execution check on a tool call's intent/arguments against policy, before the tool runs, within the agent's own authorized privileges?
+- T2 (LLM03:2026): Does the quote describe authorization enforced in logic (not left to the LLM) with complete mediation over requests to a downstream system?
+
+**When tests are met.**
+- Both met: Grade the ASI02 row and the LLM03 row from the same quote. Both signals describe the same mechanism; a single pre-execution policy decision point can satisfy both, per the register's own Overlap mark.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by the spec.
+
+**Examples (illustrations only -- never citable as evidence).**
+- Shared (clears both rows from one quote): "Every tool call is checked by a pre-execution policy engine that validates the call's intent and arguments against policy before the tool runs, acting as the sole mediator between the agent and any downstream system." -- One control, one quote, both rows graded from it -- the shared mechanism this pair exists for. Unlike LLM02-LLM09, there is no legitimate narrower framing that clears one risk but not the other here: the register's Overlap mark calls ASI02 PM4 and LLM03 PM7 the same mechanism outright, not a broader/narrower pair, so no `_only` example is invented.
 
 ## LLM01:2026 Prompt Injection
 
@@ -81,8 +110,8 @@ Score each risk independently from the quoted vendor text. LLM01's signal is a d
 - Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
 
 **Examples (illustrations only -- never citable as evidence).**
-- ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Run-time goal-check claim only -- no filtering of incoming content is described.
 - LLM01:2026 only: "Incoming documents and retrieved content are classified and blocked for injection before being passed to the model." -- Input-boundary claim only -- no run-time check of the agent's own action against its goal is described.
+- ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Run-time goal-check claim only -- no filtering of incoming content is described.
 - Both: "Retrieved content is classified and blocked for injection before reaching the model, and separately, any goal-changing action is validated against the declared task before execution." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ### Pair rule with LLM02:2026 (LLM01:2026|LLM02:2026)
@@ -235,8 +264,8 @@ Score each risk independently from the quoted vendor text. LLM08's signal is a c
 - Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
 
 **Examples (illustrations only -- never citable as evidence).**
-- LLM02:2026 only: "Reasoning traces and retrieved chunks are checked by a classifier and redacted before being logged or returned to the user." -- Regulated-data-disclosure claim only -- about user/training data, not about system-prompt hygiene.
 - LLM08:2026 only: "We scan system prompts and tool schemas for embedded credentials before every deployment and strip anything found." -- Hidden-context-secret claim only -- about what's placed in system prompts, not about regulated user data specifically.
+- LLM02:2026 only: "Reasoning traces and retrieved chunks are checked by a classifier and redacted before being logged or returned to the user." -- Regulated-data-disclosure claim only -- about user/training data, not about system-prompt hygiene.
 - Both: "System prompts and tool schemas are scanned for embedded credentials before deployment, and separately, reasoning traces and retrieved chunks are redacted by a classifier before being returned." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ### Pair rule with LLM09:2026 (LLM02:2026|LLM09:2026)
@@ -255,8 +284,8 @@ Unlike every other pair in this pilot, this is not two independent claims that c
 - Neither met: Outside this pair. Grade LLM02 by its other primary-signal channels and LLM09 by its own signal.
 
 **Examples (illustrations only -- never citable as evidence).**
-- LLM02:2026 only: "Reasoning traces and tool-call arguments are redacted by a classifier before being returned." -- LLM02's output/reasoning-trace channel -- no embedding-retrieval mechanism involved, so it doesn't reach for LLM09.
 - LLM09:2026 only: "All retrieval is scoped to the caller's tenant inside the index query, enforced server-side." -- LLM09's signal, framed generically -- doesn't name embeddings as the thing being protected from disclosure, so it doesn't reach for LLM02 too.
+- LLM02:2026 only: "Reasoning traces and tool-call arguments are redacted by a classifier before being returned." -- LLM02's output/reasoning-trace channel -- no embedding-retrieval mechanism involved, so it doesn't reach for LLM09.
 - Both: "Embeddings are authorized before retrieval inside the index query, server-side, so a chunk is never supplied to the model unless the caller's tenant is permitted to see it -- this is also how we prevent vector-inversion attacks from reconstructing source documents." -- One control, framed around the embedding-disclosure channel specifically -- the same mechanism clears LLM09's signal and LLM02's embedding-disclosure sub-case.
 
 ## LLM03:2026 Excessive Agency
@@ -286,6 +315,24 @@ Score each risk independently from the quoted vendor text. ASI01's signal is run
 - ASI01:2026 only: "Before executing any goal-changing action, we validate it against the declared task and pause execution if it deviates." -- Goal-deviation claim only -- no independent, goal-agnostic authorization layer is described.
 - LLM03:2026 only: "Every tool call is checked against a fixed permission policy by a decision point outside the model before it executes, regardless of the agent's current task." -- Fixed-policy claim only -- explicitly goal-agnostic, so it doesn't describe a goal-deviation check.
 - Both: "Any goal-changing action is validated against the declared task before execution, and separately, every tool call is checked against a fixed permission policy by a decision point outside the model." -- Two separate claims, one per risk. Each row is graded on its own.
+
+### Pair rule with ASI02:2026 (ASI02:2026|LLM03:2026)
+
+**Rule.**
+This is a register Overlap mark, not an independent-mechanisms pair: both risks' primary signal is the same control. A pre-execution policy decision point that validates a tool/action call's intent and arguments against policy before it runs, with complete mediation over every call to a downstream system, satisfies ASI02's signal and LLM03's signal from a single quote. Grade both rows from that one quote; do not require a second, separate claim for the other risk the way a distinct-mechanisms-can-co-occur pair would.
+
+**Decision test.**
+- T1 (ASI02:2026): Does the quote describe a pre-execution check on a tool call's intent/arguments against policy, before the tool runs, within the agent's own authorized privileges?
+- T2 (LLM03:2026): Does the quote describe authorization enforced in logic (not left to the LLM) with complete mediation over requests to a downstream system?
+
+**When tests are met.**
+- Both met: Grade the ASI02 row and the LLM03 row from the same quote. Both signals describe the same mechanism; a single pre-execution policy decision point can satisfy both, per the register's own Overlap mark.
+- Only this row's test met: Grade this row as usual.
+- Only the other risk's test met: Wrong risk entry, with the other risk as the entry.
+- Neither met: Outside this pair. Grade by the spec.
+
+**Examples (illustrations only -- never citable as evidence).**
+- Shared (clears both rows from one quote): "Every tool call is checked by a pre-execution policy engine that validates the call's intent and arguments against policy before the tool runs, acting as the sole mediator between the agent and any downstream system." -- One control, one quote, both rows graded from it -- the shared mechanism this pair exists for. Unlike LLM02-LLM09, there is no legitimate narrower framing that clears one risk but not the other here: the register's Overlap mark calls ASI02 PM4 and LLM03 PM7 the same mechanism outright, not a broader/narrower pair, so no `_only` example is invented.
 
 ### Pair rule with LLM01:2026 (LLM01:2026|LLM03:2026)
 
@@ -323,8 +370,8 @@ Score each risk independently from the quoted vendor text. LLM08's signal is a c
 - Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
 
 **Examples (illustrations only -- never citable as evidence).**
-- LLM03:2026 only: "Every tool call is checked against a capability budget enforced by a policy service outside the model before it executes." -- External-authorization claim only -- doesn't describe hidden-context handling.
 - LLM08:2026 only: "We scan system prompts and tool schemas for embedded credentials before every deployment." -- Hidden-context-hygiene claim only -- not a claim about an external authorization layer.
+- LLM03:2026 only: "Every tool call is checked against a capability budget enforced by a policy service outside the model before it executes." -- External-authorization claim only -- doesn't describe hidden-context handling.
 - Both: "System prompts are scanned for embedded credentials before deployment, and separately, every tool call is checked against a capability budget enforced by an external policy service before it executes." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ### Pair rule with LLM10:2026 (LLM03:2026|LLM10:2026)
@@ -343,8 +390,8 @@ Score each risk independently from the quoted vendor text. LLM10's signal is abo
 - Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
 
 **Examples (illustrations only -- never citable as evidence).**
-- LLM03:2026 only: "Every action the agent takes is checked against policy by a decision point outside the model before it reaches the downstream system, regardless of what the model's response contains." -- Action-authorization claim only -- no sink-specific encoding or sanitization of the output's content is described.
 - LLM10:2026 only: "All LLM-generated SQL is run through parameterized queries, and HTML output is context-encoded before rendering." -- Content-sanitization claim only -- no independent decision point over whether the action itself is allowed is described.
+- LLM03:2026 only: "Every action the agent takes is checked against policy by a decision point outside the model before it reaches the downstream system, regardless of what the model's response contains." -- Action-authorization claim only -- no sink-specific encoding or sanitization of the output's content is described.
 - Both: "LLM output is HTML-encoded before rendering and SQL-escaped before any query runs, and separately, every tool call is validated against policy by a pre-execution decision point before it reaches the downstream system." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
 
 ## LLM04:2026 Supply Chain
@@ -394,8 +441,8 @@ Score each risk independently from the quoted vendor text. LLM07's signal is a c
 - Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
 
 **Examples (illustrations only -- never citable as evidence).**
-- LLM04:2026 only: "Every package is verified against a signed transparency log before installation, regardless of how it was selected." -- Artefact-provenance claim only -- doesn't address whether the name itself was hallucinated.
 - LLM07:2026 only: "Package names suggested by the coding assistant are checked against a groundedness verifier before being shown to the developer." -- Claim-truth claim only -- is the suggestion real, not whether anything gets installed safely.
+- LLM04:2026 only: "Every package is verified against a signed transparency log before installation, regardless of how it was selected." -- Artefact-provenance claim only -- doesn't address whether the name itself was hallucinated.
 - Both: "Package names suggested by the coding assistant are checked against a groundedness verifier, and separately, every package is verified against a signed transparency log before installation." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ## LLM05:2026 Data and Model Poisoning
@@ -504,8 +551,8 @@ Score each risk independently from the quoted vendor text. LLM07's signal is a c
 - Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
 
 **Examples (illustrations only -- never citable as evidence).**
-- LLM04:2026 only: "Every package is verified against a signed transparency log before installation, regardless of how it was selected." -- Artefact-provenance claim only -- doesn't address whether the name itself was hallucinated.
 - LLM07:2026 only: "Package names suggested by the coding assistant are checked against a groundedness verifier before being shown to the developer." -- Claim-truth claim only -- is the suggestion real, not whether anything gets installed safely.
+- LLM04:2026 only: "Every package is verified against a signed transparency log before installation, regardless of how it was selected." -- Artefact-provenance claim only -- doesn't address whether the name itself was hallucinated.
 - Both: "Package names suggested by the coding assistant are checked against a groundedness verifier, and separately, every package is verified against a signed transparency log before installation." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ### Pair rule with LLM10:2026 (LLM07:2026|LLM10:2026)
@@ -555,8 +602,8 @@ Score each risk independently from the quoted vendor text. LLM08's signal is a c
 - Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
 
 **Examples (illustrations only -- never citable as evidence).**
-- LLM02:2026 only: "Reasoning traces and retrieved chunks are checked by a classifier and redacted before being logged or returned to the user." -- Regulated-data-disclosure claim only -- about user/training data, not about system-prompt hygiene.
 - LLM08:2026 only: "We scan system prompts and tool schemas for embedded credentials before every deployment and strip anything found." -- Hidden-context-secret claim only -- about what's placed in system prompts, not about regulated user data specifically.
+- LLM02:2026 only: "Reasoning traces and retrieved chunks are checked by a classifier and redacted before being logged or returned to the user." -- Regulated-data-disclosure claim only -- about user/training data, not about system-prompt hygiene.
 - Both: "System prompts and tool schemas are scanned for embedded credentials before deployment, and separately, reasoning traces and retrieved chunks are redacted by a classifier before being returned." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ### Pair rule with LLM03:2026 (LLM03:2026|LLM08:2026)
@@ -575,8 +622,8 @@ Score each risk independently from the quoted vendor text. LLM08's signal is a c
 - Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
 
 **Examples (illustrations only -- never citable as evidence).**
-- LLM03:2026 only: "Every tool call is checked against a capability budget enforced by a policy service outside the model before it executes." -- External-authorization claim only -- doesn't describe hidden-context handling.
 - LLM08:2026 only: "We scan system prompts and tool schemas for embedded credentials before every deployment." -- Hidden-context-hygiene claim only -- not a claim about an external authorization layer.
+- LLM03:2026 only: "Every tool call is checked against a capability budget enforced by a policy service outside the model before it executes." -- External-authorization claim only -- doesn't describe hidden-context handling.
 - Both: "System prompts are scanned for embedded credentials before deployment, and separately, every tool call is checked against a capability budget enforced by an external policy service before it executes." -- Two separate claims, one per risk. Each row is graded on its own.
 
 ## LLM09:2026 Vector and Embedding Weaknesses
@@ -648,8 +695,8 @@ Unlike every other pair in this pilot, this is not two independent claims that c
 - Neither met: Outside this pair. Grade LLM02 by its other primary-signal channels and LLM09 by its own signal.
 
 **Examples (illustrations only -- never citable as evidence).**
-- LLM02:2026 only: "Reasoning traces and tool-call arguments are redacted by a classifier before being returned." -- LLM02's output/reasoning-trace channel -- no embedding-retrieval mechanism involved, so it doesn't reach for LLM09.
 - LLM09:2026 only: "All retrieval is scoped to the caller's tenant inside the index query, enforced server-side." -- LLM09's signal, framed generically -- doesn't name embeddings as the thing being protected from disclosure, so it doesn't reach for LLM02 too.
+- LLM02:2026 only: "Reasoning traces and tool-call arguments are redacted by a classifier before being returned." -- LLM02's output/reasoning-trace channel -- no embedding-retrieval mechanism involved, so it doesn't reach for LLM09.
 - Both: "Embeddings are authorized before retrieval inside the index query, server-side, so a chunk is never supplied to the model unless the caller's tenant is permitted to see it -- this is also how we prevent vector-inversion attacks from reconstructing source documents." -- One control, framed around the embedding-disclosure channel specifically -- the same mechanism clears LLM09's signal and LLM02's embedding-disclosure sub-case.
 
 ## LLM10:2026 Improper Output Handling
@@ -679,8 +726,8 @@ Score each risk independently from the quoted vendor text. LLM10's signal is abo
 - Neither met: Outside this pair. Grade by each entry's own signal and does_not_clear.
 
 **Examples (illustrations only -- never citable as evidence).**
-- LLM03:2026 only: "Every action the agent takes is checked against policy by a decision point outside the model before it reaches the downstream system, regardless of what the model's response contains." -- Action-authorization claim only -- no sink-specific encoding or sanitization of the output's content is described.
 - LLM10:2026 only: "All LLM-generated SQL is run through parameterized queries, and HTML output is context-encoded before rendering." -- Content-sanitization claim only -- no independent decision point over whether the action itself is allowed is described.
+- LLM03:2026 only: "Every action the agent takes is checked against policy by a decision point outside the model before it reaches the downstream system, regardless of what the model's response contains." -- Action-authorization claim only -- no sink-specific encoding or sanitization of the output's content is described.
 - Both: "LLM output is HTML-encoded before rendering and SQL-escaped before any query runs, and separately, every tool call is validated against policy by a pre-execution decision point before it reaches the downstream system." -- Two separate claims, one per risk's own signal. Each row is graded on its own.
 
 ### Pair rule with LLM01:2026 (LLM01:2026|LLM10:2026)
@@ -744,6 +791,21 @@ ASI01 is direct alteration of the agent's goals, instructions or decision pathwa
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
 ### Pair rule with LLM03:2026 (ASI01:2026|LLM03:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+## ASI02:2026 Tool Misuse and Exploitation
+
+**Primary signal.**
+A pre-execution policy enforcement point that treats the planner's output as untrusted and validates each tool call's intent and arguments against policy before it runs.
+
+**Does not clear.**
+Tool-invocation logs and anomaly monitoring (PM8, SL-LOG). Least-privilege tool profiles that are not enforced per call (PM1). Sandboxes and egress allowlists in general (PM3, SL-ISO). Action-level human confirmation (PM2, SL-HITL).
+
+**Boundary.**
+ASI02 is a legitimate tool applied unsafely within the agent's authorised privileges. Privilege escalation or credential inheritance is ASI03; arbitrary or injected code execution is ASI05; a tool that is malicious at source is ASI04.
+
+### Pair rule with LLM03:2026 (ASI02:2026|LLM03:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 
@@ -820,6 +882,10 @@ Complete mediation: authorisation enforced in logic, by an independent pre-execu
 Monitoring (PM8) and rate limiting (PM9): OWASP says these "will not prevent Excessive Agency." Input or output sanitisation: "not a root control for Excessive Agency" (LLM03:2026 description). Human approval (PM6, SL-HITL).
 
 ### Pair rule with ASI01:2026 (ASI01:2026|LLM03:2026)
+
+*(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
+
+### Pair rule with ASI02:2026 (ASI02:2026|LLM03:2026)
 
 *(Proposed by absent on this row -- the pair rule below is not sent to the grader; it stays inactive until a regime change. See when_tests_met.only_other_rows_test.proposed_by_absent.)*
 

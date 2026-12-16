@@ -86,13 +86,23 @@ def render_pair_for(risk_id, pair_id, pdata, proposed_by):
     if "examples" in shown:
         ex = pair["examples"]
         out += ["**Examples (illustrations only -- never citable as evidence).**"]
-        for side in pair_id.split("|"):
-            # Example keys follow "<risk code, lowercase, no :year>_only" (llm01_only,
-            # asi02_only, ...) -- derived from the pair id, not hardcoded, so this works
-            # for any pair's risk codes.
-            key = f"{side.split(':')[0].lower()}_only"
-            out.append(f"- {side} only: \"{ex[key]['quote']}\" -- {ex[key]['why']}")
-        out.append(f"- Both: \"{ex['both']['quote']}\" -- {ex['both']['why']}")
+        # Keys are derived generically, not hardcoded to a fixed set, so this renders
+        # both a distinct-mechanisms pair's "<code>_only"/"both" shape (llm01_only,
+        # asi02_only, both, ...) and a shared-mechanism pair with no legitimate
+        # narrower split (just "shared") without assuming either shape in advance.
+        code_to_side = {s.split(":")[0].lower(): s for s in pair_id.split("|")}
+        for key, val in ex.items():
+            if key == "note":
+                continue
+            if key == "both":
+                label = "Both"
+            elif key == "shared":
+                label = "Shared (clears both rows from one quote)"
+            elif key.endswith("_only") and key[: -len("_only")] in code_to_side:
+                label = f"{code_to_side[key[:-len('_only')]]} only"
+            else:
+                label = key.replace("_", " ").capitalize()
+            out.append(f"- {label}: \"{val['quote']}\" -- {val['why']}")
         out.append("")
     return out
 

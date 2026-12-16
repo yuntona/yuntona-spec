@@ -1,0 +1,92 @@
+schema_version: "0.3"
+record_type: "risk-entry"
+risk:
+  id: "ASI02:2026"
+  framework: "OWASP Top 10 for Agentic Applications"
+  edition: 2026
+  title: "Tool Misuse and Exploitation"
+  upstream_sha: "85444f0d5c90100d36a4b78091c7a393af838076"
+
+scope:
+  source_ref: "ASI02:2026.description"
+  source_text: "Agents can misuse legitimate tools due to prompt injection,
+    misalignment, or unsafe delegation or ambiguous instruction - leading to
+    data exfiltration, tool output manipulation or workflow hijacking."
+
+primary_signals:
+  - id: "ASI02-SIG-1"
+    statement: "A pre-execution policy enforcement point that treats the
+      planner's output as untrusted and validates each tool call's intent and
+      arguments against policy before it runs."
+    register_source_ref: "signal-register.md#ASI02:2026 primary signal"
+    register_source_text: "A pre-execution policy enforcement point that
+      treats the planner's output as untrusted and validates each tool call's
+      intent and arguments against policy before it runs."
+    cites:
+      - source_ref: "ASI02:2026 PM4"
+        source_text: '4. Policy Enforcement Middleware ("Intent Gate"). Treat
+          LLM or planner outputs as untrusted. A pre-execution Policy
+          Enforcement Point and Policy Decision Point (PEP/PDP) validates
+          intent and arguments, enforces schemas and rate limits, issues
+          short-lived credentials, and revokes or audits on drift.'
+
+does_not_clear:
+  statement: "Tool-invocation logs and anomaly monitoring (PM8, SL-LOG).
+    Least-privilege tool profiles that are not enforced per call (PM1).
+    Sandboxes and egress allowlists in general (PM3, SL-ISO). Action-level
+    human confirmation (PM2, SL-HITL)."
+  register_source_ref: "signal-register.md#ASI02:2026 does not clear"
+  examples: []  # OPEN: register has no approved illustrative quotes for this entry yet.
+                # Not inventing any -- see tools/entry_pair_schema.md.
+
+boundary:
+  statement: "ASI02 is a legitimate tool applied unsafely within the agent's
+    authorised privileges. Privilege escalation or credential inheritance is
+    ASI03; arbitrary or injected code execution is ASI05; a tool that is
+    malicious at source is ASI04."
+  register_source_ref: "signal-register.md#ASI02:2026 boundary"
+
+considered_not_chosen:
+  statement: "Semantic and identity validation of tool names and versions,
+    failing closed on ambiguity (PM7). Narrower; a candidate second primary."
+  register_source_ref: "signal-register.md#ASI02:2026 considered, not chosen"
+
+overlap:
+  - with: "LLM03:2026"
+    register_source_ref: "signal-register.md#ASI02:2026 overlap"
+    statement: "The same mechanism is LLM03:2026 PM7 (complete mediation). One
+      product can reach On-signal under both; each mapping is graded on its
+      own."
+    home: "pair file"
+    pair_id: "ASI02:2026|LLM03:2026"
+    relation: "shared-mechanism"
+    cites:
+      source_ref: "LLM03:2026 PM7"
+      upstream_sha: "9253e38ade58e959b531c0c5c9a4842272c9cd0e"  # LLM repo, different repo than this entry's risk.upstream_sha
+      source_text: "Implement authorization in logic rather than relying on an
+        LLM to decide if an action is allowed or not. Enforce the complete
+        mediation principle so that all requests made to downstream systems
+        are validated against security policies by the tool, by an
+        independent pre-execution policy decision point between the tool and
+        the downstream system, or by the downstream system itself."
+
+pairs:
+  - "ASI02:2026|LLM03:2026"
+# This closes the long-deferred overlap pointer in risks/LLM03-2026.yaml's own
+# overlap[0] field -- recorded there from early in the session as home: "pair file",
+# pair_id: "ASI02:2026|LLM03:2026", but the pair file couldn't be created until this
+# entry existed. Built as `shared-mechanism`, the same relation type as LLM02-LLM09,
+# since both PM4 and LLM03 PM7 describe one control (a pre-execution policy
+# decision point enforcing complete mediation on tool/action calls), not two
+# independent claims.
+# Flagged, not built: ASI02-ASI03 and ASI02-ASI05 (named in this entry's own
+# boundary) and ASI02-ASI04 (named in upstream description's MCP-supply-chain
+# overlap) -- none of those entries exist yet. ASI02's own description also cites
+# LLM06:2025 (Excessive Agency), which is LLM03:2026 in this pilot's edition -- same
+# pair already built above via the register's own Overlap mark, not a second one.
+
+provenance:
+  authored_by: "Yuntona"
+  status: "draft"
+  reviewed_at: null
+  tested_in_regime: null

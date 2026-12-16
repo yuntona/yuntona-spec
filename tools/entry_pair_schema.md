@@ -1,16 +1,19 @@
 # risks/*.yaml and pairs/*.yaml — draft schema (v0.3)
 
-Status: draft. All ten LLM Top 10 2026 entries are built (LLM01-LLM10). No ASI entries yet --
-deliberately deferred until the LLM Top 10 pass is done. Not wired to anything that grades.
+Status: draft. All ten LLM Top 10 2026 entries are built (LLM01-LLM10). ASI entries are being
+built next, iterating ASI01 to ASI10, LLM↔ASI pairs sourced from the LLM repo's own
+`Appendix_A_Related_Framework_Mappings.md` (not the outdated Agentic-repo appendix -- see
+below), ASI-internal pairs from each ASI risk's own upstream text. Not wired to anything that
+grades.
 
 ## Decisions made on the three items the brief left open
 
 - **Overlap's home: pair files**, as a new relation type (`shared-mechanism`, alongside
   `distinct-mechanisms-can-co-occur`). An overlap mark names another risk by number, same
   as `read_with` — cross-risk content belongs in a pair file, written once and referenced
-  from both sides, not duplicated per entry. See the `overlap[]` row below for the pilot's
-  one instance (LLM03 ↔ ASI02), which records the decided home but can't create the pair
-  file itself: ASI02 is outside the LLM01/LLM03 pilot scope.
+  from both sides, not duplicated per entry. See the `overlap[]` row below — the pilot's
+  first instance (LLM03 ↔ ASI02) is now built as `pairs/ASI02-LLM03.yaml`, once
+  `risks/ASI02-2026.yaml` existed to reference it from both sides.
 - **Commit snippets, not full upstream text.** The cited items are already preserved inline
   in `risks/*.yaml`; that *is* the provenance record. `tools/check_entries.py` verifies
   every `source_text` against upstream fetched fresh at the pinned sha (via
@@ -44,7 +47,7 @@ either signal reaches On-signal") as a second list entry, with its own
 | `measurement_condition` | register `**Measurement condition.**` bullet, when present | LLM01 has one; LLM03 doesn't. Optional field. Also not in the brief's draft schema; same rationale as `boundary`. |
 | `considered_not_chosen` | register `**Considered, not chosen.**` bullet, when present | LLM03 has one; LLM01 doesn't. Optional. Not in the brief's draft schema. |
 | `polarity` | register `**Polarity.**` bullet, when present | LLM02 has one (first entry built that does). Optional. Not in the brief's draft schema, but unlike `considered_not_chosen`/`overlap`/`read_with` it is *not* an excluded field — `grader-instructions.md` line 104 lists "polarity note" explicitly in "What you are given," and it gates the aggravates/mitigates split and the off-by-default/only-in-some-deployments marks downstream. `tools/check_entries.py`'s `BULLET_RE` and `tools/generate_grader_preview.py`'s `render_entry()` both handle it now. |
-| `overlap[]` | register `**Overlap.**` bullet, when present | Decided home is a pair file (see above). This field now records that decision for the one pilot instance (`LLM03:2026 ↔ ASI02:2026 PM4`) — `home: "pair file"`, `pair_id`, `relation: "shared-mechanism"` — but the pair file itself (`pairs/ASI02-LLM03.yaml`) isn't created, because ASI02 is outside the LLM01/LLM03 pilot scope and has no `risks/ASI02-2026.yaml` to reference it from on both sides. The field stays as a pointer until that entry exists. |
+| `overlap[]` | register `**Overlap.**` bullet, when present | Decided home is a pair file (see above). First instance (`LLM03:2026 ↔ ASI02:2026 PM4`) is built: `pairs/ASI02-LLM03.yaml`, `relation: "shared-mechanism"`, recorded with `home: "pair file"`/`pair_id` on both entries' own `overlap[]` fields. |
 | `pairs[]` | derived | Only pairs whose *other* risk also has an entry file in this pilot, and only where a real cross-reference was found in the register and/or upstream text for both sides — not fabricating pair ids to files that aren't there, and not assuming a pair exists just because both entries happen to be built. (An earlier draft of this row and of a comment in `risks/LLM01-2026.yaml` wrongly claimed an LLM01 ↔ LLM02 cross-reference; checked again once LLM02's entry was built — neither risk's register text nor upstream text names the other. No such pair. Corrected.) |
 | `provenance` | — | `{authored_by: "Yuntona", status: "draft", reviewed_at: null, tested_in_regime: null}` |
 | `read_with` | register `**Read with this.**` bullet, when present | **Not in the brief's draft schema or design decisions at all.** LLM01 has one, pointing at LLM03 — this is exactly pair-file material (design decision says cross-entry framing belongs in the pair's `rule`), so it is *not* duplicated into this field; it's folded into `pairs/LLM01-LLM03.yaml`'s `rule` instead, and recorded here as a one-line pointer so the register text isn't silently dropped from the entry either. |
@@ -78,9 +81,10 @@ of `shown_to_graders`, per design decision 4.
 ### Pair relation types (so far)
 
 - `distinct-mechanisms-can-co-occur` — each risk's own signal must be independently
-  present; a quote naming one doesn't imply the other. Used by every pair but one:
+  present; a quote naming one doesn't imply the other. Used by every pair but two:
   LLM01-LLM02, LLM01-LLM03, LLM01-LLM05, LLM01-LLM09, LLM01-LLM10, LLM02-LLM08,
-  LLM03-LLM08, LLM03-LLM10, LLM04-LLM05, LLM04-LLM07, LLM05-LLM09, LLM07-LLM10.
+  LLM03-LLM08, LLM03-LLM10, LLM04-LLM05, LLM04-LLM07, LLM05-LLM09, LLM07-LLM10,
+  ASI01-LLM01, ASI01-LLM03.
 - `shared-mechanism` — the same control legitimately satisfies both entries' signals;
   a quote for one counts as a quote for either, per grader-instructions.md rule 2
   ("code proposes both"). First instantiated by `pairs/LLM02-LLM09.yaml`, built from
@@ -88,9 +92,15 @@ of `shown_to_graders`, per design decision 4.
   the regulatory consequence"), *not* from a register "Overlap" bullet -- LLM02's
   register entry has no Overlap line. Classifying this one as shared-mechanism rather
   than distinct-mechanisms was a judgment call, flagged as such where it's built.
-  LLM03's overlap with ASI02:2026 PM4 (a genuine register "Overlap" mark) is still
-  only a pointer in `risks/LLM03-2026.yaml` -- `pairs/ASI02-LLM03.yaml` doesn't exist,
-  ASI stays out of scope until the LLM Top 10 pass is done.
+  Second instance, `pairs/ASI02-LLM03.yaml`: this one *is* a genuine register
+  "Overlap" mark, symmetric on both entries (`LLM03:2026 overlap` names ASI02:2026
+  PM4; `ASI02:2026 overlap` names LLM03:2026 PM7). Unlike LLM02-LLM09, there's no
+  legitimate narrower framing here that clears one risk but not the other -- the
+  register calls them "the same mechanism" outright -- so its `examples` has a
+  single `shared` key instead of a `<code>_only`/`both` pair.
+  `generate_grader_preview.py`'s `render_pair_for()` was generalized to render
+  either shape (it previously assumed every pair had exactly two `<code>_only` keys
+  plus `both`, derived from `pair_id`, and crashed on `shared`).
 
 ### Retrofit gap: pair-file quotes weren't checked by code -- now closed
 
