@@ -52,3 +52,36 @@ In the blind review, the maintainer judged Uber ADR LLM02 to be *claimed only*. 
 
 - Answers: `yuntona-pipeline` `results/2026-12-16-entry-pair-regrade/claimed-run{1,2,3}.routed.jsonl`, plus `suite-claimed-score.txt`.
 - Runs: suite 50130917402; grading 50129674138, 50129974116, 50131279963.
+
+---
+
+# Addendum: combined arm (17 December 2026)
+
+**Arm:** register entry body, pair rules on every row, tool profile, and *claimed only* allowed on proposed rows. Spec `447fdcf`, branch `regrade/combined`.
+- Verified by diff: grader input differs from regime 9 only by the pair-rules and profile blocks, and the instructions only by rule 5.
+- 3 runs on all 70 rows, plus a suite gate. Measured cost: $0.44–0.55 per run and $0.18 for the suite. Running total: $7.99.
+
+**Suite gate:** 66/69, 0 published wrong, 0 needless. Passes §5. It tests the pair rules and *claimed only* only, since suite rows have no profiles.
+
+## All 70 rows (210 row-runs, measured)
+
+| | Regime 9 | Parity | Profile | Combined |
+|---|---|---|---|---|
+| Sent to a person | **55** | 65 | 62 | 64 (22, 21, 21) |
+| A/B disagree on outcome | 35 | 43 | **33** | 46 |
+| — boundary risks | 24 | 29 | **23** | 28 |
+| Published at ≥ explained | 54 | 41 | 47 | 45 |
+| Published answers changing between runs | 1 | 4 | **0** | 3 |
+| Publish-or-person flips | 20 | 25 | 23 | 23 |
+
+| By row kind: sent to a person | Regime 9 | Parity | Profile | Claimed only | Combined |
+|---|---|---|---|---|---|
+| 40 pipeline-matched rows (/120) | **33** | 38 | **33** | 39 | 36 |
+| 30 vendor-placed rows (/90) | **22** | 27 | 29 | — | 28 |
+
+## Reading
+
+- **The combination doesn't add up to the best of its parts.** It sends as many rows to a person as parity, and its outcome disagreement is the highest of any arm (46).
+- **On pipeline rows it sits between *claimed only* (39) and regime 9 (33).** Graders answered *claimed only* 19 times. Uber ADR LLM02 went to a person in 3/3 runs: twice split *Code A* vs *claimed only*, once both said *claimed only* but one supporting sentence failed the check.
+- **Keycard ASI07** published *Code A* in 3/3 runs. The maintainer's verdict is *wrong risk entry → ASI03*.
+- **On review load, regime 9 is still lowest on this set.** Accuracy is decided by the review sheet, which now holds 52 rows: 2 Cequence pipeline rows the combined arm split on were added at the end.
