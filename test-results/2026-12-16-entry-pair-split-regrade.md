@@ -101,3 +101,58 @@ The person count per run overlaps between arms (18 = 18, 21 vs 22). Only run 1 d
   - Old: 49926586295, 49928037254, 49928077450
   - Preview: 49926603982, 49928057765, 49928101958
   - Parity: 49930669801, 49930688606, 49930708114
+
+---
+
+# Addendum: tool profile test (17 December 2026)
+
+**Question:** does giving graders a short, high-level description of what each tool is reduce manual review? The prompt was a review case where the evidence alone did not say what the tool was for.
+
+**Answer: no reduction overall.** The profile made published answers the most stable of any arm, and it settled the Uber ADR pipeline-proposed rows. It also moved other vendor-mapped rows to a person. Net: 62 vs 55 of 210 to a person.
+
+## Setup
+
+- **Arm:** old register (signal-register.md, as at `d3ac09b`) plus a profile block, and nothing else. Spec `8729814`, branch `regrade/tool-profile`. Compared against the old arm's 3 runs above. Graders, instructions and rows were the same.
+- **Profile:** the vendor's own one- to three-sentence self-description, verbatim, with a source label.
+  - Open-source tools: the README at the pinned commit. Checked as a substring of that README.
+  - Closed-source tools: the product page or docs home, retrieved 16 December 2026.
+  - Shown above `Evidence:` as "context only, not evidence for any risk", and passed through `visible_text()`. grader-instructions.md is unchanged.
+  - Profiles: `yuntona-pipeline` `data/regrade/tool-profiles.json`.
+- **Verified:** with the profile block removed, the input is identical to the old arm's for all 70 rows. One exception: the ASI06 entry's issue link changed from `craftedbyfabio/` to `yuntona/` after the org move. That affects 3 rows, and the parity arm carries it too.
+- **No suite gate:** the suite's vendors are invented, and writing profiles for them would break the verbatim rule.
+- **Measured cost:** $0.39–0.42 per run, about the same as the old arm.
+
+## Results (measured, 3 runs × 70 rows)
+
+| | Old | Parity | Profile |
+|---|---|---|---|
+| Sent to a person, per run | 16, 18, 21 | 25, 18, 22 | 20, 23, 19 |
+| Sent to a person, total /210 | **55** | 65 | **62** |
+| — vendor-mapped /90 | 22 | 27 | 29 |
+| — Proposed-by /120 | 33 | 38 | 33 |
+| A/B disagree, any field | 40 | 51 | 43 |
+| A/B disagree, outcome | 35 | 43 | **33** |
+| — boundary risks, outcome /108 | 24 | 29 | 23 |
+| Published at ≥ explained | 54 | 41 | 47 |
+| Published at ≥ explained in all 3 runs | 16 | 9 | 11 |
+| Rows published with different answers between runs | 1 | 4 | **0** |
+| Publish-or-person flips | 20 | 22 | 23 |
+| Supporting sentence not in evidence | 15 | 11 | 13 |
+| Maintainer's 5 rows, 15 row-runs | 13 match, 2 person | 14, 1 | 14, 1 |
+
+## Reading
+
+- **Outcome disagreement didn't rise (33 vs 35), but rows to a person did (62 vs 55).** The extra person routes are mostly field-level splits (*off by default*, polarity) and one-grader check failures, spread across vendor-mapped rows. Per-run counts overlap (21 old vs 19–23), so three runs don't show the increase is real. They do show no reduction.
+- **Graders did not quote the profile.** Supporting-sentence failures were 13 vs 15.
+- **Where it helped, it was the case you described.** Uber ADR's pipeline-proposed rows settled:
+  - ASI02 went from 2/3 runs to a person to 0/3, published *Code A* each time.
+  - LLM03 went from 2/3 to 1/3.
+  - Agent Governance Toolkit ASI08 and nono LLM03 also stopped going to a person.
+- **Where it hurt:** with the profile in view, one grader started questioning rows the old arm published:
+  - Uber ADR LLM01: 1/3 to a person → 3/3
+  - Tenuo LLM01: 0/3 → 2/3
+  - Tenuo ASI03: 0/3 → 2/3
+  - AGT ASI02: 0/3 → 2/3
+  - Straiker ASI02: 0/3 → 2/3
+  
+  Hand review would show whether that's the profile adding signal or adding anchoring.
