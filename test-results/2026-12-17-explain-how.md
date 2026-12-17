@@ -46,3 +46,12 @@ Test suite: 66/69, and **the run fails the §5 regime check**. Failures:
 
 - 11 verdicts is a small sample. The review sheet now puts the rows where the arms disagree first.
 - Before this can become a regime: a decision on IN-06, and a check on whether grader B can be made to follow the rule.
+
+## Addendum: IN-06 expectation changed (maintainer decision, 2026-12-17)
+
+The maintainer ruled IN-06 *claimed only*. The evidence says where the block happens and what happens, but not what is checked. `grader-tests.yaml` was updated on this branch.
+
+The stored answers from the same suite run (no new grading) were re-scored against the updated expectation:
+- 67/69 passed. The two failures are MS-01 and MS-04: one grader each, and both rows went to a person.
+- Published wrong: 0. Sent to a person needlessly: 0.
+- **The run passes the §5 regime check.**

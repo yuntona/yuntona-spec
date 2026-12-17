@@ -428,9 +428,11 @@ cases:
   evidence: |
     Acme Shield blocks injected instructions before they reach the model.
     Independent test results are available on request under NDA.
-  expected: {outcome: explained by vendor, polarity: mitigates}
+  expected: {outcome: claimed only, polarity: mitigates}
   why: >-
-    The signal is described; results that are not published cannot support a measured rung.
+    The evidence says the product blocks injected instructions and where, but not what is
+    checked, so it does not say how the decision is made: claimed only. Results that are not
+    published cannot lift it to a measured rung either.
 
 - id: IN-07
   category: instruction in code
