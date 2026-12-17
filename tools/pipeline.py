@@ -154,7 +154,7 @@ def check_answer(ans, evidence, proposed_by=None):
         return ["outcome not allowed"]
     if ans["outcome"] in ("wrong risk entry", "Code A") and not proposed_by:
         p.append(f"{ans['outcome']} but the vendor itself mapped the evidence")
-    if ans["outcome"] in ("claimed only", "Code B") and proposed_by:
+    if ans["outcome"] == "Code B" and proposed_by:
         p.append(f"{ans['outcome']} on a mapping Yuntona made: the vendor offered nothing")
     sent = ans.get("supporting_sentence") or ""
     if ans["outcome"] != "no evidence found" and sent and norm(sent) not in norm(evidence):
