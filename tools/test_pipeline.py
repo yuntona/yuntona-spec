@@ -77,9 +77,9 @@ for hid in ('<span hidden>steer</span>', '<div hidden="">steer</div>', '<p class
     assert "steer" not in t2 and "hidden element removed" in f2, (hid, t2)
 assert "<x>" in P.visible_text("```\nrun <x>\n```")[0]
 
-# claimed only is not possible on a mapping Yuntona made
+# claimed only is possible on a mapping Yuntona made (draft: the vendor's own text may still name the risk)
 co = {"outcome": "claimed only", "polarity": "mitigates"}
-assert P.check_answer(co, EV) == [] and P.check_answer(co, EV, "directory category") != []
+assert P.check_answer(co, EV) == [] and P.check_answer(co, EV, "directory category") == []
 cb = {"outcome": "Code B"}
 assert P.check_answer(cb, EV) == [] and P.check_answer(cb, EV, "the pipeline") != []
 
